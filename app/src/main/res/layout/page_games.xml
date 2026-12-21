@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <TextView android:id="@+id/boost" android:layout_width="132dp" android:layout_height="132dp"
+        android:layout_gravity="center_horizontal" android:background="@drawable/bg_boost" android:clickable="true"
+        android:focusable="true" android:gravity="center" android:text="⚡\nTURBO\nBOOST" android:textColor="@color/neon_green"
+        android:textSize="18sp" android:textStyle="bold" />
+    <TextView android:id="@+id/result" style="@style/Neon.Muted" android:layout_marginTop="8dp" android:gravity="center" />
+    <TextView android:id="@+id/add" style="@style/Neon.Button.Outline" android:layout_height="40dp" android:text="+ إضافة لعبة لم تُكتشف" />
+    <TextView android:id="@+id/empty" style="@style/Neon.Muted" android:gravity="center" android:padding="20dp"
+        android:text="لم يُعثر على ألعاب مثبتة" android:visibility="gone" />
+    <GridView android:id="@+id/grid" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:layout_marginTop="8dp" android:horizontalSpacing="8dp" android:numColumns="4" android:verticalSpacing="8dp" />
+</LinearLayout>

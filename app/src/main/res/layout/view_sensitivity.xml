@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <LinearLayout style="@style/Neon.Card">
+        <TextView style="@style/Neon.Title" android:text="حاسبة الحساسية" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+            <TextView android:id="@+id/chipPubg" style="@style/Neon.Chip" android:text="PUBG Mobile" />
+            <TextView android:id="@+id/chipFf" style="@style/Neon.Chip" android:text="Free Fire" />
+        </LinearLayout>
+        <TextView style="@style/Neon.Muted" android:layout_marginTop="10dp" android:text="طراز الهاتف" />
+        <Spinner android:id="@+id/phoneSpinner" android:layout_width="match_parent" android:layout_height="48dp"
+            android:background="@drawable/bg_btn_outline" />
+        <EditText android:id="@+id/customPhone" android:layout_width="match_parent" android:layout_height="48dp"
+            android:hint="أدخل اسم هاتفك" android:inputType="text" android:textColor="@color/text_primary"
+            android:textColorHint="@color/text_muted" android:visibility="gone" />
+        <TextView android:id="@+id/phoneMeta" style="@style/Neon.Muted" android:layout_marginTop="6dp" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp">
+            <TextView android:id="@+id/hz60" style="@style/Neon.Chip" android:text="60Hz" />
+            <TextView android:id="@+id/hz90" style="@style/Neon.Chip" android:text="90Hz" />
+            <TextView android:id="@+id/hz120" style="@style/Neon.Chip" android:text="120Hz" />
+            <TextView android:id="@+id/hz144" style="@style/Neon.Chip" android:text="144Hz" />
+        </LinearLayout>
+        <TextView android:id="@+id/btnDetect" style="@style/Neon.Button.Outline" android:text="كشف تلقائي لمعدل الشاشة" />
+        <TextView android:id="@+id/formula" style="@style/Neon.Muted" android:layout_marginTop="8dp" />
+        <CheckBox android:id="@+id/tts" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="القراءة الصوتية" android:textColor="@color/text_muted" />
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/categoryBar" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextView android:id="@+id/cat0" style="@style/Neon.Chip" />
+        <TextView android:id="@+id/cat1" style="@style/Neon.Chip" />
+        <TextView android:id="@+id/cat2" style="@style/Neon.Chip" />
+        <TextView android:id="@+id/cat3" style="@style/Neon.Chip" />
+    </LinearLayout>
+    <TextView android:id="@+id/catDesc" style="@style/Neon.Muted" android:padding="6dp" />
+
+    <LinearLayout android:id="@+id/rows" style="@style/Neon.Card" />
+
+    <TextView android:id="@+id/btnReset" style="@style/Neon.Button.Outline" android:text="استعادة القيم المحسوبة" />
+    <TextView android:id="@+id/btnCopy" style="@style/Neon.Button" android:text="نسخ الإعدادات" />
+    <TextView android:id="@+id/btnPreview" style="@style/Neon.Button.Outline" android:text="معاينة النص" />
+    <TextView android:id="@+id/preview" style="@style/Neon.Muted" android:background="@drawable/bg_glass"
+        android:padding="12dp" android:layout_marginTop="8dp" android:visibility="gone" />
+    <TextView style="@style/Neon.Muted" android:layout_marginTop="12dp" android:gravity="center"
+        android:text="إذا كانت اللعبة لا تعمل بسلاسة على جهازك (تقطيع/انخفاض FPS)، ننصحك برفع الحساسية قليلاً لتعويض بطء الاستجابة" />
+    <TextView style="@style/Neon.Muted" android:layout_marginTop="6dp" android:gravity="center"
+        android:text="هذه القيم هي نقطة انطلاق مبنية على مواصفات الجهاز، وتحتاج منك إلى تعديل بسيط (5% إلى 10%) لتصل للانطباع المثالي" />
+</LinearLayout>

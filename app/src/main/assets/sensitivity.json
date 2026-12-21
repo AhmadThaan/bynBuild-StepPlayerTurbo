@@ -1,0 +1,1153 @@
+{
+ "multipliers": {
+  "60": {
+   "factor": 1,
+   "label": "معامل 1.00 (أساسي)",
+   "note": "تطابق تام مع القيم الأساسية بدون زيادة"
+  },
+  "90": {
+   "factor": 1.06,
+   "label": "معامل 1.06 (+6%)",
+   "note": "تعويض استجابة اللمس في شاشات 90Hz"
+  },
+  "120": {
+   "factor": 1.12,
+   "label": "معامل 1.12 (+12%)",
+   "note": "استجابة أعلى تناسب سلاسة شاشات 120Hz"
+  },
+  "144": {
+   "factor": 1.16,
+   "label": "معامل 1.16 (+16%)",
+   "note": "استجابة فائقة السرعة لشاشات 144Hz"
+  }
+ },
+ "db": {
+  "phones": [
+   {
+    "id": "iphone_15_pro_max",
+    "name": "iPhone 15 Pro Max",
+    "brand": "Apple",
+    "nativeHz": 120,
+    "screenSpec": "Super Retina XDR · 6.7 بوصة",
+    "pubgBase": {
+     "camera": {
+      "noScope": 112,
+      "x2": 52,
+      "x3": 36,
+      "x4": 27,
+      "x6": 17,
+      "x8": 11
+     },
+     "ads": {
+      "noScope": 102,
+      "x2": 46,
+      "x3": 32,
+      "x4": 24,
+      "x6": 15,
+      "x8": 10
+     },
+     "scope": {
+      "noScope": 56,
+      "x2": 36,
+      "x3": 25,
+      "x4": 18,
+      "x6": 12,
+      "x8": 8
+     },
+     "gyro": {
+      "noScope": 300,
+      "x2": 245,
+      "x3": 196,
+      "x4": 156,
+      "x6": 96,
+      "x8": 64
+     }
+    },
+    "freeFireBase": {
+     "general": 164,
+     "redDot": 154,
+     "x2": 142,
+     "x4": 132,
+     "sniper": 96,
+     "freeLook": 116
+    }
+   },
+   {
+    "id": "iphone_14_pro",
+    "name": "iPhone 14 Pro",
+    "brand": "Apple",
+    "nativeHz": 120,
+    "screenSpec": "ProMotion OLED · 6.1 بوصة",
+    "pubgBase": {
+     "camera": {
+      "noScope": 113,
+      "x2": 52,
+      "x3": 36,
+      "x4": 27,
+      "x6": 17,
+      "x8": 11
+     },
+     "ads": {
+      "noScope": 103,
+      "x2": 47,
+      "x3": 32,
+      "x4": 24,
+      "x6": 15,
+      "x8": 10
+     },
+     "scope": {
+      "noScope": 56,
+      "x2": 36,
+      "x3": 25,
+      "x4": 18,
+      "x6": 12,
+      "x8": 8
+     },
+     "gyro": {
+      "noScope": 304,
+      "x2": 248,
+      "x3": 198,
+      "x4": 158,
+      "x6": 98,
+      "x8": 65
+     }
+    },
+    "freeFireBase": {
+     "general": 166,
+     "redDot": 156,
+     "x2": 144,
+     "x4": 134,
+     "sniper": 98,
+     "freeLook": 118
+    }
+   },
+   {
+    "id": "iphone_13",
+    "name": "iPhone 13",
+    "brand": "Apple",
+    "nativeHz": 60,
+    "screenSpec": "OLED 6.1 بوصة",
+    "pubgBase": {
+     "camera": {
+      "noScope": 112,
+      "x2": 52,
+      "x3": 36,
+      "x4": 27,
+      "x6": 17,
+      "x8": 11
+     },
+     "ads": {
+      "noScope": 102,
+      "x2": 46,
+      "x3": 32,
+      "x4": 24,
+      "x6": 15,
+      "x8": 10
+     },
+     "scope": {
+      "noScope": 56,
+      "x2": 36,
+      "x3": 25,
+      "x4": 18,
+      "x6": 12,
+      "x8": 8
+     },
+     "gyro": {
+      "noScope": 300,
+      "x2": 245,
+      "x3": 195,
+      "x4": 155,
+      "x6": 95,
+      "x8": 65
+     }
+    },
+    "freeFireBase": {
+     "general": 162,
+     "redDot": 152,
+     "x2": 140,
+     "x4": 128,
+     "sniper": 92,
+     "freeLook": 112
+    }
+   },
+   {
+    "id": "iphone_11",
+    "name": "iPhone 11",
+    "brand": "Apple",
+    "nativeHz": 60,
+    "screenSpec": "Liquid Retina LCD · 6.1 بوصة",
+    "pubgBase": {
+     "camera": {
+      "noScope": 108,
+      "x2": 50,
+      "x3": 34,
+      "x4": 26,
+      "x6": 16,
+      "x8": 10
+     },
+     "ads": {
+      "noScope": 98,
+      "x2": 44,
+      "x3": 30,
+      "x4": 22,
+      "x6": 14,
+      "x8": 9
+     },
+     "scope": {
+      "noScope": 54,
+      "x2": 34,
+      "x3": 24,
+      "x4": 17,
+      "x6": 11,
+      "x8": 8
+     },
+     "gyro": {
+      "noScope": 290,
+      "x2": 235,
+      "x3": 185,
+      "x4": 148,
+      "x6": 90,
+      "x8": 60
+     }
+    },
+    "freeFireBase": {
+     "general": 158,
+     "redDot": 148,
+     "x2": 136,
+     "x4": 124,
+     "sniper": 88,
+     "freeLook": 108
+    }
+   },
+   {
+    "id": "samsung_s24_ultra",
+    "name": "Samsung Galaxy S24 Ultra",
+    "brand": "Samsung",
+    "nativeHz": 120,
+    "screenSpec": "Dynamic AMOLED 2X · 6.8 بوصة",
+    "pubgBase": {
+     "camera": {
+      "noScope": 114,
+      "x2": 53,
+      "x3": 37,
+      "x4": 28,
+      "x6": 18,
+      "x8": 12
+     },
+     "ads": {
+      "noScope": 104,
+      "x2": 47,
+      "x3": 33,
+      "x4": 25,
+      "x6": 16,
+      "x8": 11
+     },
+     "scope": {
+      "noScope": 57,
+      "x2": 37,
+      "x3": 26,
+      "x4": 19,
+      "x6": 13,
+      "x8": 8
+     },
+     "gyro": {
+      "noScope": 305,
+      "x2": 250,
+      "x3": 200,
+      "x4": 160,
+      "x6": 100,
+      "x8": 67
+     }
+    },
+    "freeFireBase": {
+     "general": 168,
+     "redDot": 158,
+     "x2": 146,
+     "x4": 135,
+     "sniper": 98,
+     "freeLook": 120
+    }
+   },
+   {
+    "id": "samsung_s23",
+    "name": "Samsung Galaxy S23",
+    "brand": "Samsung",
+    "nativeHz": 120,
+    "screenSpec": "Dynamic AMOLED 2X · 6.1 بوصة",
+    "pubgBase": {
+     "camera": {
+      "noScope": 115,
+      "x2": 54,
+      "x3": 37,
+      "x4": 28,
+      "x6": 18,
+      "x8": 12
+     },
+     "ads": {
+      "noScope": 105,
+      "x2": 48,
+      "x3": 33,
+      "x4": 25,
+      "x6": 16,
+      "x8": 11
+     },
+     "scope": {
+      "noScope": 58,
+      "x2": 37,
+      "x3": 26,
+      "x4": 19,
+      "x6": 13,
+      "x8": 8
+     },
+     "gyro": {
+      "noScope": 306,
+      "x2": 252,
+      "x3": 202,
+      "x4": 160,
+      "x6": 100,
+      "x8": 66
+     }
+    },
+    "freeFireBase": {
+     "general": 170,
+     "redDot": 160,
+     "x2": 148,
+     "x4": 136,
+     "sniper": 100,
+     "freeLook": 122
+    }
+   },
+   {
+    "id": "samsung_a54",
+    "name": "Samsung Galaxy A54",
+    "brand": "Samsung",
+    "nativeHz": 120,
+    "screenSpec": "Super AMOLED · 6.4 بوصة",
+    "pubgBase": {
+     "camera": {
+      "noScope": 110,
+      "x2": 50,
+      "x3": 35,
+      "x4": 26,
+      "x6": 16,
+      "x8": 11
+     },
+     "ads": {
+      "noScope": 100,
+      "x2": 45,
+      "x3": 31,
+      "x4": 23,
+      "x6": 15,
+      "x8": 10
+     },
+     "scope": {
+      "noScope": 54,
+      "x2": 34,
+      "x3": 24,
+      "x4": 18,
+      "x6": 12,
+      "x8": 8
+     },
+     "gyro": {
+      "noScope": 288,
+      "x2": 234,
+      "x3": 188,
+      "x4": 148,
+      "x6": 92,
+      "x8": 62
+     }
+    },
+    "freeFireBase": {
+     "general": 160,
+     "redDot": 150,
+     "x2": 138,
+     "x4": 126,
+     "sniper": 90,
+     "freeLook": 110
+    }
+   },
+   {
+    "id": "xiaomi_13t",
+    "name": "Xiaomi 13T",
+    "brand": "Xiaomi",
+    "nativeHz": 144,
+    "screenSpec": "CrystalRes AMOLED · 6.67 بوصة",
+    "pubgBase": {
+     "camera": {
+      "noScope": 113,
+      "x2": 52,
+      "x3": 36,
+      "x4": 27,
+      "x6": 17,
+      "x8": 11
+     },
+     "ads": {
+      "noScope": 103,
+      "x2": 47,
+      "x3": 32,
+      "x4": 24,
+      "x6": 15,
+      "x8": 10
+     },
+     "scope": {
+      "noScope": 56,
+      "x2": 36,
+      "x3": 25,
+      "x4": 18,
+      "x6": 12,
+      "x8": 8
+     },
+     "gyro": {
+      "noScope": 298,
+      "x2": 244,
+      "x3": 196,
+      "x4": 155,
+      "x6": 96,
+      "x8": 64
+     }
+    },
+    "freeFireBase": {
+     "general": 165,
+     "redDot": 155,
+     "x2": 142,
+     "x4": 130,
+     "sniper": 94,
+     "freeLook": 116
+    }
+   },
+   {
+    "id": "redmi_note_13_pro",
+    "name": "Redmi Note 13 Pro",
+    "brand": "Xiaomi",
+    "nativeHz": 120,
+    "screenSpec": "AMOLED 1.5K · 6.67 بوصة",
+    "pubgBase": {
+     "camera": {
+      "noScope": 111,
+      "x2": 51,
+      "x3": 35,
+      "x4": 26,
+      "x6": 17,
+      "x8": 11
+     },
+     "ads": {
+      "noScope": 101,
+      "x2": 46,
+      "x3": 32,
+      "x4": 24,
+      "x6": 15,
+      "x8": 10
+     },
+     "scope": {
+      "noScope": 55,
+      "x2": 35,
+      "x3": 25,
+      "x4": 18,
+      "x6": 12,
+      "x8": 8
+     },
+     "gyro": {
+      "noScope": 292,
+      "x2": 238,
+      "x3": 190,
+      "x4": 150,
+      "x6": 94,
+      "x8": 63
+     }
+    },
+    "freeFireBase": {
+     "general": 162,
+     "redDot": 152,
+     "x2": 140,
+     "x4": 128,
+     "sniper": 92,
+     "freeLook": 114
+    }
+   },
+   {
+    "id": "redmi_note_12",
+    "name": "Redmi Note 12",
+    "brand": "Xiaomi",
+    "nativeHz": 120,
+    "screenSpec": "AMOLED · 6.67 بوصة",
+    "pubgBase": {
+     "camera": {
+      "noScope": 110,
+      "x2": 50,
+      "x3": 35,
+      "x4": 26,
+      "x6": 16,
+      "x8": 11
+     },
+     "ads": {
+      "noScope": 99,
+      "x2": 45,
+      "x3": 31,
+      "x4": 23,
+      "x6": 15,
+      "x8": 10
+     },
+     "scope": {
+      "noScope": 54,
+      "x2": 34,
+      "x3": 24,
+      "x4": 18,
+      "x6": 12,
+      "x8": 8
+     },
+     "gyro": {
+      "noScope": 288,
+      "x2": 236,
+      "x3": 188,
+      "x4": 149,
+      "x6": 92,
+      "x8": 62
+     }
+    },
+    "freeFireBase": {
+     "general": 158,
+     "redDot": 148,
+     "x2": 136,
+     "x4": 125,
+     "sniper": 88,
+     "freeLook": 110
+    }
+   },
+   {
+    "id": "redmi_note_11",
+    "name": "Redmi Note 11",
+    "brand": "Xiaomi",
+    "nativeHz": 90,
+    "screenSpec": "AMOLED · 6.43 بوصة",
+    "pubgBase": {
+     "camera": {
+      "noScope": 111,
+      "x2": 51,
+      "x3": 35,
+      "x4": 26,
+      "x6": 17,
+      "x8": 11
+     },
+     "ads": {
+      "noScope": 100,
+      "x2": 45,
+      "x3": 32,
+      "x4": 24,
+      "x6": 15,
+      "x8": 10
+     },
+     "scope": {
+      "noScope": 55,
+      "x2": 35,
+      "x3": 25,
+      "x4": 18,
+      "x6": 12,
+      "x8": 8
+     },
+     "gyro": {
+      "noScope": 294,
+      "x2": 240,
+      "x3": 192,
+      "x4": 152,
+      "x6": 94,
+      "x8": 62
+     }
+    },
+    "freeFireBase": {
+     "general": 160,
+     "redDot": 150,
+     "x2": 138,
+     "x4": 126,
+     "sniper": 90,
+     "freeLook": 112
+    }
+   },
+   {
+    "id": "poco_x6_pro",
+    "name": "POCO X6 Pro",
+    "brand": "Poco",
+    "nativeHz": 120,
+    "screenSpec": "Flow AMOLED · 6.67 بوصة",
+    "pubgBase": {
+     "camera": {
+      "noScope": 116,
+      "x2": 54,
+      "x3": 38,
+      "x4": 28,
+      "x6": 18,
+      "x8": 12
+     },
+     "ads": {
+      "noScope": 106,
+      "x2": 48,
+      "x3": 34,
+      "x4": 26,
+      "x6": 16,
+      "x8": 11
+     },
+     "scope": {
+      "noScope": 58,
+      "x2": 37,
+      "x3": 27,
+      "x4": 19,
+      "x6": 13,
+      "x8": 9
+     },
+     "gyro": {
+      "noScope": 310,
+      "x2": 254,
+      "x3": 204,
+      "x4": 162,
+      "x6": 102,
+      "x8": 68
+     }
+    },
+    "freeFireBase": {
+     "general": 172,
+     "redDot": 162,
+     "x2": 150,
+     "x4": 138,
+     "sniper": 102,
+     "freeLook": 124
+    }
+   },
+   {
+    "id": "poco_f5",
+    "name": "POCO F5",
+    "brand": "Poco",
+    "nativeHz": 120,
+    "screenSpec": "AMOLED 12-bit · 6.67 بوصة",
+    "pubgBase": {
+     "camera": {
+      "noScope": 115,
+      "x2": 53,
+      "x3": 37,
+      "x4": 28,
+      "x6": 18,
+      "x8": 12
+     },
+     "ads": {
+      "noScope": 105,
+      "x2": 48,
+      "x3": 33,
+      "x4": 25,
+      "x6": 16,
+      "x8": 11
+     },
+     "scope": {
+      "noScope": 57,
+      "x2": 37,
+      "x3": 26,
+      "x4": 19,
+      "x6": 13,
+      "x8": 8
+     },
+     "gyro": {
+      "noScope": 308,
+      "x2": 252,
+      "x3": 202,
+      "x4": 160,
+      "x6": 100,
+      "x8": 67
+     }
+    },
+    "freeFireBase": {
+     "general": 170,
+     "redDot": 160,
+     "x2": 148,
+     "x4": 136,
+     "sniper": 100,
+     "freeLook": 122
+    }
+   },
+   {
+    "id": "realme_gt_6",
+    "name": "Realme GT 6",
+    "brand": "Realme",
+    "nativeHz": 120,
+    "screenSpec": "LTPO AMOLED · 6.78 بوصة",
+    "pubgBase": {
+     "camera": {
+      "noScope": 114,
+      "x2": 53,
+      "x3": 37,
+      "x4": 27,
+      "x6": 17,
+      "x8": 11
+     },
+     "ads": {
+      "noScope": 104,
+      "x2": 47,
+      "x3": 33,
+      "x4": 25,
+      "x6": 16,
+      "x8": 10
+     },
+     "scope": {
+      "noScope": 57,
+      "x2": 36,
+      "x3": 26,
+      "x4": 19,
+      "x6": 12,
+      "x8": 8
+     },
+     "gyro": {
+      "noScope": 302,
+      "x2": 248,
+      "x3": 198,
+      "x4": 158,
+      "x6": 98,
+      "x8": 65
+     }
+    },
+    "freeFireBase": {
+     "general": 168,
+     "redDot": 158,
+     "x2": 145,
+     "x4": 134,
+     "sniper": 96,
+     "freeLook": 118
+    }
+   },
+   {
+    "id": "realme_11_pro",
+    "name": "Realme 11 Pro",
+    "brand": "Realme",
+    "nativeHz": 120,
+    "screenSpec": "Curved AMOLED · 6.7 بوصة",
+    "pubgBase": {
+     "camera": {
+      "noScope": 110,
+      "x2": 50,
+      "x3": 35,
+      "x4": 26,
+      "x6": 16,
+      "x8": 11
+     },
+     "ads": {
+      "noScope": 100,
+      "x2": 45,
+      "x3": 31,
+      "x4": 23,
+      "x6": 15,
+      "x8": 10
+     },
+     "scope": {
+      "noScope": 54,
+      "x2": 35,
+      "x3": 24,
+      "x4": 18,
+      "x6": 12,
+      "x8": 8
+     },
+     "gyro": {
+      "noScope": 290,
+      "x2": 238,
+      "x3": 190,
+      "x4": 150,
+      "x6": 92,
+      "x8": 62
+     }
+    },
+    "freeFireBase": {
+     "general": 162,
+     "redDot": 152,
+     "x2": 140,
+     "x4": 128,
+     "sniper": 92,
+     "freeLook": 114
+    }
+   },
+   {
+    "id": "realme_c55",
+    "name": "Realme C55",
+    "brand": "Realme",
+    "nativeHz": 90,
+    "screenSpec": "IPS LCD · 6.72 بوصة",
+    "pubgBase": {
+     "camera": {
+      "noScope": 108,
+      "x2": 49,
+      "x3": 34,
+      "x4": 25,
+      "x6": 16,
+      "x8": 10
+     },
+     "ads": {
+      "noScope": 98,
+      "x2": 44,
+      "x3": 30,
+      "x4": 22,
+      "x6": 14,
+      "x8": 9
+     },
+     "scope": {
+      "noScope": 53,
+      "x2": 34,
+      "x3": 24,
+      "x4": 17,
+      "x6": 11,
+      "x8": 8
+     },
+     "gyro": {
+      "noScope": 282,
+      "x2": 230,
+      "x3": 182,
+      "x4": 144,
+      "x6": 88,
+      "x8": 58
+     }
+    },
+    "freeFireBase": {
+     "general": 156,
+     "redDot": 146,
+     "x2": 134,
+     "x4": 122,
+     "sniper": 86,
+     "freeLook": 106
+    }
+   },
+   {
+    "id": "infinix_gt_20_pro",
+    "name": "Infinix GT 20 Pro",
+    "brand": "Infinix",
+    "nativeHz": 144,
+    "screenSpec": "AMOLED للألعاب · 6.78 بوصة",
+    "pubgBase": {
+     "camera": {
+      "noScope": 114,
+      "x2": 53,
+      "x3": 37,
+      "x4": 28,
+      "x6": 18,
+      "x8": 12
+     },
+     "ads": {
+      "noScope": 104,
+      "x2": 48,
+      "x3": 33,
+      "x4": 25,
+      "x6": 16,
+      "x8": 11
+     },
+     "scope": {
+      "noScope": 57,
+      "x2": 37,
+      "x3": 26,
+      "x4": 19,
+      "x6": 13,
+      "x8": 8
+     },
+     "gyro": {
+      "noScope": 296,
+      "x2": 242,
+      "x3": 194,
+      "x4": 154,
+      "x6": 96,
+      "x8": 64
+     }
+    },
+    "freeFireBase": {
+     "general": 166,
+     "redDot": 156,
+     "x2": 144,
+     "x4": 132,
+     "sniper": 95,
+     "freeLook": 118
+    }
+   },
+   {
+    "id": "infinix_note_30",
+    "name": "Infinix Note 30",
+    "brand": "Infinix",
+    "nativeHz": 120,
+    "screenSpec": "IPS LCD · 6.78 بوصة",
+    "pubgBase": {
+     "camera": {
+      "noScope": 109,
+      "x2": 50,
+      "x3": 35,
+      "x4": 26,
+      "x6": 16,
+      "x8": 10
+     },
+     "ads": {
+      "noScope": 99,
+      "x2": 45,
+      "x3": 31,
+      "x4": 23,
+      "x6": 15,
+      "x8": 10
+     },
+     "scope": {
+      "noScope": 54,
+      "x2": 34,
+      "x3": 24,
+      "x4": 18,
+      "x6": 12,
+      "x8": 8
+     },
+     "gyro": {
+      "noScope": 284,
+      "x2": 232,
+      "x3": 184,
+      "x4": 146,
+      "x6": 90,
+      "x8": 60
+     }
+    },
+    "freeFireBase": {
+     "general": 158,
+     "redDot": 148,
+     "x2": 136,
+     "x4": 124,
+     "sniper": 88,
+     "freeLook": 108
+    }
+   },
+   {
+    "id": "tecno_camon_30_pro",
+    "name": "Tecno Camon 30 Pro",
+    "brand": "Tecno",
+    "nativeHz": 144,
+    "screenSpec": "AMOLED · 6.78 بوصة",
+    "pubgBase": {
+     "camera": {
+      "noScope": 112,
+      "x2": 52,
+      "x3": 36,
+      "x4": 27,
+      "x6": 17,
+      "x8": 11
+     },
+     "ads": {
+      "noScope": 102,
+      "x2": 46,
+      "x3": 32,
+      "x4": 24,
+      "x6": 15,
+      "x8": 10
+     },
+     "scope": {
+      "noScope": 56,
+      "x2": 36,
+      "x3": 25,
+      "x4": 18,
+      "x6": 12,
+      "x8": 8
+     },
+     "gyro": {
+      "noScope": 292,
+      "x2": 238,
+      "x3": 192,
+      "x4": 152,
+      "x6": 94,
+      "x8": 63
+     }
+    },
+    "freeFireBase": {
+     "general": 164,
+     "redDot": 154,
+     "x2": 142,
+     "x4": 130,
+     "sniper": 92,
+     "freeLook": 115
+    }
+   },
+   {
+    "id": "tecno_pova_6_pro",
+    "name": "Tecno Pova 6 Pro",
+    "brand": "Tecno",
+    "nativeHz": 120,
+    "screenSpec": "AMOLED · 6.78 بوصة",
+    "pubgBase": {
+     "camera": {
+      "noScope": 111,
+      "x2": 51,
+      "x3": 35,
+      "x4": 26,
+      "x6": 17,
+      "x8": 11
+     },
+     "ads": {
+      "noScope": 101,
+      "x2": 46,
+      "x3": 32,
+      "x4": 24,
+      "x6": 15,
+      "x8": 10
+     },
+     "scope": {
+      "noScope": 55,
+      "x2": 35,
+      "x3": 25,
+      "x4": 18,
+      "x6": 12,
+      "x8": 8
+     },
+     "gyro": {
+      "noScope": 288,
+      "x2": 236,
+      "x3": 188,
+      "x4": 148,
+      "x6": 92,
+      "x8": 61
+     }
+    },
+    "freeFireBase": {
+     "general": 162,
+     "redDot": 152,
+     "x2": 140,
+     "x4": 128,
+     "sniper": 90,
+     "freeLook": 112
+    }
+   }
+  ],
+  "defaultOther": {
+   "id": "other",
+   "name": "هاتف آخر",
+   "brand": "مخصص",
+   "nativeHz": 60,
+   "screenSpec": "ملف قياسي أساسي",
+   "pubgBase": {
+    "camera": {
+     "noScope": 110,
+     "x2": 50,
+     "x3": 35,
+     "x4": 26,
+     "x6": 16,
+     "x8": 11
+    },
+    "ads": {
+     "noScope": 100,
+     "x2": 45,
+     "x3": 31,
+     "x4": 23,
+     "x6": 15,
+     "x8": 10
+    },
+    "scope": {
+     "noScope": 55,
+     "x2": 35,
+     "x3": 24,
+     "x4": 18,
+     "x6": 12,
+     "x8": 8
+    },
+    "gyro": {
+     "noScope": 295,
+     "x2": 240,
+     "x3": 190,
+     "x4": 150,
+     "x6": 92,
+     "x8": 62
+    }
+   },
+   "freeFireBase": {
+    "general": 160,
+    "redDot": 150,
+    "x2": 138,
+    "x4": 126,
+    "sniper": 90,
+    "freeLook": 112
+   }
+  }
+ },
+ "pubgCategories": [
+  {
+   "key": "camera",
+   "label": "الكاميرا الحرة",
+   "desc": "حساسية تحريك الرؤية والتتبع السريع قبل فتح المنظار أو إطلاق النار.",
+   "max": 300
+  },
+  {
+   "key": "ads",
+   "label": "التصويب ADS",
+   "desc": "حساسية التحكم بالارتداد وتوجيه السلاح أثناء إطلاق النار الفعلي.",
+   "max": 300
+  },
+  {
+   "key": "scope",
+   "label": "المنظار Scope",
+   "desc": "حساسية تدوير المنظار عند فتحه للمراقبة دون إطلاق نار.",
+   "max": 300
+  },
+  {
+   "key": "gyro",
+   "label": "الجيروسكوب Gyro",
+   "desc": "حساسية مستشعر الحركة المدمج لتثبيت الايم والارتداد بإمالة الهاتف.",
+   "max": 400
+  }
+ ],
+ "pubgScopes": [
+  {
+   "key": "noScope",
+   "label": "بدون سكوب",
+   "hint": "الالتفاف الحر / نقطة حمراء"
+  },
+  {
+   "key": "x2",
+   "label": "منظار 2x",
+   "hint": "اشتباك قريب إلى متوسط"
+  },
+  {
+   "key": "x3",
+   "label": "منظار 3x",
+   "hint": "رش متوسط المدى"
+  },
+  {
+   "key": "x4",
+   "label": "منظار 4x",
+   "hint": "دقة متوسطة وبعيدة"
+  },
+  {
+   "key": "x6",
+   "label": "منظار 6x",
+   "hint": "رش بعيد وقنص خفيف"
+  },
+  {
+   "key": "x8",
+   "label": "منظار 8x",
+   "hint": "قنص المسافات البعيدة"
+  }
+ ],
+ "ffScopes": [
+  {
+   "key": "general",
+   "label": "العام",
+   "hint": "الالتفاف الحر وسحب الشاشة للهيدشوت",
+   "max": 200
+  },
+  {
+   "key": "redDot",
+   "label": "التصويب",
+   "hint": "النقطة الحمراء وتثبيت الهدف القريب",
+   "max": 200
+  },
+  {
+   "key": "x2",
+   "label": "2x",
+   "hint": "الاشتباك المتوسط عبر منظار 2x",
+   "max": 200
+  },
+  {
+   "key": "x4",
+   "label": "4x",
+   "hint": "الاشتباك البعيد عبر منظار 4x",
+   "max": 200
+  },
+  {
+   "key": "sniper",
+   "label": "قناص",
+   "hint": "حساسية منظار القناص AWM / M82B",
+   "max": 200
+  },
+  {
+   "key": "freeLook",
+   "label": "النظر الثابت",
+   "hint": "حساسية زر العين للالتفاف حول الشخصية",
+   "max": 200
+  }
+ ]
+}
