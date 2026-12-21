@@ -23,8 +23,25 @@ jobs:
       - name: Build debug APK
         run: gradle assembleDebug --stacktrace
 
-      - uses: actions/upload-artifact@v7
+      - name: Upload APK
+        id: upload
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
         with:
           name: StepPlayerTurbo-debug
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+
+      # محاولة ثانية عند انقطاع شبكة GitHub
+      - name: Wait before retry
+        if: steps.upload.outcome == 'failure'
+        run: sleep 60
+
+      - name: Upload APK (retry)
+        if: steps.upload.outcome == 'failure'
+        uses: actions/upload-artifact@v7
+        with:
+          name: StepPlayerTurbo-debug
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          overwrite: true
