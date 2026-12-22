@@ -11,7 +11,7 @@ import com.stepplayer.turbo.databinding.PageNetworkBinding
 
 /** صفحة تعمل مؤقتاتها فقط وهي ظاهرة، وتعرض بطاقاتها بالتتابع. */
 abstract class PageFragment : Fragment() {
-    protected val host get() = requireActivity() as MainActivity
+    protected val screen get() = requireActivity() as MainActivity
 
     protected abstract fun content(): ViewGroup?
     protected abstract fun resumePage()
@@ -51,13 +51,13 @@ class BattleFragment : PageFragment() {
 
     override fun onViewCreated(view: View, state: Bundle?) {
         val ui = binding ?: return
-        battle = BattleController(host, ui, { host.turbo(it) }, { host.pulse() })
-        tools = ToolsController(host, ui.tools)
+        battle = BattleController(screen, ui, { screen.turbo(it) }, { screen.pulse() })
+        tools = ToolsController(screen, ui.tools)
         refreshApps()
     }
 
     fun refreshApps() {
-        battle?.showGames(host.apps)
+        battle?.showGames(screen.apps)
     }
 
     override fun content() = binding?.content
@@ -95,13 +95,13 @@ class GamesFragment : PageFragment() {
 
     override fun onViewCreated(view: View, state: Bundle?) {
         val ui = binding ?: return
-        games = GamesController(host, ui, { host.turbo(null) }, { host.turbo(it) }, { host.loadApps() })
-        tools = ToolsController(host, ui.tools)
+        games = GamesController(screen, ui, { screen.turbo(null) }, { screen.turbo(it) }, { screen.loadApps() })
+        tools = ToolsController(screen, ui.tools)
         refreshApps()
     }
 
     fun refreshApps() {
-        games?.showApps(host.apps)
+        games?.showApps(screen.apps)
     }
 
     fun showResult(text: String) {
@@ -142,7 +142,7 @@ class NetworkFragment : PageFragment() {
 
     override fun onViewCreated(view: View, state: Bundle?) {
         val ui = binding ?: return
-        network = NetworkController(host, ui) { host.pulse() }
+        network = NetworkController(screen, ui) { screen.pulse() }
     }
 
     override fun content() = binding?.content
