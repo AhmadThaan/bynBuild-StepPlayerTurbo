@@ -1,34 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:clipToPadding="false">
-
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent">
+    <LinearLayout android:id="@+id/content" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="vertical" android:padding="12dp">
-
-        <LinearLayout style="@style/Neon.Card">
+        <com.stepplayer.turbo.CyberCard style="@style/Neon.Card">
             <LinearLayout android:layout_width="match_parent" android:layout_height="150dp">
-                <com.stepplayer.turbo.TurboGaugeView android:id="@+id/tempGauge"
-                    android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
-                <com.stepplayer.turbo.TurboGaugeView android:id="@+id/ramGauge"
-                    android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+                <com.stepplayer.turbo.TurboGaugeView android:id="@+id/tempGauge" android:layout_width="0dp"
+                    android:layout_height="match_parent" android:layout_weight="1" />
+                <com.stepplayer.turbo.TurboGaugeView android:id="@+id/ramGauge" android:layout_width="0dp"
+                    android:layout_height="match_parent" android:layout_weight="1" />
             </LinearLayout>
-            <TextView android:id="@+id/statsText" style="@style/Neon.Muted" android:gravity="center" />
-        </LinearLayout>
-
-        <TextView style="@style/Neon.Title" android:text="Battle Royale Launcher" />
-        <LinearLayout android:id="@+id/gameCards" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:orientation="vertical" />
-
-        <LinearLayout style="@style/Neon.Card">
+        </com.stepplayer.turbo.CyberCard>
+        <LinearLayout android:id="@+id/gameCards" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" />
+        <include android:id="@+id/tools" layout="@layout/view_tools" />
+        <com.stepplayer.turbo.CyberCard style="@style/Neon.Card">
             <TextView style="@style/Neon.Title" android:text="Turbo FPS &amp; Performance" />
             <TextView android:id="@+id/refreshText" style="@style/Neon.Muted" />
-            <TextView android:id="@+id/btnRefresh" style="@style/Neon.Button" android:text="فتح أقصى معدل تحديث للشاشة (90/120Hz)" />
-            <TextView android:id="@+id/btnConfig" style="@style/Neon.Button.Outline" android:text="تصدير ملف الأداء العالي (Config)" />
-            <TextView android:id="@+id/btnVideo" style="@style/Neon.Button.Outline" android:text="شرح طريقة التفعيل بالفيديو" />
-        </LinearLayout>
-
+            <com.stepplayer.turbo.CyberButton android:id="@+id/btnRefresh" style="@style/Neon.Button" android:text="فتح أقصى معدل تحديث للشاشة (90/120Hz)" />
+            <com.stepplayer.turbo.CyberButton android:id="@+id/btnConfig" style="@style/Neon.Button.Outline" android:text="تصدير ملف الأداء العالي (Config)" />
+            <com.stepplayer.turbo.CyberButton android:id="@+id/btnVideo" style="@style/Neon.Button.Outline" android:text="شرح طريقة التفعيل بالفيديو" />
+        </com.stepplayer.turbo.CyberCard>
         <include android:id="@+id/sens" layout="@layout/view_sensitivity" />
     </LinearLayout>
 </ScrollView>

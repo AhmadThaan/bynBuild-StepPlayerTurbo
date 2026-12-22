@@ -1,14 +1,19 @@
 package com.stepplayer.turbo
 
+import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
 import android.view.View
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
+import android.widget.Toast
 import com.stepplayer.turbo.databinding.PageNetworkBinding
 import java.io.IOException
-import java.util.Locale
 import java.util.concurrent.Executors
 import kotlin.math.abs
 
@@ -29,14 +34,17 @@ class NetworkController(
 
     private val main = Handler(Looper.getMainLooper())
     private val pingExecutor = Executors.newSingleThreadExecutor()
-    private val speedExecutor = Executors.newSingleThreadExecutor()
+    private val taskExecutor = Executors.newSingleThreadExecutor()
     private val samples = mutableListOf<Long>()
     private var attempts = 0
     private var failures = 0
     private var running = false
     private var session = 0
+    private var fastestHost = ""
+    private var next: Runnable? = null
 
     init {
+        ui.server.background = CutDrawable(context, "outline")
         ui.server.adapter = ArrayAdapter(
             context, android.R.layout.simple_spinner_dropdown_item, servers.map { it.name }
         )
@@ -54,6 +62,8 @@ class NetworkController(
             if (running) stopPing() else startPing()
         }
         ui.speedButton.setOnClickListener { onAction(); testSpeed() }
+        ui.dnsButton.setOnClickListener { onAction(); testDns() }
+        ui.dnsApply.setOnClickListener { applyDns() }
         stopPing()
         reset()
     }
@@ -72,7 +82,8 @@ class NetworkController(
         samples.clear()
         attempts = 0
         failures = 0
-        ui.pingGauge.update(0f, "—", "ms", context.getColor(R.color.neon_blue))
+        ui.graph.clear()
+        ui.radar.setBlip("الخادم", null)
         ui.quality.text = ""
         ui.pingStats.text = ""
     }
@@ -85,6 +96,8 @@ class NetworkController(
         reset()
         running = true
         session++
+        // اللوحة العائمة تقيس نفس الخادم المختار
+        Prefs.get(context).edit().putString("pingHost", host).putInt("pingPort", port).apply()
         ui.pingButton.text = "إيقاف القياس"
         measure(host, port, session)
     }
@@ -92,42 +105,41 @@ class NetworkController(
     fun stopPing() {
         running = false
         session++
-        main.removeCallbacksAndMessages(PING_TOKEN)
-        ui.pingButton.text = "بدء قياس البنق"
+        next?.let { main.removeCallbacks(it) }
+        ui.pingButton.text = "بدء الرسم الحي للبنق"
     }
 
     private fun measure(host: String, port: Int, id: Int) {
+        if (pingExecutor.isShutdown) return
         pingExecutor.execute {
             val result = NetworkTester.ping(host, port)
             main.post {
                 if (id != session) return@post
                 show(result)
-                main.postAtTime(
-                    { if (id == session) measure(host, port, id) },
-                    PING_TOKEN, android.os.SystemClock.uptimeMillis() + 1000
-                )
+                val again = Runnable { if (id == session) measure(host, port, id) }
+                next = again
+                main.postDelayed(again, 1000)
             }
         }
     }
 
     private fun show(result: Long?) {
         attempts++
+        ui.graph.add(result)
+        ui.radar.setBlip("الخادم", result)
         if (result == null) {
             failures++
-            ui.pingGauge.update(0f, "—", "ms", context.getColor(R.color.danger))
             ui.quality.text = "فشل الاتصال"
-            ui.quality.setTextColor(context.getColor(R.color.danger))
+            ui.quality.setTextColor(Palette.RED)
         } else {
             samples.add(result)
-            if (samples.size > 30) samples.removeAt(0)
-            val (label, colorRes) = when {
-                result <= 60 -> "ممتاز" to R.color.neon_green
-                result <= 120 -> "متوسط" to R.color.warning
-                else -> "ضعيف" to R.color.danger
+            if (samples.size > 60) samples.removeAt(0)
+            val (label, color) = when {
+                result <= 60 -> "ممتاز" to Palette.OK
+                result <= 120 -> "متوسط" to Palette.GOLD
+                else -> "ضعيف" to Palette.RED
             }
-            val color = context.getColor(colorRes)
-            ui.pingGauge.update(result / 300f, "$result", "ms", color)
-            ui.quality.text = label
+            ui.quality.text = "$result ms · $label"
             ui.quality.setTextColor(color)
         }
         val loss = failures * 100 / attempts
@@ -139,43 +151,71 @@ class NetworkController(
         }
     }
 
-    private fun testSpeed() {
-        if (!ui.speedButton.isEnabled) return
-        ui.speedButton.isEnabled = false
-        ui.speedButton.alpha = 0.5f
-        ui.speedStatus.text = "جارٍ التحميل..."
-        ui.speed.text = "— Mbps"
-        speedExecutor.execute {
-            val outcome = try {
-                NetworkTester.downloadSpeed { live -> main.post { showSpeed(live) } }
-            } catch (_: IOException) {
-                null
-            }
+    private fun testDns() {
+        if (taskExecutor.isShutdown) return
+        ui.dnsButton.isEnabled = false
+        ui.dnsResult.text = "جارٍ فحص خوادم DNS..."
+        taskExecutor.execute {
+            val cloudflare = NetworkTester.dnsLatency("1.1.1.1")
+            val google = NetworkTester.dnsLatency("8.8.8.8")
             main.post {
-                if (outcome != null) {
-                    showSpeed(outcome)
-                    ui.speedStatus.text = "اكتمل الفحص"
-                } else {
-                    ui.speed.text = "— Mbps"
-                    ui.speedStatus.text = "تعذر الفحص، تأكد من الإنترنت"
+                ui.dnsButton.isEnabled = true
+                ui.radar.setBlip("Cloudflare", cloudflare)
+                ui.radar.setBlip("Google", google)
+                val first = cloudflare?.let { "$it ms" } ?: "لا رد"
+                val second = google?.let { "$it ms" } ?: "لا رد"
+                val lines = "Cloudflare 1.1.1.1: $first\nGoogle 8.8.8.8: $second"
+                if (cloudflare == null && google == null) {
+                    ui.dnsResult.text = "$lines\nتعذر الفحص"
+                    ui.dnsApply.visibility = View.GONE
+                    return@post
                 }
-                ui.speedButton.isEnabled = true
-                ui.speedButton.alpha = 1f
+                val useCloudflare = google == null || (cloudflare != null && cloudflare <= google)
+                fastestHost = if (useCloudflare) "one.one.one.one" else "dns.google"
+                ui.dnsResult.text = "$lines\nالأسرع: ${if (useCloudflare) "Cloudflare" else "Google"}\n" +
+                    "لتطبيقه ضع $fastestHost في \"DNS الخاص\" بإعدادات الهاتف."
+                ui.dnsApply.visibility = View.VISIBLE
+                Fx.success(context)
             }
         }
     }
 
-    private fun showSpeed(value: Double) {
-        ui.speed.text = "%.2f Mbps".format(Locale.US, value)
+    private fun applyDns() {
+        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        clipboard.setPrimaryClip(ClipData.newPlainText("dns", fastestHost))
+        Toast.makeText(context, "نُسخ $fastestHost", Toast.LENGTH_LONG).show()
+        try {
+            context.startActivity(Intent(Settings.ACTION_WIRELESS_SETTINGS))
+        } catch (_: ActivityNotFoundException) {
+            context.startActivity(Intent(Settings.ACTION_SETTINGS))
+        }
+    }
+
+    private fun testSpeed() {
+        if (taskExecutor.isShutdown) return
+        ui.speedButton.isEnabled = false
+        ui.speedButton.alpha = 0.5f
+        ui.speedStatus.text = "جارٍ التحميل..."
+        ui.speedometer.setSpeed(null)
+        taskExecutor.execute {
+            val outcome = try {
+                NetworkTester.downloadSpeed { live -> main.post { ui.speedometer.setSpeed(live) } }
+            } catch (_: IOException) {
+                null
+            }
+            main.post {
+                ui.speedometer.setSpeed(outcome)
+                ui.speedStatus.text = if (outcome != null) "اكتمل الفحص" else "تعذر الفحص، تأكد من الإنترنت"
+                ui.speedButton.isEnabled = true
+                ui.speedButton.alpha = 1f
+                if (outcome != null) Fx.success(context)
+            }
+        }
     }
 
     fun release() {
         stopPing()
         pingExecutor.shutdownNow()
-        speedExecutor.shutdownNow()
-    }
-
-    private companion object {
-        val PING_TOKEN = Any()
+        taskExecutor.shutdownNow()
     }
 }

@@ -21,7 +21,7 @@ class TurboGaugeView @JvmOverloads constructor(
     private var fraction = 0f
     private var valueText = "—"
     private var label = ""
-    private var color = context.getColor(R.color.neon_blue)
+    private var color = context.getColor(R.color.cyan)
     private var animator: ValueAnimator? = null
 
     private val arc = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -61,7 +61,7 @@ class TurboGaugeView @JvmOverloads constructor(
         val radius = size / 2f - 12 * dp
         oval.set(cx - radius, cy - radius, cx + radius, cy + radius)
 
-        arc.color = Color.parseColor("#232A35")
+        arc.color = Color.parseColor("#2A1F38")
         arc.strokeWidth = 8 * dp
         canvas.drawArc(oval, 135f, 270f, false, arc)
 

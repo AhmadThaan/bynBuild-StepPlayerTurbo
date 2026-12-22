@@ -7,6 +7,8 @@ import android.content.IntentFilter
 import android.hardware.display.DisplayManager
 import android.os.BatteryManager
 import android.view.Display
+import java.io.File
+import java.io.IOException
 
 object SystemStats {
 
@@ -16,7 +18,7 @@ object SystemStats {
     }
 
     /** temperature أو percent تكون null إذا لم يوفرها الجهاز. */
-    data class Battery(val temperature: Float?, val percent: Int?)
+    data class Battery(val temperature: Float?, val percent: Int?, val voltageMv: Int?)
 
     fun ram(context: Context): Ram {
         val manager = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
@@ -32,8 +34,23 @@ object SystemStats {
         val scale = intent?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
         return Battery(
             if (temp == Int.MIN_VALUE) null else temp / 10f,
-            if (level >= 0 && scale > 0) level * 100 / scale else null
+            if (level >= 0 && scale > 0) level * 100 / scale else null,
+            intent?.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0)?.takeIf { it > 0 }
         )
+    }
+
+    /** تردد كل نواة بالميغاهرتز، أو null إذا كانت متوقفة أو يمنع النظام قراءتها. */
+    fun cpuFrequencies(): List<Long?> = List(Runtime.getRuntime().availableProcessors()) { core ->
+        try {
+            File("/sys/devices/system/cpu/cpu$core/cpufreq/scaling_cur_freq")
+                .readText().trim().toLong() / 1000
+        } catch (_: IOException) {
+            null
+        } catch (_: NumberFormatException) {
+            null
+        } catch (_: SecurityException) {
+            null
+        }
     }
 
     private fun display(context: Context): Display? =

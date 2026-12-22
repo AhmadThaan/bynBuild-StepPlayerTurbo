@@ -36,6 +36,7 @@ class SensitivityController(
     private val hzChips = mapOf(60 to ui.hz60, 90 to ui.hz90, 120 to ui.hz120, 144 to ui.hz144)
 
     init {
+        ui.phoneSpinner.background = CutDrawable(context, "outline")
         ui.chipPubg.setOnClickListener { isPubg = true; render(); say("ببجي موبايل") }
         ui.chipFf.setOnClickListener { isPubg = false; render(); say("فري فاير") }
         hzChips.forEach { (value, chip) ->

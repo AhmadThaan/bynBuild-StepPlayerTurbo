@@ -1,6 +1,9 @@
 package com.stepplayer.turbo
 
+import java.io.ByteArrayOutputStream
 import java.io.IOException
+import java.net.DatagramPacket
+import java.net.DatagramSocket
 import java.net.HttpURLConnection
 import java.net.InetAddress
 import java.net.InetSocketAddress
@@ -21,6 +24,40 @@ object NetworkTester {
         null
     } catch (_: IllegalArgumentException) {
         null
+    }
+
+    /** وسيط زمن 5 استعلامات DNS حقيقية عبر UDP، أو null إذا لم يرد الخادم. */
+    fun dnsLatency(server: String): Long? {
+        val times = mutableListOf<Long>()
+        repeat(5) { attempt ->
+            try {
+                DatagramSocket().use { socket ->
+                    socket.soTimeout = 1500
+                    val query = dnsQuery(attempt + 1)
+                    val address = InetAddress.getByName(server)
+                    val start = System.nanoTime()
+                    socket.send(DatagramPacket(query, query.size, address, 53))
+                    val reply = DatagramPacket(ByteArray(512), 512)
+                    socket.receive(reply)
+                    if (reply.length > 12 && reply.data[1] == query[1]) {
+                        times.add((System.nanoTime() - start) / 1_000_000)
+                    }
+                }
+            } catch (_: IOException) {
+            }
+        }
+        return times.sorted().getOrNull(times.size / 2)
+    }
+
+    private fun dnsQuery(id: Int): ByteArray {
+        val out = ByteArrayOutputStream()
+        out.write(byteArrayOf(0, id.toByte(), 1, 0, 0, 1, 0, 0, 0, 0, 0, 0))
+        for (part in listOf("www", "google", "com")) {
+            out.write(part.length)
+            out.write(part.toByteArray())
+        }
+        out.write(byteArrayOf(0, 0, 1, 0, 1))
+        return out.toByteArray()
     }
 
     /** يحمّل حتى 10MB ولمدة 8 ثوانٍ كحد أقصى. يعيد Mbps الفعلية أو يرمي IOException. */

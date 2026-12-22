@@ -36,13 +36,16 @@ class BattleController(
     }
 
     fun start() {
-        handler.removeCallbacks(ticker)
+        stop()
         ticker.run()
     }
 
     fun stop() = handler.removeCallbacks(ticker)
 
-    fun release() = sensitivity.release()
+    fun release() {
+        stop()
+        sensitivity.release()
+    }
 
     fun showGames(apps: List<AppEntry>) {
         ui.gameCards.removeAllViews()
@@ -65,23 +68,16 @@ class BattleController(
     }
 
     private fun updateStats() {
-        val battery = SystemStats.battery(context)
-        val temp = battery.temperature
-        val tempColor = context.getColor(
-            if (temp != null && temp >= 42f) R.color.danger
-            else if (temp != null && temp >= 37f) R.color.warning
-            else R.color.neon_green
-        )
+        val temp = SystemStats.battery(context).temperature
+        val tempColor = if (temp != null && temp >= 42f) Palette.RED
+        else if (temp != null && temp >= 37f) Palette.GOLD else Palette.OK
         ui.tempGauge.update(
             (temp ?: 0f) / 60f, temp?.let { "%.1f°".format(it) } ?: "—", "البطارية °C", tempColor
         )
         val ram = SystemStats.ram(context)
         ui.ramGauge.update(
-            ram.usedPercent / 100f, "${ram.usedPercent.toInt()}%", "RAM", context.getColor(R.color.neon_blue)
+            ram.usedPercent / 100f, "${ram.usedPercent.toInt()}%", "RAM", Palette.primary(context)
         )
-        val charge = battery.percent?.let { "$it%" } ?: "—"
-        ui.statsText.text =
-            "المستخدم ${ram.usedMb} MB · المتاح ${ram.availableMb} MB · الإجمالي ${ram.totalMb} MB\nشحن البطارية $charge"
         ui.refreshText.text = "معدل الشاشة الآن ${Math.round(SystemStats.currentRefreshRate(context))}Hz" +
             " · أقصى ما تدعمه ${Math.round(SystemStats.maxRefreshRate(context))}Hz"
     }
