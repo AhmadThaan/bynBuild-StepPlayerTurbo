@@ -57,10 +57,10 @@ class CyberGridDrawable(context: Context) : Drawable() {
 }
 
 /** سطح زجاجي بحواف مشطوفة وحدود متوهجة. kind: card / primary / outline / chip */
-class CutDrawable(context: Context, private val kind: String) : Drawable() {
+class CutDrawable(context: Context, private val kind: String, accent: Int? = null) : Drawable() {
     private val dp = context.resources.displayMetrics.density
-    private val primary = Palette.primary(context)
-    private val secondary = Palette.secondary(context)
+    private val primary = accent ?: Palette.primary(context)
+    private val secondary = accent ?: Palette.secondary(context)
     private val cut = (if (kind == "card") 18f else 10f) * dp
     private val path = Path()
     private var selected = false

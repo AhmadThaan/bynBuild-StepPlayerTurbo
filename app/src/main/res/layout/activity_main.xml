@@ -1,9 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent"
     android:layoutDirection="rtl">
+    <androidx.drawerlayout.widget.DrawerLayout android:id="@+id/drawer" android:layout_width="match_parent"
+        android:layout_height="match_parent" android:layoutDirection="rtl">
     <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
         <LinearLayout android:layout_width="match_parent" android:layout_height="76dp" android:gravity="center_vertical"
             android:paddingHorizontal="10dp">
+            <com.stepplayer.turbo.CyberButton android:id="@+id/menu" android:tag="outline" android:layout_width="44dp"
+                android:layout_height="44dp" android:contentDescription="القائمة" android:gravity="center" android:text="☰"
+                android:textSize="20sp" />
             <com.stepplayer.turbo.LogoRingView android:id="@+id/topLogo" android:layout_width="68dp" android:layout_height="68dp" />
             <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
                 android:layout_marginStart="8dp" android:shadowColor="#FF1E56" android:shadowRadius="16"
@@ -15,12 +20,16 @@
         <FrameLayout android:id="@+id/pages" android:layout_width="match_parent" android:layout_height="0dp"
             android:layout_weight="1" />
         <!-- مساحة ثابتة لبانر Start.io -->
-        <FrameLayout android:id="@+id/adContainer" android:layout_width="match_parent" android:layout_height="50dp" />
+        <FrameLayout android:id="@+id/adContainer" android:layout_width="match_parent" android:layout_height="50dp"
+            android:visibility="gone" />
         <com.google.android.material.bottomnavigation.BottomNavigationView android:id="@+id/bottomNav"
             android:layout_width="match_parent" android:layout_height="wrap_content" android:background="#E6140D22"
             app:itemIconTint="@color/nav_tint" app:itemTextColor="@color/nav_tint"
             app:labelVisibilityMode="labeled" app:menu="@menu/bottom_nav" />
     </LinearLayout>
+
+        <include android:id="@+id/side" layout="@layout/view_drawer" />
+    </androidx.drawerlayout.widget.DrawerLayout>
 
     <FrameLayout android:id="@+id/fxOverlay" android:layout_width="match_parent" android:layout_height="match_parent"
         android:background="#F207070C" android:clickable="true" android:focusable="true" android:visibility="gone">

@@ -2,14 +2,7 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent">
     <LinearLayout android:id="@+id/content" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="vertical" android:padding="12dp">
-        <com.stepplayer.turbo.CyberCard style="@style/Neon.Card">
-            <LinearLayout android:layout_width="match_parent" android:layout_height="150dp">
-                <com.stepplayer.turbo.TurboGaugeView android:id="@+id/tempGauge" android:layout_width="0dp"
-                    android:layout_height="match_parent" android:layout_weight="1" />
-                <com.stepplayer.turbo.TurboGaugeView android:id="@+id/ramGauge" android:layout_width="0dp"
-                    android:layout_height="match_parent" android:layout_weight="1" />
-            </LinearLayout>
-        </com.stepplayer.turbo.CyberCard>
+        <include android:id="@+id/dash" layout="@layout/view_dashboard" />
         <LinearLayout android:id="@+id/gameCards" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:orientation="vertical" />
         <include android:id="@+id/tools" layout="@layout/view_tools" />
@@ -17,8 +10,18 @@
             <TextView style="@style/Neon.Title" android:text="Turbo FPS &amp; Performance" />
             <TextView android:id="@+id/refreshText" style="@style/Neon.Muted" />
             <com.stepplayer.turbo.CyberButton android:id="@+id/btnRefresh" style="@style/Neon.Button" android:text="فتح أقصى معدل تحديث للشاشة (90/120Hz)" />
-            <com.stepplayer.turbo.CyberButton android:id="@+id/btnConfig" style="@style/Neon.Button.Outline" android:text="تصدير ملف الأداء العالي (Config)" />
-            <com.stepplayer.turbo.CyberButton android:id="@+id/btnVideo" style="@style/Neon.Button.Outline" android:text="شرح طريقة التفعيل بالفيديو" />
+            <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+                <com.stepplayer.turbo.CyberButton android:id="@+id/btnConfig" style="@style/Neon.Button.Outline" android:alpha="0.4" android:text="تصدير ملف الأداء العالي (Config)" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="end|top"
+                    android:background="#FF9A00" android:paddingHorizontal="8dp" android:text="قريباً" android:textColor="#0A0610"
+                    android:textSize="10sp" android:textStyle="bold" android:elevation="4dp" />
+            </FrameLayout>
+            <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+                <com.stepplayer.turbo.CyberButton android:id="@+id/btnVideo" style="@style/Neon.Button.Outline" android:alpha="0.4" android:text="شرح طريقة التفعيل بالفيديو" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="end|top"
+                    android:background="#FF9A00" android:paddingHorizontal="8dp" android:text="قريباً" android:textColor="#0A0610"
+                    android:textSize="10sp" android:textStyle="bold" android:elevation="4dp" />
+            </FrameLayout>
         </com.stepplayer.turbo.CyberCard>
         <include android:id="@+id/sens" layout="@layout/view_sensitivity" />
     </LinearLayout>

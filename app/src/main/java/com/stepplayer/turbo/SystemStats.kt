@@ -6,25 +6,27 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.hardware.display.DisplayManager
 import android.os.BatteryManager
+import android.os.Build
+import android.os.PowerManager
 import android.view.Display
 import java.io.File
 import java.io.IOException
 
 object SystemStats {
 
-    data class Ram(val totalMb: Long, val availableMb: Long) {
+    data class Ram(val totalMb: Long, val availableMb: Long, val low: Boolean) {
         val usedMb get() = totalMb - availableMb
         val usedPercent get() = if (totalMb > 0) usedMb * 100f / totalMb else 0f
     }
 
     /** temperature أو percent تكون null إذا لم يوفرها الجهاز. */
-    data class Battery(val temperature: Float?, val percent: Int?, val voltageMv: Int?)
+    data class Battery(val temperature: Float?, val percent: Int?, val voltageMv: Int?, val charging: Boolean)
 
     fun ram(context: Context): Ram {
         val manager = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
         val info = ActivityManager.MemoryInfo()
         manager.getMemoryInfo(info)
-        return Ram(info.totalMem / MB, info.availMem / MB)
+        return Ram(info.totalMem / MB, info.availMem / MB, info.lowMemory)
     }
 
     fun battery(context: Context): Battery {
@@ -35,9 +37,47 @@ object SystemStats {
         return Battery(
             if (temp == Int.MIN_VALUE) null else temp / 10f,
             if (level >= 0 && scale > 0) level * 100 / scale else null,
-            intent?.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0)?.takeIf { it > 0 }
+            intent?.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0)?.takeIf { it > 0 },
+            (intent?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0) != 0
         )
     }
+
+    /** أعلى حرارة بين مستشعرات المعالج في /sys/class/thermal، أو null إذا منعها النظام. */
+    fun cpuTemperature(): Float? {
+        var highest: Float? = null
+        for (zone in 0 until 100) {
+            val base = "/sys/class/thermal/thermal_zone$zone"
+            val type = readLine("$base/type")?.lowercase() ?: continue
+            if (CPU_ZONES.none { type.contains(it) }) continue
+            var value = readLine("$base/temp")?.toFloatOrNull() ?: continue
+            if (value > 1000f) value /= 1000f else if (value > 200f) value /= 10f
+            if (value < 10f || value > 120f) continue
+            highest = maxOf(value, highest ?: value)
+        }
+        return highest
+    }
+
+    /** حالة الحرارة التي يعلنها أندرويد 10 وما بعده. */
+    fun thermalStatus(context: Context): String? {
+        if (Build.VERSION.SDK_INT < 29) return null
+        val power = context.getSystemService(Context.POWER_SERVICE) as PowerManager
+        return when (power.currentThermalStatus) {
+            PowerManager.THERMAL_STATUS_NONE -> "طبيعية"
+            PowerManager.THERMAL_STATUS_LIGHT -> "دافئ قليلاً"
+            PowerManager.THERMAL_STATUS_MODERATE -> "ارتفاع متوسط"
+            else -> "ارتفاع شديد"
+        }
+    }
+
+    private fun readLine(path: String): String? = try {
+        File(path).readText().trim()
+    } catch (_: IOException) {
+        null
+    } catch (_: SecurityException) {
+        null
+    }
+
+    private val CPU_ZONES = listOf("cpu", "tsens", "soc", "apss")
 
     /** تردد كل نواة بالميغاهرتز، أو null إذا كانت متوقفة أو يمنع النظام قراءتها. */
     fun cpuFrequencies(): List<Long?> = List(Runtime.getRuntime().availableProcessors()) { core ->

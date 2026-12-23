@@ -13,18 +13,23 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.Settings
 import android.view.ContextThemeWrapper
+import android.view.Choreographer
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.WindowManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import com.stepplayer.turbo.databinding.ViewHudBinding
+import java.util.Locale
 import java.util.concurrent.Executors
+import kotlin.math.abs
 
 /** خدمة اللوحة العائمة والمؤشر والتنظيف التلقائي وتسجيل الجلسة. */
 class GameService : Service() {
@@ -39,6 +44,42 @@ class GameService : Service() {
     private var sampling = false
     private var autoRunning = false
     private var messageUntil = 0L
+    private var bubble: LogoRingView? = null
+    private var thermalRunning = false
+    private var lastThermalAction = 0L
+    private var lastPing: Long? = null
+    private var fps = 0
+    private var frames = 0
+    private var frameStart = 0L
+    private var countingFrames = false
+
+    /** يعدّ إطارات الشاشة الفعلية كل ثانية. */
+    private val frameCounter = object : Choreographer.FrameCallback {
+        override fun doFrame(frameTimeNanos: Long) {
+            if (!countingFrames) return
+            if (frameStart == 0L) {
+                frameStart = frameTimeNanos
+            } else {
+                frames++
+                val elapsed = frameTimeNanos - frameStart
+                if (elapsed >= 1_000_000_000L) {
+                    fps = Math.round(frames * 1_000_000_000.0 / elapsed).toInt()
+                    frames = 0
+                    frameStart = frameTimeNanos
+                    showSecondLine()
+                }
+            }
+            Choreographer.getInstance().postFrameCallback(this)
+        }
+    }
+
+    /** الحماية الحرارية: عند 40° تخفض السطوع وتنظف، وتستعيد السطوع تحت 38°. */
+    private val thermalWatch = object : Runnable {
+        override fun run() {
+            checkHeat()
+            main.postDelayed(this, THERMAL_PERIOD)
+        }
+    }
 
     private val sampler = object : Runnable {
         override fun run() {
@@ -74,7 +115,7 @@ class GameService : Service() {
         ServiceCompat.startForeground(this, 1, notification(), type)
         if (intent?.action == ACTION_STOP) {
             Prefs.get(this).edit().putBoolean("hud", false).putBoolean("cross", false)
-                .putBoolean("auto", false).apply()
+                .putBoolean("auto", false).putBoolean("thermal", false).apply()
             Session.finish()
             SystemModes.dndRestore(this)
         }
@@ -88,10 +129,22 @@ class GameService : Service() {
         val wantHud = prefs.getBoolean("hud", false) && overlayAllowed
         val wantCross = prefs.getBoolean("cross", false) && overlayAllowed
         val wantAuto = prefs.getBoolean("auto", false)
+        val wantThermal = prefs.getBoolean("thermal", false)
+        val mini = prefs.getBoolean("hudMini", false)
 
         removeCross()
         if (wantCross) showCross()
-        if (wantHud) showHud() else removeHud()
+        if (wantHud && !mini) showHud() else removeHud()
+        if (wantHud && mini) showBubble() else removeBubble()
+
+        if (wantThermal && !thermalRunning) {
+            thermalRunning = true
+            thermalWatch.run()
+        } else if (!wantThermal) {
+            thermalRunning = false
+            main.removeCallbacks(thermalWatch)
+            restoreAfterHeat()
+        }
 
         val wantSampling = wantHud || Session.active
         if (wantSampling && !sampling) {
@@ -110,7 +163,7 @@ class GameService : Service() {
             main.removeCallbacks(autoBoost)
         }
 
-        if (!wantHud && !wantCross && !wantAuto && !Session.active) {
+        if (!wantHud && !wantCross && !wantAuto && !wantThermal && !Session.active) {
             ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
             stopSelf()
         }
@@ -121,9 +174,48 @@ class GameService : Service() {
         val ram = SystemStats.ram(this).usedPercent
         Session.sample(temp, ram, ping)
         if (System.currentTimeMillis() < messageUntil) return
-        val tempText = temp?.let { "%.1f°".format(it) } ?: "—"
-        val pingText = ping?.let { "${it}ms" } ?: "—"
-        hud?.stats?.text = "RAM ${ram.toInt()}% · $tempText · $pingText"
+        val tempText = temp?.let { "%.1f°".format(Locale.US, it) } ?: "—"
+        lastPing = ping
+        hud?.stats?.text = "RAM ${ram.toInt()}% · $tempText"
+        showSecondLine()
+    }
+
+    private fun showSecondLine() {
+        val pingText = lastPing?.let { "${it}ms" } ?: "—"
+        val fpsText = if (fps > 0) "$fps" else "—"
+        hud?.stats2?.text = "$pingText · شاشة ${fpsText}FPS"
+    }
+
+    private fun checkHeat() {
+        val temp = SystemStats.battery(this).temperature ?: return
+        val now = SystemClock.elapsedRealtime()
+        if (temp >= HOT && (lastThermalAction == 0L || now - lastThermalAction >= THERMAL_COOLDOWN)) {
+            lastThermalAction = now
+            val prefs = Prefs.get(this)
+            // لا نعلّم السطوع كمخفَّض منا إذا كان المستخدم قد خفضه يدوياً بزر التبريد
+            val alreadyDimmed = prefs.contains("oldBright")
+            val dimmed = SystemModes.dimScreen(this)
+            if (dimmed && !alreadyDimmed) prefs.edit().putBoolean("thermalDimmed", true).apply()
+            boost()
+            val action = if (dimmed) "تم خفض السطوع والتنظيف" else "تم التنظيف (صلاحية السطوع غير ممنوحة)"
+            updateNotification("حرارة ${temp.toInt()}°: $action")
+        } else if (temp < SAFE) {
+            if (restoreAfterHeat()) updateNotification(null)
+            lastThermalAction = 0L
+        }
+    }
+
+    private fun restoreAfterHeat(): Boolean {
+        val prefs = Prefs.get(this)
+        if (!prefs.getBoolean("thermalDimmed", false)) return false
+        if (!SystemModes.restoreScreen(this) && prefs.contains("oldBright")) return false
+        prefs.edit().putBoolean("thermalDimmed", false).apply()
+        return true
+    }
+
+    private fun updateNotification(text: String?) {
+        val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        manager.notify(1, notification(text))
     }
 
     private fun boost() {
@@ -169,6 +261,10 @@ class GameService : Service() {
             prefs.edit().putBoolean("cross", !prefs.getBoolean("cross", false)).apply()
             apply()
         }
+        view.hudMin.setOnClickListener {
+            Prefs.get(this).edit().putBoolean("hudMini", true).apply()
+            apply()
+        }
         view.hudClose.setOnClickListener {
             Prefs.get(this).edit().putBoolean("hud", false).apply()
             apply()
@@ -176,6 +272,83 @@ class GameService : Service() {
         windows.addView(view.root, params)
         hud = view
         hudParams = params
+        startFrames()
+    }
+
+    private fun startFrames() {
+        if (countingFrames) return
+        countingFrames = true
+        frames = 0
+        frameStart = 0L
+        fps = 0
+        Choreographer.getInstance().postFrameCallback(frameCounter)
+    }
+
+    private fun stopFrames() {
+        countingFrames = false
+        Choreographer.getInstance().removeFrameCallback(frameCounter)
+    }
+
+    /** فقاعة صغيرة قابلة للسحب تلتصق بحافة الشاشة، ولمسها يعيد اللوحة. */
+    private fun showBubble() {
+        if (bubble != null) return
+        val size = (58 * resources.displayMetrics.density).toInt()
+        val view = LogoRingView(this)
+        view.contentDescription = "فتح لوحة Turbo"
+        val params = overlayParams(size, size, 0)
+        params.gravity = Gravity.TOP or Gravity.LEFT
+        params.x = 0
+        params.y = resources.displayMetrics.heightPixels / 3
+        params.alpha = 0.75f
+        val slop = ViewConfiguration.get(this).scaledTouchSlop
+        var startX = 0
+        var startY = 0
+        var touchX = 0f
+        var touchY = 0f
+        var moved = false
+        view.setOnTouchListener { _, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    startX = params.x
+                    startY = params.y
+                    touchX = event.rawX
+                    touchY = event.rawY
+                    moved = false
+                    view.kick()
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    val dx = event.rawX - touchX
+                    val dy = event.rawY - touchY
+                    if (abs(dx) > slop || abs(dy) > slop) moved = true
+                    if (moved) {
+                        params.x = startX + dx.toInt()
+                        params.y = startY + dy.toInt()
+                        windows.updateViewLayout(view, params)
+                    }
+                }
+                MotionEvent.ACTION_UP -> {
+                    if (moved) {
+                        val width = resources.displayMetrics.widthPixels
+                        params.x = if (params.x + size / 2 < width / 2) 0 else width - size
+                        windows.updateViewLayout(view, params)
+                    } else {
+                        // تأجيل الإزالة حتى ينتهي حدث اللمس
+                        main.post {
+                            Prefs.get(this).edit().putBoolean("hudMini", false).apply()
+                            apply()
+                        }
+                    }
+                }
+            }
+            true
+        }
+        windows.addView(view, params)
+        bubble = view
+    }
+
+    private fun removeBubble() {
+        bubble?.let { windows.removeView(it) }
+        bubble = null
     }
 
     private fun makeDraggable(handle: View, params: WindowManager.LayoutParams) {
@@ -203,6 +376,7 @@ class GameService : Service() {
     }
 
     private fun removeHud() {
+        stopFrames()
         hud?.let { windows.removeView(it.root) }
         hud = null
         hudParams = null
@@ -233,7 +407,7 @@ class GameService : Service() {
         cross = null
     }
 
-    private fun notification(): Notification {
+    private fun notification(text: String? = null): Notification {
         val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         manager.createNotificationChannel(
             NotificationChannel(CHANNEL, "Turbo", NotificationManager.IMPORTANCE_LOW)
@@ -246,6 +420,7 @@ class GameService : Service() {
         return NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat)
             .setContentTitle("Step Player Turbo يعمل")
+            .setContentText(text)
             .setContentIntent(open)
             .addAction(0, "إيقاف", stop)
             .setOngoing(true)
@@ -257,6 +432,7 @@ class GameService : Service() {
         main.removeCallbacksAndMessages(null)
         removeHud()
         removeCross()
+        removeBubble()
         worker.shutdownNow()
         booster.shutdown()
         super.onDestroy()
@@ -266,6 +442,10 @@ class GameService : Service() {
         private const val CHANNEL = "turbo"
         private const val ACTION_STOP = "com.stepplayer.turbo.STOP"
         private const val AUTO_PERIOD = 10 * 60 * 1000L
+        private const val THERMAL_PERIOD = 5_000L
+        private const val THERMAL_COOLDOWN = 120_000L
+        private const val HOT = 40f
+        private const val SAFE = 38f
 
         /** يشغّل الخدمة أو يوقفها حسب المفاتيح المفعلة. يُستدعى من شاشة ظاهرة. */
         fun sync(context: Context) {
@@ -273,7 +453,7 @@ class GameService : Service() {
             val overlay = Settings.canDrawOverlays(context) &&
                 (prefs.getBoolean("hud", false) || prefs.getBoolean("cross", false))
             val intent = Intent(context, GameService::class.java)
-            if (overlay || prefs.getBoolean("auto", false) || Session.active) {
+            if (overlay || prefs.getBoolean("auto", false) || prefs.getBoolean("thermal", false) || Session.active) {
                 ContextCompat.startForegroundService(context, intent)
             } else {
                 context.stopService(intent)

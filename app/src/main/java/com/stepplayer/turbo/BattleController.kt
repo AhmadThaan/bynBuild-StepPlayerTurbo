@@ -1,15 +1,14 @@
 package com.stepplayer.turbo
 
+import android.app.AlertDialog
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import android.view.LayoutInflater
 import android.widget.TextView
-import android.widget.Toast
 import com.stepplayer.turbo.databinding.ItemBattleBinding
 import com.stepplayer.turbo.databinding.PageBattleBinding
 
@@ -31,8 +30,8 @@ class BattleController(
 
     init {
         ui.btnRefresh.setOnClickListener { onAction(); openDisplaySettings() }
-        ui.btnConfig.setOnClickListener { exportPerformanceConfig() }
-        ui.btnVideo.setOnClickListener { openTutorialVideo() }
+        ui.btnConfig.setOnClickListener { showSoon() }
+        ui.btnVideo.setOnClickListener { showSoon() }
     }
 
     fun start() {
@@ -68,16 +67,6 @@ class BattleController(
     }
 
     private fun updateStats() {
-        val temp = SystemStats.battery(context).temperature
-        val tempColor = if (temp != null && temp >= 42f) Palette.RED
-        else if (temp != null && temp >= 37f) Palette.GOLD else Palette.OK
-        ui.tempGauge.update(
-            (temp ?: 0f) / 60f, temp?.let { "%.1f°".format(it) } ?: "—", "البطارية °C", tempColor
-        )
-        val ram = SystemStats.ram(context)
-        ui.ramGauge.update(
-            ram.usedPercent / 100f, "${ram.usedPercent.toInt()}%", "RAM", Palette.primary(context)
-        )
         ui.refreshText.text = "معدل الشاشة الآن ${Math.round(SystemStats.currentRefreshRate(context))}Hz" +
             " · أقصى ما تدعمه ${Math.round(SystemStats.maxRefreshRate(context))}Hz"
     }
@@ -90,27 +79,11 @@ class BattleController(
         }
     }
 
-    private fun exportPerformanceConfig() {
-        // TODO: أضف هنا ملف الأداء العالي لاحقاً (مثلاً انسخه من assets إلى مجلد التنزيلات عبر MediaStore).
-        toast("ملف الأداء لم يُضف بعد")
-    }
-
-    private fun openTutorialVideo() {
-        if (TUTORIAL_URL.isEmpty()) {
-            toast("رابط الفيديو لم يُضف بعد")
-            return
-        }
-        try {
-            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(TUTORIAL_URL)))
-        } catch (_: ActivityNotFoundException) {
-            toast("لا يوجد تطبيق لفتح الرابط")
-        }
-    }
-
-    private fun toast(message: String) = Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-
-    private companion object {
-        // ضع رابط الفيديو هنا بين علامتي التنصيص
-        const val TUTORIAL_URL = ""
+    private fun showSoon() {
+        // TODO: عند تجهيز ملف الأداء أو رابط الشرح استبدل هذه الرسالة بالوظيفة الفعلية.
+        AlertDialog.Builder(context)
+            .setMessage("ستتوفر قريباً")
+            .setPositiveButton("حسناً", null)
+            .show()
     }
 }

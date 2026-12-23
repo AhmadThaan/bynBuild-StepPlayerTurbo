@@ -14,11 +14,6 @@
             <com.stepplayer.turbo.CyberButton android:id="@+id/modeBalanced" style="@style/Neon.Chip" android:text="متوازن" />
             <com.stepplayer.turbo.CyberButton android:id="@+id/modeMax" style="@style/Neon.Chip" android:text="الوحش Turbo Max" />
         </LinearLayout>
-        <com.stepplayer.turbo.CyberButton android:id="@+id/btnDeep" style="@style/Neon.Button" android:text="⚡ تحسين الذاكرة (Deep RAM Boost)" />
-        <com.stepplayer.turbo.CyberButton android:id="@+id/btnCool" style="@style/Neon.Button.Outline" android:text="❄ تبريد الهاتف" />
-        <com.stepplayer.turbo.CyberButton android:id="@+id/btnRestore" style="@style/Neon.Button.Outline" android:text="استعادة السطوع" />
-        <TextView android:id="@+id/toolReport" style="@style/Neon.Muted" android:layout_marginTop="10dp"
-            android:textColor="@color/gold" android:visibility="gone" />
     </com.stepplayer.turbo.CyberCard>
 
     <com.stepplayer.turbo.CyberCard style="@style/Neon.Card">
@@ -39,8 +34,9 @@
         <androidx.appcompat.widget.SwitchCompat android:id="@+id/swHud" style="@style/Neon.Switch" android:text="لوحة التحكم العائمة" />
         <androidx.appcompat.widget.SwitchCompat android:id="@+id/swAuto" style="@style/Neon.Switch" android:text="تنظيف تلقائي كل 10 دقائق" />
         <androidx.appcompat.widget.SwitchCompat android:id="@+id/swDnd" style="@style/Neon.Switch" android:text="عدم الإزعاج أثناء اللعب" />
-        <androidx.appcompat.widget.SwitchCompat android:id="@+id/swSaver" style="@style/Neon.Switch" android:text="توفير الطاقة (إيقاف المزامنة وخفض السطوع)" />
-        <com.stepplayer.turbo.CyberButton android:id="@+id/btnSystemSaver" style="@style/Neon.Button.Outline" android:text="فتح موفر الطاقة في النظام" />
+        <androidx.appcompat.widget.SwitchCompat android:id="@+id/swThermal" style="@style/Neon.Switch"
+            android:layout_height="wrap_content" android:minHeight="56dp"
+            android:text="الحماية الحرارية التلقائية (عند وصول الحرارة 40°C يقلل السطوع وينظف العمليات تلقائياً)" />
     </com.stepplayer.turbo.CyberCard>
 
     <com.stepplayer.turbo.CyberCard style="@style/Neon.Card">

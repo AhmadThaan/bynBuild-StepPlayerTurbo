@@ -1,17 +1,25 @@
 package com.stepplayer.turbo
 
 import android.Manifest
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.view.MotionEvent
 import android.view.View
 import android.view.animation.OvershootInterpolator
+import android.widget.ImageView
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.GravityCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
+import androidx.drawerlayout.widget.DrawerLayout
 import com.stepplayer.turbo.databinding.ActivityMainBinding
 import java.util.Locale
 import java.util.concurrent.Executors
@@ -48,6 +56,7 @@ class MainActivity : AppCompatActivity() {
             Fx.success(this)
         }
         binding.topLogo.setOnClickListener { Fx.turbo(this); pulse() }
+        setupDrawer()
 
         currentTab = savedInstanceState?.getInt(KEY_TAB) ?: R.id.tab_br
         binding.bottomNav.selectedItemId = currentTab
@@ -59,6 +68,72 @@ class MainActivity : AppCompatActivity() {
                 bounce(it.itemId)
             }
             true
+        }
+    }
+
+    private fun setupDrawer() {
+        var animated = false
+        val back = object : OnBackPressedCallback(false) {
+            override fun handleOnBackPressed() {
+                binding.drawer.closeDrawer(GravityCompat.START)
+            }
+        }
+        onBackPressedDispatcher.addCallback(this, back)
+        binding.menu.setOnClickListener {
+            Fx.nav(this)
+            binding.drawer.openDrawer(GravityCompat.START)
+        }
+        binding.drawer.addDrawerListener(object : DrawerLayout.SimpleDrawerListener() {
+            override fun onDrawerSlide(drawerView: View, slideOffset: Float) {
+                if (slideOffset > 0f && !animated) {
+                    animated = true
+                    staggerIn(binding.side.drawerLinks)
+                    binding.side.drawerLogo.kick()
+                }
+                if (slideOffset == 0f) animated = false
+            }
+
+            override fun onDrawerOpened(drawerView: View) {
+                back.isEnabled = true
+            }
+
+            override fun onDrawerClosed(drawerView: View) {
+                back.isEnabled = false
+                animated = false
+            }
+        })
+
+        val side = binding.side
+        link(side.linkYouTube, side.iconYouTube, 0xFFFF1E56.toInt(),
+            "https://youtube.com/@step_player?si=pXxxNIkkgJOC6v9r")
+        link(side.linkTelegram, side.iconTelegram, 0xFF00E5FF.toInt(), "https://t.me/Step2Player")
+        link(side.linkInstagram, side.iconInstagram, 0xFFFF3DF0.toInt(),
+            "https://www.instagram.com/step._.player?knvt=dXc1bTNqcmZibmVj")
+        link(side.linkWeb, side.iconWeb, 0xFFFF9A00.toInt(), "https://www.steply.click")
+    }
+
+    private fun link(card: View, icon: ImageView, accent: Int, url: String) {
+        card.background = CutDrawable(this, "card", accent)
+        icon.setColorFilter(accent)
+        card.setOnTouchListener { view, event: MotionEvent ->
+            springTouch(view, event)
+            false
+        }
+        card.setOnClickListener {
+            Fx.nav(this)
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+            } catch (_: ActivityNotFoundException) {
+                Toast.makeText(this, "لا يوجد تطبيق لفتح الرابط", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    fun requestWriteSettings() {
+        try {
+            startActivity(Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:$packageName")))
+        } catch (_: ActivityNotFoundException) {
+            startActivity(Intent(Settings.ACTION_SETTINGS))
         }
     }
 
@@ -177,14 +252,7 @@ class MainActivity : AppCompatActivity() {
                 "الحرارة قبل: ${format(before)} · الآن: ${format(after)}\n$brightness\n" +
                     "تنخفض الحرارة تدريجياً خلال دقائق.\n${result.report()}"
             )
-            if (!dimmed && !Settings.System.canWrite(this)) {
-                startActivity(
-                    android.content.Intent(
-                        Settings.ACTION_MANAGE_WRITE_SETTINGS,
-                        android.net.Uri.parse("package:$packageName")
-                    )
-                )
-            }
+            if (!dimmed && !Settings.System.canWrite(this)) requestWriteSettings()
         }
     }
 
@@ -212,6 +280,7 @@ class MainActivity : AppCompatActivity() {
             binding.frost.stop()
             busy = false
             Fx.success(this)
+            Prefs.get(this).edit().putLong("lastFreed", value.freedMb).apply()
             done(value)
         }
         binding.root.postDelayed({ animationDone = true; finishIfReady() }, 2000)

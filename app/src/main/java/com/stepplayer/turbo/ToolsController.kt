@@ -56,17 +56,12 @@ class ToolsController(private val activity: MainActivity, private val ui: ViewTo
             override fun onStopTrackingTouch(bar: SeekBar) = applyCross()
         })
 
-        ui.btnCool.setOnClickListener { activity.coolPhone { ui.toolReport.show(it) } }
-        ui.btnRestore.setOnClickListener {
-            toast(if (SystemModes.restoreScreen(activity)) "تمت استعادة السطوع" else "لا يوجد سطوع لاستعادته")
-        }
-        ui.btnDeep.setOnClickListener { activity.deepBoost { ui.toolReport.show(it) } }
-
         ui.swHud.setOnClickListener {
             if (ui.swHud.isChecked && !ensureOverlay()) {
                 ui.swHud.isChecked = false
                 return@setOnClickListener
             }
+            Prefs.get(activity).edit().putBoolean("hudMini", false).apply()
             toggle("hud", ui.swHud.isChecked)
         }
         ui.swAuto.setOnClickListener { toggle("auto", ui.swAuto.isChecked) }
@@ -80,15 +75,18 @@ class ToolsController(private val activity: MainActivity, private val ui: ViewTo
             Prefs.get(activity).edit().putBoolean("dnd", ui.swDnd.isChecked).apply()
             Fx.success(activity)
         }
-        ui.swSaver.setOnClickListener {
-            SystemModes.setSaver(activity, ui.swSaver.isChecked)
-            if (ui.swSaver.isChecked && !Settings.System.canWrite(activity)) {
-                toast("أوقفت المزامنة. لخفض السطوع امنح صلاحية تعديل الإعدادات")
-                requestWriteSettings()
+        ui.swThermal.setOnClickListener {
+            val enabled = ui.swThermal.isChecked
+            if (!enabled && Prefs.get(activity).getBoolean("thermalDimmed", false)) {
+                SystemModes.restoreScreen(activity)
+                Prefs.get(activity).edit().putBoolean("thermalDimmed", false).apply()
             }
-            Fx.success(activity)
+            toggle("thermal", enabled)
+            if (enabled && !Settings.System.canWrite(activity)) {
+                toast("التنظيف مفعّل. لخفض السطوع تلقائياً امنح صلاحية تعديل الإعدادات")
+                activity.requestWriteSettings()
+            }
         }
-        ui.btnSystemSaver.setOnClickListener { open(Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS)) }
     }
 
     fun start() {
@@ -111,14 +109,9 @@ class ToolsController(private val activity: MainActivity, private val ui: ViewTo
         ui.swHud.isChecked = prefs.getBoolean("hud", false) && Settings.canDrawOverlays(activity)
         ui.swAuto.isChecked = prefs.getBoolean("auto", false)
         ui.swDnd.isChecked = prefs.getBoolean("dnd", false) && SystemModes.hasDndAccess(activity)
-        ui.swSaver.isChecked = prefs.getBoolean("saver", false)
+        ui.swThermal.isChecked = prefs.getBoolean("thermal", false)
         val report = prefs.getString("report", null)
         ui.postReport.text = report ?: "يظهر هنا ملخص آخر جلسة لعب تشغّلها من التطبيق (15 ثانية على الأقل)."
-    }
-
-    private fun android.widget.TextView.show(value: String) {
-        text = value
-        visibility = android.view.View.VISIBLE
     }
 
     private fun updateAnalysis() {
@@ -169,10 +162,6 @@ class ToolsController(private val activity: MainActivity, private val ui: ViewTo
         )
         return false
     }
-
-    fun requestWriteSettings() = open(
-        Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:${activity.packageName}"))
-    )
 
     private fun open(intent: Intent) {
         try {

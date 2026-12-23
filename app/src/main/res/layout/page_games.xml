@@ -2,6 +2,7 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent">
     <LinearLayout android:id="@+id/content" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="vertical" android:padding="12dp">
+        <include android:id="@+id/dash" layout="@layout/view_dashboard" />
         <com.stepplayer.turbo.CyberButton android:id="@+id/boost" android:tag="primary" android:layout_width="160dp" android:layout_height="120dp"
             android:layout_gravity="center_horizontal" android:layout_marginBottom="12dp" android:gravity="center"
             android:text="⚡\nTURBO BOOST" android:textSize="19sp" android:textStyle="bold" />

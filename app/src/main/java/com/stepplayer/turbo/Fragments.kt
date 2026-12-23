@@ -42,6 +42,7 @@ class BattleFragment : PageFragment() {
     private var binding: PageBattleBinding? = null
     private var battle: BattleController? = null
     private var tools: ToolsController? = null
+    private var dash: DashboardController? = null
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, state: Bundle?): View {
         val view = PageBattleBinding.inflate(inflater, container, false)
@@ -53,6 +54,7 @@ class BattleFragment : PageFragment() {
         val ui = binding ?: return
         battle = BattleController(screen, ui, { screen.turbo(it) }, { screen.pulse() })
         tools = ToolsController(screen, ui.tools)
+        dash = DashboardController(screen, ui.dash)
         refreshApps()
     }
 
@@ -65,11 +67,13 @@ class BattleFragment : PageFragment() {
     override fun resumePage() {
         battle?.start()
         tools?.start()
+        dash?.start()
     }
 
     override fun pausePage() {
         battle?.stop()
         tools?.stop()
+        dash?.stop()
     }
 
     override fun onDestroyView() {
@@ -77,6 +81,8 @@ class BattleFragment : PageFragment() {
         tools?.stop()
         battle = null
         tools = null
+        dash?.release()
+        dash = null
         binding = null
         super.onDestroyView()
     }
@@ -86,6 +92,7 @@ class GamesFragment : PageFragment() {
     private var binding: PageGamesBinding? = null
     private var games: GamesController? = null
     private var tools: ToolsController? = null
+    private var dash: DashboardController? = null
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, state: Bundle?): View {
         val view = PageGamesBinding.inflate(inflater, container, false)
@@ -97,6 +104,7 @@ class GamesFragment : PageFragment() {
         val ui = binding ?: return
         games = GamesController(screen, ui, { screen.turbo(null) }, { screen.turbo(it) }, { screen.loadApps() })
         tools = ToolsController(screen, ui.tools)
+        dash = DashboardController(screen, ui.dash)
         refreshApps()
     }
 
@@ -113,11 +121,13 @@ class GamesFragment : PageFragment() {
     override fun resumePage() {
         games?.start()
         tools?.start()
+        dash?.start()
     }
 
     override fun pausePage() {
         games?.stop()
         tools?.stop()
+        dash?.stop()
     }
 
     override fun onDestroyView() {
@@ -125,6 +135,8 @@ class GamesFragment : PageFragment() {
         tools?.stop()
         games = null
         tools = null
+        dash?.release()
+        dash = null
         binding = null
         super.onDestroyView()
     }
