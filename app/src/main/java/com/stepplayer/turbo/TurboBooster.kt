@@ -13,12 +13,13 @@ object TurboBooster {
     ) {
         val freedMb get() = (afterMb - beforeMb).coerceAtLeast(0)
 
-        fun report(): String {
+        fun report(context: Context): String {
             val note = if (Build.VERSION.SDK_INT >= 34)
-                "\nملاحظة: أندرويد 14 وما بعده لا يسمح بإيقاف عمليات التطبيقات الأخرى." else ""
-            return "الذاكرة المحررة: $freedMb MB\n" +
-                "المتاح قبل: $beforeMb MB · بعد: $afterMb MB من $totalMb MB\n" +
-                "طلبات إيقاف الخلفية: $requested · كاش التطبيق المحذوف: ${cacheBytes / 1024} KB$note"
+                "\n" + context.getString(R.string.android14_note) else ""
+            return context.getString(
+                R.string.boost_report, freedMb.toString(), beforeMb.toString(), afterMb.toString(),
+                totalMb.toString(), requested.toString(), (cacheBytes / 1024).toString()
+            ) + note
         }
     }
 

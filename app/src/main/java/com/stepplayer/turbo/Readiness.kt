@@ -2,9 +2,19 @@ package com.stepplayer.turbo
 
 import kotlin.math.roundToInt
 
-/** جاهزية المباراة من 100 بناءً على قراءات حقيقية، مع تفصيل الخصم. */
+/** جاهزية المباراة من 100 بناءً على قراءات حقيقية. */
 object Readiness {
-    data class Result(val score: Int, val verdict: String, val details: String)
+    enum class Verdict { READY, HOT, CHARGE, RAM, GOOD, NOT_READY }
+
+    /** level: صفر أخضر، 1 برتقالي، 2 أحمر. */
+    data class Result(val score: Int, val verdict: Verdict) {
+        val level: Int
+            get() = when {
+                score < 70 -> 2
+                score < 85 || verdict != Verdict.READY -> 1
+                else -> 0
+            }
+    }
 
     fun evaluate(
         ramPercent: Float, lowMemory: Boolean, batteryTemp: Float?, cpuTemp: Float?,
@@ -19,13 +29,13 @@ object Readiness {
         val score = (100 - ram - heat - cpu - battery).coerceIn(0, 100)
 
         val verdict = when {
-            batteryTemp != null && batteryTemp >= 40f -> "برّد الهاتف أولاً"
-            batteryPercent != null && batteryPercent < 20 && !charging -> "اشحن الهاتف أولاً"
-            lowMemory || ramPercent >= 75f -> "يحتاج تنظيف الرام أولاً"
-            score >= 80 -> "ممتاز للمباريات ✅"
-            score >= 60 -> "جيد، يمكنك اللعب"
-            else -> "غير جاهز حالياً"
+            batteryTemp != null && batteryTemp >= 40f -> Verdict.HOT
+            batteryPercent != null && batteryPercent < 20 && !charging -> Verdict.CHARGE
+            score >= 85 -> Verdict.READY
+            lowMemory || ramPercent >= 75f -> Verdict.RAM
+            score >= 70 -> Verdict.GOOD
+            else -> Verdict.NOT_READY
         }
-        return Result(score, verdict, "الخصم: رام $ram · حرارة ${heat + cpu} · شحن $battery")
+        return Result(score, verdict)
     }
 }

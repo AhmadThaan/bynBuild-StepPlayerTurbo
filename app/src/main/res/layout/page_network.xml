@@ -3,33 +3,33 @@
     <LinearLayout android:id="@+id/content" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="vertical" android:padding="12dp">
         <com.stepplayer.turbo.CyberCard style="@style/Neon.Card">
-            <TextView style="@style/Neon.Title" android:text="📡 رادار الشبكة المباشر" />
+            <TextView style="@style/Neon.Title" android:text="@string/radar_title" />
             <com.stepplayer.turbo.RadarView android:id="@+id/radar" android:layout_width="match_parent" android:layout_height="220dp" />
             <Spinner android:id="@+id/server" android:layout_width="match_parent" android:layout_height="48dp" />
             <EditText android:id="@+id/customHost" android:layout_width="match_parent" android:layout_height="48dp"
-                android:hint="host أو host:port" android:inputType="textUri" android:textDirection="ltr"
+                android:hint="@string/host_hint" android:inputType="textUri" android:textDirection="ltr"
                 android:textColor="@color/text_primary" android:textColorHint="@color/text_muted" android:visibility="gone" />
             <TextView android:id="@+id/quality" style="@style/Neon.Title" android:gravity="center" android:layout_marginTop="8dp" />
             <com.stepplayer.turbo.PingGraphView android:id="@+id/graph" android:layout_width="match_parent" android:layout_height="150dp" />
             <TextView android:id="@+id/pingStats" style="@style/Neon.Muted" android:gravity="center" />
             <com.stepplayer.turbo.CyberButton android:id="@+id/pingButton" style="@style/Neon.Button" />
             <TextView style="@style/Neon.Muted" android:layout_marginTop="8dp"
-                android:text="القياس زمن اتصال TCP حقيقي بالخادم المختار، وقد يختلف عن بنق المباراة." />
+                android:text="@string/tcp_note" />
         </com.stepplayer.turbo.CyberCard>
         <com.stepplayer.turbo.CyberCard style="@style/Neon.Card">
             <TextView style="@style/Neon.Title" android:text="Network Stabilizer" />
             <TextView android:id="@+id/dnsResult" style="@style/Neon.Muted"
-                android:text="يفحص سرعة رد خادمي DNS ويعرض الأسرع." />
-            <com.stepplayer.turbo.CyberButton android:id="@+id/dnsButton" style="@style/Neon.Button" android:text="تحسين اتصال الألعاب" />
+                android:text="@string/dns_intro" />
+            <com.stepplayer.turbo.CyberButton android:id="@+id/dnsButton" style="@style/Neon.Button" android:text="@string/dns_button" />
             <com.stepplayer.turbo.CyberButton android:id="@+id/dnsApply" style="@style/Neon.Button.Outline"
-                android:text="نسخ عنوان الأسرع وفتح إعدادات الشبكة" android:visibility="gone" />
+                android:text="@string/dns_copy" android:visibility="gone" />
         </com.stepplayer.turbo.CyberCard>
         <com.stepplayer.turbo.CyberCard style="@style/Neon.Card">
-            <TextView style="@style/Neon.Title" android:text="سرعة التحميل" />
+            <TextView style="@style/Neon.Title" android:text="@string/speed_title" />
             <com.stepplayer.turbo.SpeedometerView android:id="@+id/speedometer" android:layout_width="match_parent" android:layout_height="230dp" />
             <TextView android:id="@+id/speedStatus" style="@style/Neon.Muted" android:gravity="center"
-                android:text="يستهلك الفحص حتى 10MB من بياناتك" />
-            <com.stepplayer.turbo.CyberButton android:id="@+id/speedButton" style="@style/Neon.Button" android:text="بدء فحص السرعة" />
+                android:text="@string/speed_note" />
+            <com.stepplayer.turbo.CyberButton android:id="@+id/speedButton" style="@style/Neon.Button" android:text="@string/speed_start" />
         </com.stepplayer.turbo.CyberCard>
     </LinearLayout>
 </ScrollView>

@@ -16,7 +16,7 @@ class SensitivityData(context: Context) {
     )
 
     private val root = JSONObject(
-        context.assets.open("sensitivity.json").bufferedReader().use { it.readText() }
+        context.assets.open(if (Lang.code(context) == "en") "sensitivity_en.json" else "sensitivity.json").bufferedReader().use { it.readText() }
     )
 
     val multipliers: Map<Int, Multiplier> = root.getJSONObject("multipliers").let { m ->

@@ -68,7 +68,7 @@ class ToolsController(private val activity: MainActivity, private val ui: ViewTo
         ui.swDnd.setOnClickListener {
             if (ui.swDnd.isChecked && !SystemModes.hasDndAccess(activity)) {
                 ui.swDnd.isChecked = false
-                toast("امنح التطبيق الوصول إلى عدم الإزعاج ثم فعّل المفتاح")
+                toast(activity.getString(R.string.need_dnd))
                 open(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
                 return@setOnClickListener
             }
@@ -83,7 +83,7 @@ class ToolsController(private val activity: MainActivity, private val ui: ViewTo
             }
             toggle("thermal", enabled)
             if (enabled && !Settings.System.canWrite(activity)) {
-                toast("التنظيف مفعّل. لخفض السطوع تلقائياً امنح صلاحية تعديل الإعدادات")
+                toast(activity.getString(R.string.thermal_need_perm))
                 activity.requestWriteSettings()
             }
         }
@@ -102,22 +102,22 @@ class ToolsController(private val activity: MainActivity, private val ui: ViewTo
         val max = Prefs.turboMax(activity)
         ui.modeMax.isSelected = max
         ui.modeBalanced.isSelected = !max
-        ui.btnCross.text = if (prefs.getBoolean("cross", false)) "🎯 إخفاء مؤشر التصويب" else "🎯 إظهار مؤشر التصويب"
+        ui.btnCross.text = activity.getString(if (prefs.getBoolean("cross", false)) R.string.cross_hide else R.string.cross_show)
         colors.forEach { (color, chip) -> chip.isSelected = Prefs.crossColor(activity) == color }
         ui.crossSize.progress = Prefs.crossSize(activity)
-        ui.crossPreview.text = "الحجم ${Prefs.crossSize(activity)}dp"
+        ui.crossPreview.text = activity.getString(R.string.size, Prefs.crossSize(activity).toString())
         ui.swHud.isChecked = prefs.getBoolean("hud", false) && Settings.canDrawOverlays(activity)
         ui.swAuto.isChecked = prefs.getBoolean("auto", false)
         ui.swDnd.isChecked = prefs.getBoolean("dnd", false) && SystemModes.hasDndAccess(activity)
         ui.swThermal.isChecked = prefs.getBoolean("thermal", false)
-        val report = prefs.getString("report", null)
-        ui.postReport.text = report ?: "يظهر هنا ملخص آخر جلسة لعب تشغّلها من التطبيق (15 ثانية على الأقل)."
+        val report = prefs.getString("reportData", null)?.let { Session.describe(activity, it) }
+        ui.postReport.text = report ?: activity.getString(R.string.post_empty)
     }
 
     private fun updateAnalysis() {
         val frequencies = SystemStats.cpuFrequencies()
         ui.cpuText.text = if (frequencies.all { it == null }) {
-            "المعالج: ${frequencies.size} أنوية · النظام يمنع قراءة التردد"
+            activity.getString(R.string.cpu_cores, frequencies.size.toString())
         } else {
             frequencies.mapIndexed { i, mhz -> "CPU$i ${mhz?.let { "$it MHz" } ?: "—"}" }
                 .chunked(2).joinToString("\n") { it.joinToString("     ") }
@@ -128,7 +128,7 @@ class ToolsController(private val activity: MainActivity, private val ui: ViewTo
         val volt = battery.voltageMv?.let { "$it mV" } ?: "—"
         val charge = battery.percent?.let { "$it%" } ?: "—"
         ui.memText.text = "RAM ${ram.usedMb} / ${ram.totalMb} MB (${ram.usedPercent.toInt()}%)\n" +
-            "البطارية: $temp · $volt · $charge"
+            activity.getString(R.string.battery_line, temp, volt, charge)
     }
 
     private fun setMode(max: Boolean) {
@@ -153,7 +153,7 @@ class ToolsController(private val activity: MainActivity, private val ui: ViewTo
 
     private fun ensureOverlay(): Boolean {
         if (Settings.canDrawOverlays(activity)) return true
-        toast("فعّل \"الظهور فوق التطبيقات\" ثم أعد المحاولة")
+        toast(activity.getString(R.string.need_overlay))
         open(
             Intent(
                 Settings.ACTION_MANAGE_OVERLAY_PERMISSION,

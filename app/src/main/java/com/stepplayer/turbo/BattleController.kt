@@ -54,12 +54,12 @@ class BattleController(
             val card = ItemBattleBinding.inflate(LayoutInflater.from(context), ui.gameCards, true)
             card.icon.setImageDrawable(app.icon)
             card.name.text = app.label
-            card.edition.text = edition
+            card.edition.setText(edition)
             card.launch.setOnClickListener { onLaunch(packageName) }
         }
         if (ui.gameCards.childCount == 0) {
             ui.gameCards.addView(TextView(context).apply {
-                text = "لم يُعثر على ببجي أو فري فاير على هذا الهاتف"
+                setText(R.string.no_br)
                 setTextColor(context.getColor(R.color.text_muted))
                 setPadding(0, 0, 0, (16 * resources.displayMetrics.density).toInt())
             })
@@ -67,8 +67,10 @@ class BattleController(
     }
 
     private fun updateStats() {
-        ui.refreshText.text = "معدل الشاشة الآن ${Math.round(SystemStats.currentRefreshRate(context))}Hz" +
-            " · أقصى ما تدعمه ${Math.round(SystemStats.maxRefreshRate(context))}Hz"
+        ui.refreshText.text = context.getString(
+            R.string.refresh_info, Math.round(SystemStats.currentRefreshRate(context)).toString(),
+            Math.round(SystemStats.maxRefreshRate(context)).toString()
+        )
     }
 
     private fun openDisplaySettings() {
@@ -82,8 +84,8 @@ class BattleController(
     private fun showSoon() {
         // TODO: عند تجهيز ملف الأداء أو رابط الشرح استبدل هذه الرسالة بالوظيفة الفعلية.
         AlertDialog.Builder(context)
-            .setMessage("ستتوفر قريباً")
-            .setPositiveButton("حسناً", null)
+            .setMessage(R.string.soon_msg)
+            .setPositiveButton(R.string.ok, null)
             .show()
     }
 }

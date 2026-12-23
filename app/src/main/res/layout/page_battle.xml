@@ -9,17 +9,17 @@
         <com.stepplayer.turbo.CyberCard style="@style/Neon.Card">
             <TextView style="@style/Neon.Title" android:text="Turbo FPS &amp; Performance" />
             <TextView android:id="@+id/refreshText" style="@style/Neon.Muted" />
-            <com.stepplayer.turbo.CyberButton android:id="@+id/btnRefresh" style="@style/Neon.Button" android:text="فتح أقصى معدل تحديث للشاشة (90/120Hz)" />
+            <com.stepplayer.turbo.CyberButton android:id="@+id/btnRefresh" style="@style/Neon.Button" android:text="@string/btn_refresh" />
             <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content">
-                <com.stepplayer.turbo.CyberButton android:id="@+id/btnConfig" style="@style/Neon.Button.Outline" android:alpha="0.4" android:text="تصدير ملف الأداء العالي (Config)" />
+                <com.stepplayer.turbo.CyberButton android:id="@+id/btnConfig" style="@style/Neon.Button.Outline" android:alpha="0.4" android:text="@string/btn_config" />
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="end|top"
-                    android:background="#FF9A00" android:paddingHorizontal="8dp" android:text="قريباً" android:textColor="#0A0610"
+                    android:background="#FF9A00" android:paddingHorizontal="8dp" android:text="@string/soon" android:textColor="#0A0610"
                     android:textSize="10sp" android:textStyle="bold" android:elevation="4dp" />
             </FrameLayout>
             <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content">
-                <com.stepplayer.turbo.CyberButton android:id="@+id/btnVideo" style="@style/Neon.Button.Outline" android:alpha="0.4" android:text="شرح طريقة التفعيل بالفيديو" />
+                <com.stepplayer.turbo.CyberButton android:id="@+id/btnVideo" style="@style/Neon.Button.Outline" android:alpha="0.4" android:text="@string/btn_video" />
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="end|top"
-                    android:background="#FF9A00" android:paddingHorizontal="8dp" android:text="قريباً" android:textColor="#0A0610"
+                    android:background="#FF9A00" android:paddingHorizontal="8dp" android:text="@string/soon" android:textColor="#0A0610"
                     android:textSize="10sp" android:textStyle="bold" android:elevation="4dp" />
             </FrameLayout>
         </com.stepplayer.turbo.CyberCard>

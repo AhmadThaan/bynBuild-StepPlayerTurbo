@@ -1,12 +1,14 @@
 package com.stepplayer.turbo
 
 import android.Manifest
+import android.content.Context
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.provider.Settings
 import android.view.MotionEvent
 import android.view.View
@@ -36,6 +38,8 @@ class MainActivity : AppCompatActivity() {
     var apps: List<AppEntry> = emptyList()
         private set
 
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(Lang.wrap(newBase))
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
@@ -49,6 +53,13 @@ class MainActivity : AppCompatActivity() {
             WindowInsetsCompat.CONSUMED
         }
 
+        binding.lang.text = Lang.label(this)
+        binding.lang.setOnClickListener {
+            Lang.toggle(this)
+            // إعادة تشغيل اللوحة العائمة لتأخذ اللغة الجديدة
+            stopService(Intent(this, GameService::class.java))
+            recreate()
+        }
         updateMute()
         binding.mute.setOnClickListener {
             Prefs.setMuted(this, !Prefs.muted(this))
@@ -124,7 +135,7 @@ class MainActivity : AppCompatActivity() {
             try {
                 startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
             } catch (_: ActivityNotFoundException) {
-                Toast.makeText(this, "لا يوجد تطبيق لفتح الرابط", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.no_link_app, Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -165,9 +176,9 @@ class MainActivity : AppCompatActivity() {
         val wasActive = Session.active
         val report = Session.finish()
         SystemModes.dndRestore(this)
-        if (report != null) Prefs.get(this).edit().putString("report", report).apply()
+        if (report != null) Prefs.get(this).edit().putString("reportData", report).apply()
         if (wasActive && report != null) {
-            Toast.makeText(this, "تقرير الجلسة جاهز", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, R.string.report_ready, Toast.LENGTH_LONG).show()
         }
     }
 
@@ -227,30 +238,51 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /** تنظيف فعلي دون شاشة كاملة، ليظهر أنيميشن بطاقة الجاهزية. يعيد false إذا كان تنظيف آخر جارياً. */
+    fun quickBoost(done: (TurboBooster.Result) -> Unit): Boolean {
+        if (busy || executor.isShutdown) return false
+        busy = true
+        Fx.turbo(this)
+        pulse()
+        val started = SystemClock.elapsedRealtime()
+        executor.execute {
+            val outcome = TurboBooster.boost(applicationContext)
+            val wait = (2200L - (SystemClock.elapsedRealtime() - started)).coerceAtLeast(0L)
+            binding.root.postDelayed({
+                busy = false
+                if (!isDestroyed) {
+                    Fx.success(this)
+                    Prefs.get(this).edit().putLong("lastFreed", outcome.freedMb).apply()
+                    done(outcome)
+                }
+            }, wait)
+        }
+        return true
+    }
+
     /** أنيميشن مع تنظيف فعلي، ثم فتح اللعبة إن حُددت. */
     fun turbo(packageName: String?) {
-        runWithOverlay("⚡ جارٍ تنظيف الذاكرة...", false, packageName) { result ->
+        runWithOverlay(getString(R.string.cleaning), false, packageName) { result ->
             supportFragmentManager.fragments.filterIsInstance<GamesFragment>()
-                .forEach { it.showResult(result.report()) }
-            Toast.makeText(this, "تم تحرير ${result.freedMb} MB", Toast.LENGTH_SHORT).show()
+                .forEach { it.showResult(result.report(this)) }
+            Toast.makeText(this, getString(R.string.freed_toast, result.freedMb.toString()), Toast.LENGTH_SHORT).show()
             if (packageName != null && started) launch(packageName)
         }
     }
 
     fun deepBoost(onReport: (String) -> Unit) {
-        runWithOverlay("⚡ Deep RAM Boost", false, null) { onReport(it.report()) }
+        runWithOverlay("⚡ Deep RAM Boost", false, null) { onReport(it.report(this)) }
     }
 
     fun coolPhone(onReport: (String) -> Unit) {
         val before = SystemStats.battery(this).temperature
-        runWithOverlay("❄ جارٍ التبريد...", true, null) { result ->
+        runWithOverlay(getString(R.string.cooling), true, null) { result ->
             val dimmed = SystemModes.dimScreen(this)
             val after = SystemStats.battery(this).temperature
             val format = { t: Float? -> t?.let { "%.1f°C".format(Locale.US, it) } ?: "—" }
-            val brightness = if (dimmed) "تم خفض السطوع" else "لم يُخفض السطوع: امنح صلاحية تعديل الإعدادات"
+            val brightness = getString(if (dimmed) R.string.dimmed else R.string.not_dimmed)
             onReport(
-                "الحرارة قبل: ${format(before)} · الآن: ${format(after)}\n$brightness\n" +
-                    "تنخفض الحرارة تدريجياً خلال دقائق.\n${result.report()}"
+                getString(R.string.cool_report, format(before), format(after), brightness, result.report(this))
             )
             if (!dimmed && !Settings.System.canWrite(this)) requestWriteSettings()
         }
@@ -293,7 +325,7 @@ class MainActivity : AppCompatActivity() {
     private fun launch(packageName: String) {
         val intent = GameRepository.launchIntent(this, packageName)
         if (intent == null) {
-            Toast.makeText(this, "تعذر فتح اللعبة", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.open_failed, Toast.LENGTH_SHORT).show()
             return
         }
         if (Prefs.get(this).getBoolean("dnd", false)) SystemModes.dndOn(this)

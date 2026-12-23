@@ -12,15 +12,15 @@ object GameRepository {
 
     /** نسخ ببجي وفري فاير المعروفة. تظهر البطاقة فقط إذا كانت النسخة مثبتة. */
     val battleRoyale = linkedMapOf(
-        "com.tencent.ig" to "PUBG Mobile · العالمية",
-        "com.pubg.krmobile" to "PUBG Mobile · الكورية",
-        "com.vng.pubgmobile" to "PUBG Mobile · الفيتنامية",
-        "com.rekoo.pubgm" to "PUBG Mobile · التايوانية",
-        "com.pubg.imobile" to "BGMI · الهندية",
-        "com.tencent.iglite" to "PUBG Mobile Lite",
-        "com.tencent.tmgp.pubgmhd" to "Game for Peace · الصينية",
-        "com.dts.freefireth" to "Free Fire",
-        "com.dts.freefiremax" to "Free Fire MAX"
+        "com.tencent.ig" to R.string.ed_global,
+        "com.pubg.krmobile" to R.string.ed_kr,
+        "com.vng.pubgmobile" to R.string.ed_vn,
+        "com.rekoo.pubgm" to R.string.ed_tw,
+        "com.pubg.imobile" to R.string.ed_in,
+        "com.tencent.iglite" to R.string.ed_lite,
+        "com.tencent.tmgp.pubgmhd" to R.string.ed_cn,
+        "com.dts.freefireth" to R.string.ed_ff,
+        "com.dts.freefiremax" to R.string.ed_ffmax
     )
 
     private const val PREFS = "games"

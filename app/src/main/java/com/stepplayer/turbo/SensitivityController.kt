@@ -37,10 +37,10 @@ class SensitivityController(
 
     init {
         ui.phoneSpinner.background = CutDrawable(context, "outline")
-        ui.chipPubg.setOnClickListener { isPubg = true; render(); say("ببجي موبايل") }
-        ui.chipFf.setOnClickListener { isPubg = false; render(); say("فري فاير") }
+        ui.chipPubg.setOnClickListener { isPubg = true; render(); say(context.getString(R.string.say_pubg)) }
+        ui.chipFf.setOnClickListener { isPubg = false; render(); say(context.getString(R.string.say_ff)) }
         hzChips.forEach { (value, chip) ->
-            chip.setOnClickListener { hz = value; render(); say("معدل الشاشة $value هيرتز") }
+            chip.setOnClickListener { hz = value; render(); say(context.getString(R.string.say_hz, value.toString())) }
         }
         catChips.forEachIndexed { i, chip ->
             chip.text = data.categories[i].label
@@ -49,7 +49,7 @@ class SensitivityController(
 
         ui.phoneSpinner.adapter = ArrayAdapter(
             context, android.R.layout.simple_spinner_dropdown_item,
-            data.phones.map { if (it.id == "other") "هاتف آخر (إدخال يدوي)" else "${it.name} (${it.nativeHz}Hz)" }
+            data.phones.map { if (it.id == "other") context.getString(R.string.other_phone) else "${it.name} (${it.nativeHz}Hz)" }
         )
         ui.phoneSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
@@ -87,9 +87,9 @@ class SensitivityController(
             if (checked && speech == null) {
                 speech = TextToSpeech(context) { status ->
                     speechReady = status == TextToSpeech.SUCCESS &&
-                        (speech?.setLanguage(Locale("ar")) ?: TextToSpeech.LANG_NOT_SUPPORTED) >= 0
-                    if (speechReady) say("تم تفعيل القراءة الصوتية")
-                    else toast("الصوت العربي غير متوفر على هذا الهاتف")
+                        (speech?.setLanguage(Locale(Lang.code(context))) ?: TextToSpeech.LANG_NOT_SUPPORTED) >= 0
+                    if (speechReady) say(context.getString(R.string.tts_on))
+                    else toast(context.getString(R.string.tts_missing))
                 }
             } else if (!checked) {
                 speech?.stop()
@@ -114,7 +114,7 @@ class SensitivityController(
         val rate = SystemStats.maxRefreshRate(context)
         hz = SensitivityCalculator.snapHz(rate)
         render()
-        toast("الشاشة تدعم ${Math.round(rate)}Hz، تم اختيار ${hz}Hz")
+        toast(context.getString(R.string.hz_detected, Math.round(rate).toString(), hz.toString()))
         onAction()
     }
 
@@ -137,14 +137,15 @@ class SensitivityController(
         hzChips.forEach { (value, chip) -> chip.isSelected = value == hz }
         catChips.forEachIndexed { i, chip -> chip.isSelected = i == category }
         ui.customPhone.visibility = if (phone.id == "other") View.VISIBLE else View.GONE
-        ui.phoneMeta.text = "${phone.brand} · ${phone.screenSpec} · الافتراضي ${phone.nativeHz}Hz"
-        ui.formula.text = "الأساس × ${"%.2f".format(Locale.US, multiplier.factor)}\n" +
-            "${multiplier.label} · ${multiplier.note}"
+        ui.phoneMeta.text = context.getString(R.string.default_hz, phone.brand, phone.screenSpec, phone.nativeHz.toString())
+        ui.formula.text = context.getString(
+            R.string.factor_line, "%.2f".format(Locale.US, multiplier.factor), multiplier.label, multiplier.note
+        )
 
         val cat = data.categories[category]
         ui.categoryBar.visibility = if (isPubg) View.VISIBLE else View.GONE
         ui.catDesc.text = if (isPubg) cat.desc
-        else "قيم دقيقة على مقياس اللعبة الرسمي (0 إلى 200) لتثبيت الإيم وسحب الرأس."
+        else context.getString(R.string.ff_desc)
 
         ui.rows.removeAllViews()
         if (isPubg) {
@@ -172,8 +173,8 @@ class SensitivityController(
         val row = ItemSensRowBinding.inflate(LayoutInflater.from(context), ui.rows, true)
         row.name.text = scope.label
         fun meta() {
-            val edited = if (key in overrides) " · تعديل يدوي" else ""
-            row.meta.text = "${scope.hint} · الأساس $base$suffix$edited"
+            val edited = if (key in overrides) context.getString(R.string.edited) else ""
+            row.meta.text = context.getString(R.string.base_meta, scope.hint, "$base$suffix", edited)
         }
         meta()
 
@@ -214,12 +215,12 @@ class SensitivityController(
 
     private fun buildText(): String {
         val name = if (phone.id == "other") {
-            ui.customPhone.text.toString().trim().ifEmpty { "هاتف مخصص" }
+            ui.customPhone.text.toString().trim().ifEmpty { context.getString(R.string.custom_phone) }
         } else phone.name
         val game = if (isPubg) "PUBG Mobile" else "Free Fire"
         val lines = mutableListOf(
-            "إعدادات حساسية $game",
-            "الجهاز: $name (${hz}Hz · معامل ×${"%.2f".format(Locale.US, factor())})",
+            context.getString(R.string.copy_header, game),
+            context.getString(R.string.copy_device, name, hz.toString(), "%.2f".format(Locale.US, factor())),
             "─".repeat(20)
         )
         if (isPubg) {
@@ -229,11 +230,11 @@ class SensitivityController(
                 lines += ""
             }
         } else {
-            lines += "▸ إعدادات Free Fire (مقياس 0–200):"
+            lines += context.getString(R.string.copy_ff)
             data.ffScopes.forEach { lines += "  • ${it.label}: ${ffValue(it)}" }
             lines += ""
         }
-        lines += "تنبيه: إذا كانت اللعبة لا تعمل بسلاسة على جهازك (تقطيع/انخفاض FPS)، ننصحك برفع الحساسية قليلاً لتعويض بطء الاستجابة."
+        lines += context.getString(R.string.copy_warning)
         return lines.joinToString("\n")
     }
 
@@ -244,8 +245,8 @@ class SensitivityController(
     private fun copy() {
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         clipboard.setPrimaryClip(ClipData.newPlainText("sensitivity", buildText()))
-        toast("تم نسخ الإعدادات")
-        say("تم نسخ الإعدادات")
+        toast(context.getString(R.string.copied))
+        say(context.getString(R.string.copied))
         onAction()
     }
 }

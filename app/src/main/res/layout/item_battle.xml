@@ -8,5 +8,5 @@
             <TextView android:id="@+id/edition" style="@style/Neon.Muted" />
         </LinearLayout>
     </LinearLayout>
-    <com.stepplayer.turbo.CyberButton android:id="@+id/launch" style="@style/Neon.Button" android:text="⚡ تشغيل بتيربو" />
+    <com.stepplayer.turbo.CyberButton android:id="@+id/launch" style="@style/Neon.Button" android:text="@string/launch_turbo" />
 </com.stepplayer.turbo.CyberCard>

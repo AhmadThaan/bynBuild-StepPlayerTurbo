@@ -61,12 +61,13 @@ object SystemStats {
     fun thermalStatus(context: Context): String? {
         if (Build.VERSION.SDK_INT < 29) return null
         val power = context.getSystemService(Context.POWER_SERVICE) as PowerManager
-        return when (power.currentThermalStatus) {
-            PowerManager.THERMAL_STATUS_NONE -> "طبيعية"
-            PowerManager.THERMAL_STATUS_LIGHT -> "دافئ قليلاً"
-            PowerManager.THERMAL_STATUS_MODERATE -> "ارتفاع متوسط"
-            else -> "ارتفاع شديد"
+        val label = when (power.currentThermalStatus) {
+            PowerManager.THERMAL_STATUS_NONE -> R.string.th_none
+            PowerManager.THERMAL_STATUS_LIGHT -> R.string.th_light
+            PowerManager.THERMAL_STATUS_MODERATE -> R.string.th_moderate
+            else -> R.string.th_severe
         }
+        return context.getString(label)
     }
 
     private fun readLine(path: String): String? = try {

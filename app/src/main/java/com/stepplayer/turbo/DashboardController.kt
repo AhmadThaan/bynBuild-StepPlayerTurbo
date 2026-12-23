@@ -1,5 +1,7 @@
 package com.stepplayer.turbo
 
+import android.animation.ObjectAnimator
+import android.animation.ValueAnimator
 import android.app.AlertDialog
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -13,11 +15,21 @@ import com.stepplayer.turbo.databinding.ViewDashboardBinding
 import java.util.Locale
 import java.util.concurrent.Executors
 
-/** بطاقة الجاهزية والعدادات الثلاثة والتنبيه الاستباقي. */
+/** بطاقة الجاهزية بشخصية XP والعدادات الثلاثة والتنبيه الاستباقي. */
 class DashboardController(private val activity: MainActivity, private val ui: ViewDashboardBinding) {
 
     private val handler = Handler(Looper.getMainLooper())
     private val reader = Executors.newSingleThreadExecutor()
+    private var released = false
+    private var boosting = false
+    private var buttonColor = 0
+
+    /** وميض زر التنظيف في الحالة البرتقالية. */
+    private val blink = ObjectAnimator.ofFloat(ui.verdict, View.ALPHA, 1f, 0.55f).apply {
+        duration = 600
+        repeatCount = ValueAnimator.INFINITE
+        repeatMode = ValueAnimator.REVERSE
+    }
 
     private val ticker = object : Runnable {
         override fun run() {
@@ -27,12 +39,15 @@ class DashboardController(private val activity: MainActivity, private val ui: Vi
     }
 
     init {
+        ui.heroCard.background = CutDrawable(activity, "card")
+        ui.verdict.setOnClickListener { heroBoost() }
+        ui.hero.setOnClickListener { heroBoost() }
         ui.btnRam.setOnClickListener { activity.deepBoost { showReport(it) } }
         ui.btnCool.setOnClickListener { activity.coolPhone { showReport(it) } }
         ui.btnRestore.setOnClickListener {
             val done = SystemModes.restoreScreen(activity)
             if (done) Prefs.get(activity).edit().putBoolean("thermalDimmed", false).apply()
-            toast(if (done) "تمت استعادة السطوع" else "لا يوجد سطوع لاستعادته")
+            toast(activity.getString(if (done) R.string.bright_restored else R.string.bright_none))
         }
         ui.btnSaver.setOnClickListener { toggleSaver() }
     }
@@ -42,11 +57,36 @@ class DashboardController(private val activity: MainActivity, private val ui: Vi
         ticker.run()
     }
 
-    fun stop() = handler.removeCallbacks(ticker)
+    fun stop() {
+        handler.removeCallbacks(ticker)
+        blink.cancel()
+        ui.verdict.alpha = 1f
+    }
 
     fun release() {
         stop()
+        released = true
         reader.shutdownNow()
+    }
+
+    /** يسرّع الحلقات ويضيء الشخصية وينفذ تنظيف الرام، ثم يصعد العداد إلى القراءة الحقيقية الجديدة. */
+    private fun heroBoost() {
+        if (boosting) return
+        val accepted = activity.quickBoost { result ->
+            boosting = false
+            if (!released) {
+                ui.hero.setBoosting(false)
+                ui.score.setScanning(false)
+                showReport(result.report(activity))
+            }
+        }
+        if (!accepted) return
+        boosting = true
+        blink.cancel()
+        ui.verdict.alpha = 1f
+        ui.verdict.setText(R.string.hero_cleaning)
+        ui.hero.setBoosting(true)
+        ui.score.setScanning(true)
     }
 
     private fun showReport(text: String) {
@@ -63,29 +103,29 @@ class DashboardController(private val activity: MainActivity, private val ui: Vi
         refresh()
         if (!enable) return
         if (!Settings.System.canWrite(activity)) {
-            toast("أوقفت المزامنة. لخفض السطوع امنح صلاحية تعديل الإعدادات")
+            toast(activity.getString(R.string.saver_need_perm))
             activity.requestWriteSettings()
             return
         }
         AlertDialog.Builder(activity)
-            .setMessage("تم إيقاف المزامنة وخفض السطوع. هل تريد فتح موفر الطاقة في النظام أيضاً؟")
-            .setPositiveButton("فتح") { _, _ ->
+            .setMessage(R.string.saver_dialog)
+            .setPositiveButton(R.string.open) { _, _ ->
                 try {
                     activity.startActivity(Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS))
                 } catch (_: ActivityNotFoundException) {
                     activity.startActivity(Intent(Settings.ACTION_SETTINGS))
                 }
             }
-            .setNegativeButton("لا", null)
+            .setNegativeButton(R.string.no, null)
             .show()
     }
 
     /** قراءة مستشعرات المعالج تتم في خيط خلفي لأنها تفتح عدة ملفات. */
     private fun refresh() {
-        if (reader.isShutdown) return
+        if (released) return
         reader.execute {
             val cpu = SystemStats.cpuTemperature()
-            handler.post { if (!reader.isShutdown) render(cpu) }
+            handler.post { if (!released) render(cpu) }
         }
     }
 
@@ -94,45 +134,78 @@ class DashboardController(private val activity: MainActivity, private val ui: Vi
         val battery = SystemStats.battery(activity)
         val temp = battery.temperature
 
-        val result = Readiness.evaluate(ram.usedPercent, ram.low, temp, cpu, battery.percent, battery.charging)
-        val color = if (result.score >= 80) Palette.OK else if (result.score >= 60) Palette.GOLD else Palette.RED
-        ui.score.text = "${result.score}%"
-        ui.score.setTextColor(color)
-        ui.verdict.text = result.verdict
-        ui.verdict.setTextColor(color)
-        ui.details.text = result.details
+        renderHero(Readiness.evaluate(ram.usedPercent, ram.low, temp, cpu, battery.percent, battery.charging))
 
         Trend.add(SystemClock.elapsedRealtime(), ram.usedPercent, battery.percent, battery.charging)
         val warning = Trend.warning()
         ui.alert.visibility = if (warning == null) View.GONE else View.VISIBLE
-        ui.alert.text = warning.orEmpty()
+        if (warning != null) {
+            ui.alert.text = if (warning.ram) activity.getString(R.string.warn_ram, warning.change.toString())
+            else activity.getString(R.string.warn_battery, warning.change.toString(), warning.seconds.toString())
+        }
 
         val ramColor = if (ram.usedPercent >= 75f) Palette.RED else Palette.CYAN
         ui.ramGauge.update(ram.usedPercent / 100f, "${ram.usedPercent.toInt()}%", "RAM", ramColor)
-        val freed = Prefs.get(activity).getLong("lastFreed", -1L)
-        ui.ramText.text = "مستخدم ${gigabytes(ram.usedMb)}\nمتاح ${gigabytes(ram.availableMb)}" +
-            if (freed >= 0) "\nآخر تنظيف: $freed MB" else ""
+        ui.ramText.text = activity.getString(
+            R.string.ram_status, gigabytes(ram.usedMb), gigabytes(ram.totalMb), gigabytes(ram.availableMb)
+        )
 
         val heatColor = if (temp != null && temp >= 40f) Palette.RED
         else if (temp != null && temp >= 37.5f) Palette.GOLD else Palette.OK
         ui.batteryGauge.update(
-            (battery.percent ?: 0) / 100f, battery.percent?.let { "$it%" } ?: "—", "البطارية", heatColor
+            (battery.percent ?: 0) / 100f, battery.percent?.let { "$it%" } ?: "—",
+            activity.getString(R.string.battery_label), heatColor
         )
-        ui.batteryText.text = if (temp == null) "الحرارة غير متاحة" else {
-            val state = if (temp >= 40f) "حرارة مرتفعة" else if (temp >= 37.5f) "دافئة" else "الحرارة مثالية"
-            "$state\n${"%.1f".format(Locale.US, temp)}°" + if (battery.charging) "\nيشحن" else ""
+        ui.batteryText.text = if (temp == null) activity.getString(R.string.temp_na) else {
+            val state = activity.getString(
+                if (temp >= 40f) R.string.temp_high else if (temp >= 37.5f) R.string.temp_warm else R.string.temp_ideal
+            )
+            val charging = if (battery.charging) " · " + activity.getString(R.string.charging) else ""
+            "$state\n${"%.1f".format(Locale.US, temp)}°$charging"
         }
-        ui.btnSaver.text = if (Prefs.get(activity).getBoolean("saver", false)) "إيقاف التوفير" else "توفير الطاقة"
+        ui.btnSaver.setText(
+            if (Prefs.get(activity).getBoolean("saver", false)) R.string.btn_saver_off else R.string.btn_saver
+        )
 
         val cpuColor = if (cpu != null && cpu >= 75f) Palette.RED
         else if (cpu != null && cpu >= 60f) Palette.GOLD else Palette.CYAN
-        ui.cpuGauge.update(
-            (cpu ?: 0f) / 100f, cpu?.let { "${it.toInt()}°" } ?: "—", "CPU", cpuColor
-        )
+        ui.cpuGauge.update((cpu ?: 0f) / 100f, cpu?.let { "${it.toInt()}°" } ?: "—", "CPU", cpuColor)
         ui.cpuTempText.text = if (cpu != null) {
-            if (cpu >= 75f) "المعالج ساخن" else if (cpu >= 60f) "المعالج دافئ" else "المعالج مستقر"
+            activity.getString(if (cpu >= 75f) R.string.cpu_hot else if (cpu >= 60f) R.string.cpu_warm else R.string.cpu_ok)
         } else {
-            "النظام يمنع قراءتها" + (SystemStats.thermalStatus(activity)?.let { "\nحالة الجهاز: $it" } ?: "")
+            activity.getString(R.string.cpu_blocked) + (SystemStats.thermalStatus(activity)
+                ?.let { "\n" + activity.getString(R.string.device_state, it) } ?: "")
+        }
+    }
+
+    private fun renderHero(result: Readiness.Result) {
+        if (boosting) return
+        val color = when (result.level) {
+            0 -> Palette.OK
+            1 -> Palette.GOLD
+            else -> Palette.RED
+        }
+        ui.score.show(result.score, color)
+        ui.hero.setState(color, result.level)
+        ui.verdict.setText(
+            when (result.verdict) {
+                Readiness.Verdict.READY -> R.string.v_ready
+                Readiness.Verdict.HOT -> R.string.v_hot
+                Readiness.Verdict.CHARGE -> R.string.v_charge
+                Readiness.Verdict.RAM -> R.string.v_ram
+                Readiness.Verdict.GOOD -> R.string.v_good
+                Readiness.Verdict.NOT_READY -> R.string.v_not
+            }
+        )
+        if (buttonColor != color) {
+            buttonColor = color
+            ui.verdict.background = CutDrawable(activity, "primary", color)
+        }
+        if (result.level == 1) {
+            if (!blink.isStarted) blink.start()
+        } else {
+            blink.cancel()
+            ui.verdict.alpha = 1f
         }
     }
 

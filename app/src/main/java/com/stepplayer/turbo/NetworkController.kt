@@ -25,11 +25,11 @@ class NetworkController(
     private data class Server(val name: String, val host: String, val port: Int)
 
     private val servers = listOf(
-        Server("PUBG Mobile (الموقع الرسمي)", "www.pubgmobile.com", 443),
+        Server(context.getString(R.string.srv_pubg), "www.pubgmobile.com", 443),
         Server("Free Fire (Garena)", "ff.garena.com", 443),
         Server("Cloudflare 1.1.1.1", "1.1.1.1", 443),
         Server("Google DNS 8.8.8.8", "8.8.8.8", 53),
-        Server("عنوان مخصص", "", 443)
+        Server(context.getString(R.string.srv_custom), "", 443)
     )
 
     private val main = Handler(Looper.getMainLooper())
@@ -83,14 +83,14 @@ class NetworkController(
         attempts = 0
         failures = 0
         ui.graph.clear()
-        ui.radar.setBlip("الخادم", null)
+        ui.radar.setBlip(context.getString(R.string.server), null)
         ui.quality.text = ""
         ui.pingStats.text = ""
     }
 
     private fun startPing() {
         val (host, port) = target() ?: run {
-            ui.quality.text = "أدخل عنواناً صحيحاً"
+            ui.quality.setText(R.string.bad_host)
             return
         }
         reset()
@@ -98,7 +98,7 @@ class NetworkController(
         session++
         // اللوحة العائمة تقيس نفس الخادم المختار
         Prefs.get(context).edit().putString("pingHost", host).putInt("pingPort", port).apply()
-        ui.pingButton.text = "إيقاف القياس"
+        ui.pingButton.setText(R.string.ping_stop)
         measure(host, port, session)
     }
 
@@ -106,7 +106,7 @@ class NetworkController(
         running = false
         session++
         next?.let { main.removeCallbacks(it) }
-        ui.pingButton.text = "بدء الرسم الحي للبنق"
+        ui.pingButton.setText(R.string.ping_start)
     }
 
     private fun measure(host: String, port: Int, id: Int) {
@@ -126,35 +126,37 @@ class NetworkController(
     private fun show(result: Long?) {
         attempts++
         ui.graph.add(result)
-        ui.radar.setBlip("الخادم", result)
+        ui.radar.setBlip(context.getString(R.string.server), result)
         if (result == null) {
             failures++
-            ui.quality.text = "فشل الاتصال"
+            ui.quality.setText(R.string.failed)
             ui.quality.setTextColor(Palette.RED)
         } else {
             samples.add(result)
             if (samples.size > 60) samples.removeAt(0)
             val (label, color) = when {
-                result <= 60 -> "ممتاز" to Palette.OK
-                result <= 120 -> "متوسط" to Palette.GOLD
-                else -> "ضعيف" to Palette.RED
+                result <= 60 -> context.getString(R.string.q_great) to Palette.OK
+                result <= 120 -> context.getString(R.string.q_mid) to Palette.GOLD
+                else -> context.getString(R.string.q_bad) to Palette.RED
             }
             ui.quality.text = "$result ms · $label"
             ui.quality.setTextColor(color)
         }
         val loss = failures * 100 / attempts
-        ui.pingStats.text = if (samples.isEmpty()) "الفشل $loss%" else {
+        ui.pingStats.text = if (samples.isEmpty()) context.getString(R.string.loss, loss.toString()) else {
             val jitter = if (samples.size < 2) 0.0 else
                 samples.zipWithNext { a, b -> abs(a - b).toDouble() }.average()
-            "الأدنى ${samples.minOrNull()} · المتوسط ${samples.average().toInt()} · " +
-                "التذبذب ${jitter.toInt()} ms · الفشل $loss%"
+            context.getString(
+                R.string.stats, samples.minOrNull().toString(), samples.average().toInt().toString(),
+                jitter.toInt().toString(), loss.toString()
+            )
         }
     }
 
     private fun testDns() {
         if (taskExecutor.isShutdown) return
         ui.dnsButton.isEnabled = false
-        ui.dnsResult.text = "جارٍ فحص خوادم DNS..."
+        ui.dnsResult.setText(R.string.dns_testing)
         taskExecutor.execute {
             val cloudflare = NetworkTester.dnsLatency("1.1.1.1")
             val google = NetworkTester.dnsLatency("8.8.8.8")
@@ -162,18 +164,19 @@ class NetworkController(
                 ui.dnsButton.isEnabled = true
                 ui.radar.setBlip("Cloudflare", cloudflare)
                 ui.radar.setBlip("Google", google)
-                val first = cloudflare?.let { "$it ms" } ?: "لا رد"
-                val second = google?.let { "$it ms" } ?: "لا رد"
+                val first = cloudflare?.let { "$it ms" } ?: context.getString(R.string.no_reply)
+                val second = google?.let { "$it ms" } ?: context.getString(R.string.no_reply)
                 val lines = "Cloudflare 1.1.1.1: $first\nGoogle 8.8.8.8: $second"
                 if (cloudflare == null && google == null) {
-                    ui.dnsResult.text = "$lines\nتعذر الفحص"
+                    ui.dnsResult.text = "$lines\n" + context.getString(R.string.dns_failed)
                     ui.dnsApply.visibility = View.GONE
                     return@post
                 }
                 val useCloudflare = google == null || (cloudflare != null && cloudflare <= google)
                 fastestHost = if (useCloudflare) "one.one.one.one" else "dns.google"
-                ui.dnsResult.text = "$lines\nالأسرع: ${if (useCloudflare) "Cloudflare" else "Google"}\n" +
-                    "لتطبيقه ضع $fastestHost في \"DNS الخاص\" بإعدادات الهاتف."
+                ui.dnsResult.text = "$lines\n" + context.getString(
+                    R.string.dns_result, if (useCloudflare) "Cloudflare" else "Google", fastestHost
+                )
                 ui.dnsApply.visibility = View.VISIBLE
                 Fx.success(context)
             }
@@ -183,7 +186,7 @@ class NetworkController(
     private fun applyDns() {
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         clipboard.setPrimaryClip(ClipData.newPlainText("dns", fastestHost))
-        Toast.makeText(context, "نُسخ $fastestHost", Toast.LENGTH_LONG).show()
+        Toast.makeText(context, context.getString(R.string.dns_copied, fastestHost), Toast.LENGTH_LONG).show()
         try {
             context.startActivity(Intent(Settings.ACTION_WIRELESS_SETTINGS))
         } catch (_: ActivityNotFoundException) {
@@ -195,7 +198,7 @@ class NetworkController(
         if (taskExecutor.isShutdown) return
         ui.speedButton.isEnabled = false
         ui.speedButton.alpha = 0.5f
-        ui.speedStatus.text = "جارٍ التحميل..."
+        ui.speedStatus.setText(R.string.speed_loading)
         ui.speedometer.setSpeed(null)
         taskExecutor.execute {
             val outcome = try {
@@ -205,7 +208,7 @@ class NetworkController(
             }
             main.post {
                 ui.speedometer.setSpeed(outcome)
-                ui.speedStatus.text = if (outcome != null) "اكتمل الفحص" else "تعذر الفحص، تأكد من الإنترنت"
+                ui.speedStatus.text = context.getString(if (outcome != null) R.string.speed_done else R.string.speed_failed)
                 ui.speedButton.isEnabled = true
                 ui.speedButton.alpha = 1f
                 if (outcome != null) Fx.success(context)

@@ -1,8 +1,5 @@
 package com.stepplayer.turbo
 
-import android.animation.ObjectAnimator
-import android.animation.PropertyValuesHolder
-import android.animation.ValueAnimator
 import android.app.AlertDialog
 import android.content.Context
 import android.view.LayoutInflater
@@ -20,24 +17,10 @@ class GamesController(
 ) {
     private var allApps: List<AppEntry> = emptyList()
 
-    private val pulse = ObjectAnimator.ofPropertyValuesHolder(
-        ui.boost,
-        PropertyValuesHolder.ofFloat(View.ALPHA, 1f, 0.75f),
-        PropertyValuesHolder.ofFloat(View.TRANSLATION_Y, 0f, -8f)
-    ).apply {
-        duration = 800
-        repeatCount = ValueAnimator.INFINITE
-        repeatMode = ValueAnimator.REVERSE
-    }
-
     init {
         ui.boost.setOnClickListener { onBoost() }
         ui.add.setOnClickListener { pickManual() }
     }
-
-    fun start() = pulse.start()
-
-    fun stop() = pulse.cancel()
 
     fun showApps(apps: List<AppEntry>) {
         allApps = apps
@@ -74,7 +57,7 @@ class GamesController(
         if (candidates.isEmpty()) return
         val selected = GameRepository.manual(context).toMutableSet()
         AlertDialog.Builder(context)
-            .setTitle("اختر الألعاب")
+            .setTitle(R.string.pick_games)
             .setMultiChoiceItems(
                 candidates.map { it.label }.toTypedArray(),
                 BooleanArray(candidates.size) { candidates[it].packageName in selected }
@@ -82,11 +65,11 @@ class GamesController(
                 if (checked) selected.add(candidates[index].packageName)
                 else selected.remove(candidates[index].packageName)
             }
-            .setPositiveButton("حفظ") { _, _ ->
+            .setPositiveButton(R.string.save) { _, _ ->
                 GameRepository.saveManual(context, selected)
                 onManualChanged()
             }
-            .setNegativeButton("إلغاء", null)
+            .setNegativeButton(R.string.cancel, null)
             .show()
     }
 }

@@ -11,7 +11,7 @@
                 android:shadowColor="#FF1E56" android:shadowRadius="18" android:text="@string/app_name"
                 android:textColor="@color/text_primary" android:textSize="20sp" android:textStyle="bold" />
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp"
-                android:text="مركز قيادة الألعاب الاحترافي" android:textColor="@color/gold" android:textSize="13sp" />
+                android:text="@string/drawer_subtitle" android:textColor="@color/gold" android:textSize="13sp" />
         </LinearLayout>
         <LinearLayout android:id="@+id/drawerLinks" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:orientation="vertical" android:padding="12dp">
@@ -22,7 +22,7 @@
                 android:src="@drawable/ic_link_video" android:importantForAccessibility="no" />
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp"
                 android:layout_weight="1" android:orientation="vertical">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="قناتي على يوتيوب"
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/link_youtube"
                     android:textColor="@color/text_primary" android:textSize="14sp" android:textStyle="bold" />
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@step_player"
                     android:textColor="@color/text_muted" android:textDirection="ltr" android:textSize="11sp" />
@@ -35,7 +35,7 @@
                 android:src="@drawable/ic_link_send" android:importantForAccessibility="no" />
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp"
                 android:layout_weight="1" android:orientation="vertical">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="قناتي على تيليجرام"
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/link_telegram"
                     android:textColor="@color/text_primary" android:textSize="14sp" android:textStyle="bold" />
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="t.me/Step2Player"
                     android:textColor="@color/text_muted" android:textDirection="ltr" android:textSize="11sp" />
@@ -48,7 +48,7 @@
                 android:src="@drawable/ic_link_camera" android:importantForAccessibility="no" />
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp"
                 android:layout_weight="1" android:orientation="vertical">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="حسابي على إنستغرام"
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/link_instagram"
                     android:textColor="@color/text_primary" android:textSize="14sp" android:textStyle="bold" />
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="step._.player"
                     android:textColor="@color/text_muted" android:textDirection="ltr" android:textSize="11sp" />
@@ -61,7 +61,7 @@
                 android:src="@drawable/ic_link_web" android:importantForAccessibility="no" />
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp"
                 android:layout_weight="1" android:orientation="vertical">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="موقعي الإلكتروني الرسمي"
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/link_web"
                     android:textColor="@color/text_primary" android:textSize="14sp" android:textStyle="bold" />
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="www.steply.click"
                     android:textColor="@color/text_muted" android:textDirection="ltr" android:textSize="11sp" />

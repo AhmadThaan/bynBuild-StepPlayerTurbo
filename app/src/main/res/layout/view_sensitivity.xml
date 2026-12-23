@@ -5,16 +5,16 @@
     android:orientation="vertical">
 
     <com.stepplayer.turbo.CyberCard style="@style/Neon.Card">
-        <TextView style="@style/Neon.Title" android:text="حاسبة الحساسية" />
+        <TextView style="@style/Neon.Title" android:text="@string/sens_title" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
             <com.stepplayer.turbo.CyberButton android:id="@+id/chipPubg" style="@style/Neon.Chip" android:text="PUBG Mobile" />
             <com.stepplayer.turbo.CyberButton android:id="@+id/chipFf" style="@style/Neon.Chip" android:text="Free Fire" />
         </LinearLayout>
-        <TextView style="@style/Neon.Muted" android:layout_marginTop="10dp" android:text="طراز الهاتف" />
+        <TextView style="@style/Neon.Muted" android:layout_marginTop="10dp" android:text="@string/phone_model" />
         <Spinner android:id="@+id/phoneSpinner" android:layout_width="match_parent" android:layout_height="48dp"
             />
         <EditText android:id="@+id/customPhone" android:layout_width="match_parent" android:layout_height="48dp"
-            android:hint="أدخل اسم هاتفك" android:inputType="text" android:textColor="@color/text_primary"
+            android:hint="@string/phone_hint" android:inputType="text" android:textColor="@color/text_primary"
             android:textColorHint="@color/text_muted" android:visibility="gone" />
         <TextView android:id="@+id/phoneMeta" style="@style/Neon.Muted" android:layout_marginTop="6dp" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp">
@@ -23,10 +23,10 @@
             <com.stepplayer.turbo.CyberButton android:id="@+id/hz120" style="@style/Neon.Chip" android:text="120Hz" />
             <com.stepplayer.turbo.CyberButton android:id="@+id/hz144" style="@style/Neon.Chip" android:text="144Hz" />
         </LinearLayout>
-        <com.stepplayer.turbo.CyberButton android:id="@+id/btnDetect" style="@style/Neon.Button.Outline" android:text="كشف تلقائي لمعدل الشاشة" />
+        <com.stepplayer.turbo.CyberButton android:id="@+id/btnDetect" style="@style/Neon.Button.Outline" android:text="@string/detect_hz" />
         <TextView android:id="@+id/formula" style="@style/Neon.Muted" android:layout_marginTop="8dp" />
         <CheckBox android:id="@+id/tts" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="القراءة الصوتية" android:textColor="@color/text_muted" />
+            android:text="@string/tts" android:textColor="@color/text_muted" />
     </com.stepplayer.turbo.CyberCard>
 
     <LinearLayout android:id="@+id/categoryBar" android:layout_width="match_parent" android:layout_height="wrap_content">
@@ -39,13 +39,13 @@
 
     <com.stepplayer.turbo.CyberCard android:id="@+id/rows" style="@style/Neon.Card" />
 
-    <com.stepplayer.turbo.CyberButton android:id="@+id/btnReset" style="@style/Neon.Button.Outline" android:text="استعادة القيم المحسوبة" />
-    <com.stepplayer.turbo.CyberButton android:id="@+id/btnCopy" style="@style/Neon.Button" android:text="نسخ الإعدادات" />
-    <com.stepplayer.turbo.CyberButton android:id="@+id/btnPreview" style="@style/Neon.Button.Outline" android:text="معاينة النص" />
+    <com.stepplayer.turbo.CyberButton android:id="@+id/btnReset" style="@style/Neon.Button.Outline" android:text="@string/reset_values" />
+    <com.stepplayer.turbo.CyberButton android:id="@+id/btnCopy" style="@style/Neon.Button" android:text="@string/copy_settings" />
+    <com.stepplayer.turbo.CyberButton android:id="@+id/btnPreview" style="@style/Neon.Button.Outline" android:text="@string/preview_text" />
     <TextView android:id="@+id/preview" style="@style/Neon.Muted" android:background="#66110B1E"
         android:padding="12dp" android:layout_marginTop="8dp" android:visibility="gone" />
     <TextView style="@style/Neon.Muted" android:layout_marginTop="12dp" android:gravity="center"
-        android:text="إذا كانت اللعبة لا تعمل بسلاسة على جهازك (تقطيع/انخفاض FPS)، ننصحك برفع الحساسية قليلاً لتعويض بطء الاستجابة" />
+        android:text="@string/sens_tip" />
     <TextView style="@style/Neon.Muted" android:layout_marginTop="6dp" android:gravity="center"
-        android:text="هذه القيم هي نقطة انطلاق مبنية على مواصفات الجهاز، وتحتاج منك إلى تعديل بسيط (5% إلى 10%) لتصل للانطباع المثالي" />
+        android:text="@string/sens_note" />
 </LinearLayout>

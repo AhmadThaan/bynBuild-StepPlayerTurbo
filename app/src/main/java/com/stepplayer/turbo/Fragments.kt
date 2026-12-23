@@ -119,19 +119,16 @@ class GamesFragment : PageFragment() {
     override fun content() = binding?.content
 
     override fun resumePage() {
-        games?.start()
         tools?.start()
         dash?.start()
     }
 
     override fun pausePage() {
-        games?.stop()
         tools?.stop()
         dash?.stop()
     }
 
     override fun onDestroyView() {
-        games?.stop()
         tools?.stop()
         games = null
         tools = null

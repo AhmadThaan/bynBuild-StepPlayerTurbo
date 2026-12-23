@@ -1,46 +1,66 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent"
     android:layout_height="wrap_content" android:orientation="vertical">
-    <com.stepplayer.turbo.CyberCard style="@style/Neon.Card">
-        <TextView style="@style/Neon.Title" android:gravity="center" android:text="هل جهازي جاهز للدخول للمباراة؟" />
-        <TextView android:id="@+id/score" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:fontFamily="monospace" android:gravity="center" android:textSize="46sp" android:textStyle="bold" />
-        <TextView android:id="@+id/verdict" style="@style/Neon.Title" android:gravity="center" android:layout_marginBottom="2dp" />
-        <TextView android:id="@+id/details" style="@style/Neon.Muted" android:gravity="center" />
-    </com.stepplayer.turbo.CyberCard>
+
+    <!-- بطاقة الجاهزية: الخلفية تبدأ أسفل بقليل حتى يبرز رأس الشخصية فوقها -->
+    <FrameLayout android:layout_width="match_parent" android:layout_height="228dp" android:layout_marginBottom="10dp">
+        <View android:id="@+id/heroCard" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:layout_marginTop="20dp" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:baselineAligned="false"
+            android:layoutDirection="ltr" android:orientation="horizontal">
+            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+                android:gravity="center_horizontal" android:orientation="vertical" android:paddingTop="26dp"
+                android:paddingBottom="8dp" android:paddingLeft="10dp">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center"
+                    android:maxLines="2" android:text="@string/hero_title" android:textColor="@color/text_primary"
+                    android:textDirection="locale" android:textSize="12.5sp" android:textStyle="bold" />
+                <com.stepplayer.turbo.HeroGaugeView android:id="@+id/score" android:layout_width="match_parent" android:layout_height="0dp"
+                    android:layout_weight="1" />
+                <com.stepplayer.turbo.CyberButton android:id="@+id/verdict" android:layout_width="match_parent" android:layout_height="44dp"
+                    android:gravity="center" android:maxLines="2" android:paddingHorizontal="6dp" android:textSize="11.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+            <com.stepplayer.turbo.HeroView android:id="@+id/hero" android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="1.15" android:clickable="true" android:focusable="true"
+                android:contentDescription="@string/logo" />
+        </LinearLayout>
+    </FrameLayout>
+
     <TextView android:id="@+id/alert" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp" android:background="#44FF9A00" android:padding="12dp"
-        android:textColor="@color/text_primary" android:textSize="13sp" android:textStyle="bold" android:visibility="gone" />
-    <com.stepplayer.turbo.CyberCard style="@style/Neon.Card" android:padding="8dp">
+        android:layout_marginBottom="10dp" android:background="#44FF9A00" android:padding="10dp"
+        android:textColor="@color/text_primary" android:textSize="12sp" android:textStyle="bold" android:visibility="gone" />
+
+    <com.stepplayer.turbo.CyberCard style="@style/Neon.Card" android:layout_marginBottom="10dp" android:padding="8dp">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:baselineAligned="false">
             <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
                 android:gravity="center_horizontal" android:orientation="vertical" android:paddingHorizontal="2dp">
-                <com.stepplayer.turbo.TurboGaugeView android:id="@+id/ramGauge" android:layout_width="match_parent" android:layout_height="105dp" />
+                <com.stepplayer.turbo.TurboGaugeView android:id="@+id/ramGauge" android:layout_width="match_parent" android:layout_height="78dp" />
                 <TextView android:id="@+id/ramText" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
-                    android:gravity="center" android:minHeight="48dp" android:textColor="@color/text_primary" android:textSize="11sp" />
-                <com.stepplayer.turbo.CyberButton android:id="@+id/btnRam" style="@style/Neon.Button" android:textSize="11sp" android:text="تحسين الذاكرة" />
+                    android:gravity="center" android:minHeight="34dp" android:textColor="@color/text_primary" android:textSize="10.5sp" />
+                <com.stepplayer.turbo.CyberButton android:id="@+id/btnRam" android:layout_width="match_parent" android:layout_height="40dp" android:layout_marginTop="4dp" android:textSize="10.5sp" android:gravity="center" android:textStyle="bold" android:text="@string/btn_ram" />
             </LinearLayout>
             <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
                 android:gravity="center_horizontal" android:orientation="vertical" android:paddingHorizontal="2dp">
-                <com.stepplayer.turbo.TurboGaugeView android:id="@+id/batteryGauge" android:layout_width="match_parent" android:layout_height="105dp" />
+                <com.stepplayer.turbo.TurboGaugeView android:id="@+id/batteryGauge" android:layout_width="match_parent" android:layout_height="78dp" />
                 <TextView android:id="@+id/batteryText" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
-                    android:gravity="center" android:minHeight="48dp" android:textColor="@color/text_primary" android:textSize="11sp" />
-                <com.stepplayer.turbo.CyberButton android:id="@+id/btnSaver" style="@style/Neon.Button.Outline" android:textSize="11sp" />
+                    android:gravity="center" android:minHeight="34dp" android:textColor="@color/text_primary" android:textSize="10.5sp" />
+                <com.stepplayer.turbo.CyberButton android:id="@+id/btnSaver" android:tag="outline" android:layout_width="match_parent" android:layout_height="40dp" android:layout_marginTop="4dp" android:textSize="10.5sp" android:gravity="center" android:textStyle="bold" />
             </LinearLayout>
             <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
                 android:gravity="center_horizontal" android:orientation="vertical" android:paddingHorizontal="2dp">
-                <com.stepplayer.turbo.TurboGaugeView android:id="@+id/cpuGauge" android:layout_width="match_parent" android:layout_height="105dp" />
+                <com.stepplayer.turbo.TurboGaugeView android:id="@+id/cpuGauge" android:layout_width="match_parent" android:layout_height="78dp" />
                 <TextView android:id="@+id/cpuTempText" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
-                    android:gravity="center" android:minHeight="48dp" android:textColor="@color/text_primary" android:textSize="11sp" />
+                    android:gravity="center" android:minHeight="34dp" android:textColor="@color/text_primary" android:textSize="10.5sp" />
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
-                    <com.stepplayer.turbo.CyberButton android:id="@+id/btnCool" style="@style/Neon.Button.Outline" android:layout_width="0dp"
-                        android:layout_weight="1" android:textSize="10sp" android:text="تبريد المعالج" />
-                    <com.stepplayer.turbo.CyberButton android:id="@+id/btnRestore" style="@style/Neon.Button.Outline" android:layout_width="34dp"
-                        android:contentDescription="استعادة السطوع" android:textSize="14sp" android:text="☀" />
+                    <com.stepplayer.turbo.CyberButton android:id="@+id/btnCool" android:tag="outline" android:layout_width="0dp" android:layout_height="40dp" android:layout_marginTop="4dp" android:textSize="10.5sp"
+                        android:layout_weight="1" android:gravity="center" android:maxLines="2" android:textStyle="bold"
+                        android:text="@string/btn_cool" />
+                    <com.stepplayer.turbo.CyberButton android:id="@+id/btnRestore" android:tag="outline" android:layout_width="32dp" android:layout_height="40dp" android:layout_marginTop="4dp" android:textSize="10.5sp"
+                        android:contentDescription="@string/restore_bright" android:gravity="center" android:text="☀" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
-        <TextView android:id="@+id/report" style="@style/Neon.Muted" android:layout_marginTop="10dp"
+        <TextView android:id="@+id/report" style="@style/Neon.Muted" android:layout_marginTop="8dp"
             android:textColor="@color/gold" android:visibility="gone" />
     </com.stepplayer.turbo.CyberCard>
 </LinearLayout>

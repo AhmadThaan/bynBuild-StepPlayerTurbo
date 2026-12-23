@@ -105,6 +105,8 @@ class GameService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(Lang.wrap(newBase))
+
     override fun onCreate() {
         super.onCreate()
         windows = getSystemService(Context.WINDOW_SERVICE) as WindowManager
@@ -183,7 +185,7 @@ class GameService : Service() {
     private fun showSecondLine() {
         val pingText = lastPing?.let { "${it}ms" } ?: "—"
         val fpsText = if (fps > 0) "$fps" else "—"
-        hud?.stats2?.text = "$pingText · شاشة ${fpsText}FPS"
+        hud?.stats2?.text = getString(R.string.hud_screen, pingText, fpsText)
     }
 
     private fun checkHeat() {
@@ -197,8 +199,8 @@ class GameService : Service() {
             val dimmed = SystemModes.dimScreen(this)
             if (dimmed && !alreadyDimmed) prefs.edit().putBoolean("thermalDimmed", true).apply()
             boost()
-            val action = if (dimmed) "تم خفض السطوع والتنظيف" else "تم التنظيف (صلاحية السطوع غير ممنوحة)"
-            updateNotification("حرارة ${temp.toInt()}°: $action")
+            val action = getString(if (dimmed) R.string.hud_dim_clean else R.string.hud_clean_only)
+            updateNotification(getString(R.string.hud_heat, temp.toInt().toString(), action))
         } else if (temp < SAFE) {
             if (restoreAfterHeat()) updateNotification(null)
             lastThermalAction = 0L
@@ -224,7 +226,7 @@ class GameService : Service() {
             val result = TurboBooster.boost(applicationContext)
             main.post {
                 messageUntil = System.currentTimeMillis() + 3000
-                hud?.stats?.text = "⚡ تم تحرير ${result.freedMb} MB"
+                hud?.stats?.text = getString(R.string.hud_freed, result.freedMb.toString())
             }
         }
     }
@@ -253,7 +255,7 @@ class GameService : Service() {
                 .withEndAction { view.root.animate().scaleX(1f).scaleY(1f).setDuration(250).start() }
                 .start()
             messageUntil = System.currentTimeMillis() + 3000
-            view.stats.text = "جارٍ التنظيف..."
+            view.stats.text = getString(R.string.hud_cleaning)
             boost()
         }
         view.hudCross.setOnClickListener {
@@ -294,7 +296,7 @@ class GameService : Service() {
         if (bubble != null) return
         val size = (58 * resources.displayMetrics.density).toInt()
         val view = LogoRingView(this)
-        view.contentDescription = "فتح لوحة Turbo"
+        view.contentDescription = getString(R.string.hud_open)
         val params = overlayParams(size, size, 0)
         params.gravity = Gravity.TOP or Gravity.LEFT
         params.x = 0
@@ -419,10 +421,10 @@ class GameService : Service() {
         )
         return NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat)
-            .setContentTitle("Step Player Turbo يعمل")
+            .setContentTitle(getString(R.string.notif_title))
             .setContentText(text)
             .setContentIntent(open)
-            .addAction(0, "إيقاف", stop)
+            .addAction(0, getString(R.string.stop), stop)
             .setOngoing(true)
             .build()
     }

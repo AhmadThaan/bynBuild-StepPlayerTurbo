@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
     <com.stepplayer.turbo.CyberCard style="@style/Neon.Card">
-        <TextView style="@style/Neon.Title" android:text="📊 تحليل الهاردوير المباشر" />
+        <TextView style="@style/Neon.Title" android:text="@string/analysis_title" />
         <TextView android:id="@+id/cpuText" style="@style/Neon.Muted" android:fontFamily="monospace"
             android:textColor="@color/cyan" android:textDirection="ltr" />
         <TextView android:id="@+id/memText" style="@style/Neon.Muted" android:layout_marginTop="8dp"
@@ -9,20 +9,20 @@
     </com.stepplayer.turbo.CyberCard>
 
     <com.stepplayer.turbo.CyberCard style="@style/Neon.Card">
-        <TextView style="@style/Neon.Title" android:text="أوضاع الأداء (إضاءة التطبيق)" />
+        <TextView style="@style/Neon.Title" android:text="@string/modes_title" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
-            <com.stepplayer.turbo.CyberButton android:id="@+id/modeBalanced" style="@style/Neon.Chip" android:text="متوازن" />
-            <com.stepplayer.turbo.CyberButton android:id="@+id/modeMax" style="@style/Neon.Chip" android:text="الوحش Turbo Max" />
+            <com.stepplayer.turbo.CyberButton android:id="@+id/modeBalanced" style="@style/Neon.Chip" android:text="@string/mode_balanced" />
+            <com.stepplayer.turbo.CyberButton android:id="@+id/modeMax" style="@style/Neon.Chip" android:text="@string/mode_max" />
         </LinearLayout>
     </com.stepplayer.turbo.CyberCard>
 
     <com.stepplayer.turbo.CyberCard style="@style/Neon.Card">
-        <TextView style="@style/Neon.Title" android:text="🎯 مؤشر التصويب العائم" />
+        <TextView style="@style/Neon.Title" android:text="@string/cross_title" />
         <com.stepplayer.turbo.CyberButton android:id="@+id/btnCross" style="@style/Neon.Button" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp">
-            <com.stepplayer.turbo.CyberButton android:id="@+id/colorRed" style="@style/Neon.Chip" android:text="أحمر" />
-            <com.stepplayer.turbo.CyberButton android:id="@+id/colorGreen" style="@style/Neon.Chip" android:text="أخضر" />
-            <com.stepplayer.turbo.CyberButton android:id="@+id/colorCyan" style="@style/Neon.Chip" android:text="سماوي" />
+            <com.stepplayer.turbo.CyberButton android:id="@+id/colorRed" style="@style/Neon.Chip" android:text="@string/color_red" />
+            <com.stepplayer.turbo.CyberButton android:id="@+id/colorGreen" style="@style/Neon.Chip" android:text="@string/color_green" />
+            <com.stepplayer.turbo.CyberButton android:id="@+id/colorCyan" style="@style/Neon.Chip" android:text="@string/color_cyan" />
         </LinearLayout>
         <TextView android:id="@+id/crossPreview" style="@style/Neon.Muted" android:layout_marginTop="8dp" />
         <SeekBar android:id="@+id/crossSize" android:layout_width="match_parent" android:layout_height="40dp"
@@ -30,17 +30,17 @@
     </com.stepplayer.turbo.CyberCard>
 
     <com.stepplayer.turbo.CyberCard style="@style/Neon.Card">
-        <TextView style="@style/Neon.Title" android:text="التحسين الذكي أثناء اللعب" />
-        <androidx.appcompat.widget.SwitchCompat android:id="@+id/swHud" style="@style/Neon.Switch" android:text="لوحة التحكم العائمة" />
-        <androidx.appcompat.widget.SwitchCompat android:id="@+id/swAuto" style="@style/Neon.Switch" android:text="تنظيف تلقائي كل 10 دقائق" />
-        <androidx.appcompat.widget.SwitchCompat android:id="@+id/swDnd" style="@style/Neon.Switch" android:text="عدم الإزعاج أثناء اللعب" />
+        <TextView style="@style/Neon.Title" android:text="@string/smart_title" />
+        <androidx.appcompat.widget.SwitchCompat android:id="@+id/swHud" style="@style/Neon.Switch" android:text="@string/sw_hud" />
+        <androidx.appcompat.widget.SwitchCompat android:id="@+id/swAuto" style="@style/Neon.Switch" android:text="@string/sw_auto" />
+        <androidx.appcompat.widget.SwitchCompat android:id="@+id/swDnd" style="@style/Neon.Switch" android:text="@string/sw_dnd" />
         <androidx.appcompat.widget.SwitchCompat android:id="@+id/swThermal" style="@style/Neon.Switch"
             android:layout_height="wrap_content" android:minHeight="56dp"
-            android:text="الحماية الحرارية التلقائية (عند وصول الحرارة 40°C يقلل السطوع وينظف العمليات تلقائياً)" />
+            android:text="@string/sw_thermal" />
     </com.stepplayer.turbo.CyberCard>
 
     <com.stepplayer.turbo.CyberCard style="@style/Neon.Card">
-        <TextView style="@style/Neon.Title" android:text="📝 تقرير ما بعد اللعب" />
+        <TextView style="@style/Neon.Title" android:text="@string/post_title" />
         <TextView android:id="@+id/postReport" style="@style/Neon.Muted" />
     </com.stepplayer.turbo.CyberCard>
 </LinearLayout>
