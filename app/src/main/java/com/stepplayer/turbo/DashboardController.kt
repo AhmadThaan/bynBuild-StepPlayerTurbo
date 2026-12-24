@@ -22,10 +22,9 @@ class DashboardController(private val activity: MainActivity, private val ui: Vi
     private val reader = Executors.newSingleThreadExecutor()
     private var released = false
     private var boosting = false
-    private var buttonColor = 0
 
     /** وميض زر التنظيف في الحالة البرتقالية. */
-    private val blink = ObjectAnimator.ofFloat(ui.verdict, View.ALPHA, 1f, 0.55f).apply {
+    private val blink = ObjectAnimator.ofFloat(ui.verdict, View.ALPHA, 1f, 0.75f).apply {
         duration = 600
         repeatCount = ValueAnimator.INFINITE
         repeatMode = ValueAnimator.REVERSE
@@ -39,10 +38,15 @@ class DashboardController(private val activity: MainActivity, private val ui: Vi
     }
 
     init {
-        ui.heroCard.background = CutDrawable(activity, "card")
+        ui.heroCard.background = HeroFrameDrawable(activity)
         ui.verdict.setOnClickListener { heroBoost() }
         ui.hero.setOnClickListener { heroBoost() }
-        ui.btnRam.setOnClickListener { activity.deepBoost { showReport(it) } }
+        ui.btnRam.setOnClickListener {
+            activity.deepBoost {
+                ui.score.replay() // يصعد العداد من جديد إلى القراءة بعد التنظيف
+                showReport(it)
+            }
+        }
         ui.btnCool.setOnClickListener { activity.coolPhone { showReport(it) } }
         ui.btnRestore.setOnClickListener {
             val done = SystemModes.restoreScreen(activity)
@@ -84,7 +88,7 @@ class DashboardController(private val activity: MainActivity, private val ui: Vi
         boosting = true
         blink.cancel()
         ui.verdict.alpha = 1f
-        ui.verdict.setText(R.string.hero_cleaning)
+        ui.verdict.showBusy(activity.getString(R.string.hero_cleaning))
         ui.hero.setBoosting(true)
         ui.score.setScanning(true)
     }
@@ -181,13 +185,13 @@ class DashboardController(private val activity: MainActivity, private val ui: Vi
     private fun renderHero(result: Readiness.Result) {
         if (boosting) return
         val color = when (result.level) {
-            0 -> Palette.OK
+            0 -> EMERALD
             1 -> Palette.GOLD
             else -> Palette.RED
         }
         ui.score.show(result.score, color)
-        ui.hero.setState(color, result.level)
-        ui.verdict.setText(
+        ui.hero.setState(result.level)
+        val status = activity.getString(
             when (result.verdict) {
                 Readiness.Verdict.READY -> R.string.v_ready
                 Readiness.Verdict.HOT -> R.string.v_hot
@@ -197,16 +201,17 @@ class DashboardController(private val activity: MainActivity, private val ui: Vi
                 Readiness.Verdict.NOT_READY -> R.string.v_not
             }
         )
-        if (buttonColor != color) {
-            buttonColor = color
-            ui.verdict.background = CutDrawable(activity, "primary", color)
-        }
+        ui.verdict.show(status, color, result.level == 0)
         if (result.level == 1) {
             if (!blink.isStarted) blink.start()
         } else {
             blink.cancel()
             ui.verdict.alpha = 1f
         }
+    }
+
+    private companion object {
+        const val EMERALD = 0xFF00FFA3.toInt()
     }
 
     private fun gigabytes(mb: Long) = "%.1fGB".format(Locale.US, mb / 1024f)

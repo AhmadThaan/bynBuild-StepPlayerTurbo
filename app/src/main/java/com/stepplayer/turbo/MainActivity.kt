@@ -242,7 +242,7 @@ class MainActivity : AppCompatActivity() {
     fun quickBoost(done: (TurboBooster.Result) -> Unit): Boolean {
         if (busy || executor.isShutdown) return false
         busy = true
-        Fx.turbo(this)
+        Fx.charge(this)
         pulse()
         val started = SystemClock.elapsedRealtime()
         executor.execute {
@@ -262,7 +262,7 @@ class MainActivity : AppCompatActivity() {
 
     /** أنيميشن مع تنظيف فعلي، ثم فتح اللعبة إن حُددت. */
     fun turbo(packageName: String?) {
-        runWithOverlay(getString(R.string.cleaning), false, packageName) { result ->
+        runWithOverlay(getString(R.string.cleaning), false, packageName, Fx::turbo) { result ->
             supportFragmentManager.fragments.filterIsInstance<GamesFragment>()
                 .forEach { it.showResult(result.report(this)) }
             Toast.makeText(this, getString(R.string.freed_toast, result.freedMb.toString()), Toast.LENGTH_SHORT).show()
@@ -271,12 +271,12 @@ class MainActivity : AppCompatActivity() {
     }
 
     fun deepBoost(onReport: (String) -> Unit) {
-        runWithOverlay("⚡ Deep RAM Boost", false, null) { onReport(it.report(this)) }
+        runWithOverlay("⚡ Deep RAM Boost", false, null, Fx::charge) { onReport(it.report(this)) }
     }
 
     fun coolPhone(onReport: (String) -> Unit) {
         val before = SystemStats.battery(this).temperature
-        runWithOverlay(getString(R.string.cooling), true, null) { result ->
+        runWithOverlay(getString(R.string.cooling), true, null, Fx::cool) { result ->
             val dimmed = SystemModes.dimScreen(this)
             val after = SystemStats.battery(this).temperature
             val format = { t: Float? -> t?.let { "%.1f°C".format(Locale.US, it) } ?: "—" }
@@ -289,12 +289,13 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun runWithOverlay(
-        message: String, frost: Boolean, keep: String?, done: (TurboBooster.Result) -> Unit
+        message: String, frost: Boolean, keep: String?, sound: (Context) -> Unit,
+        done: (TurboBooster.Result) -> Unit
     ) {
         if (busy || executor.isShutdown) return
         busy = true
         pulse()
-        if (frost) Fx.cool(this) else Fx.turbo(this)
+        sound(this)
         binding.fxText.text = message
         binding.frost.visibility = if (frost) View.VISIBLE else View.GONE
         if (frost) binding.frost.start()
