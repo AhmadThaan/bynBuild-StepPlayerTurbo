@@ -22,6 +22,10 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.drawerlayout.widget.DrawerLayout
+import androidx.lifecycle.Lifecycle
+import com.wortise.ads.WortiseSdk
+import com.wortise.ads.banner.BannerAd
+import com.wortise.ads.consent.ConsentManager
 import com.stepplayer.turbo.databinding.ActivityMainBinding
 import java.util.Locale
 import java.util.concurrent.Executors
@@ -34,6 +38,10 @@ class MainActivity : AppCompatActivity() {
     private var busy = false
     private var started = false
     private var currentTab = R.id.tab_br
+    private var banner: BannerAd? = null
+
+    @Volatile private var networkPing: Long? = null
+    @Volatile private var dnsPing: Long? = null
 
     var apps: List<AppEntry> = emptyList()
         private set
@@ -68,6 +76,8 @@ class MainActivity : AppCompatActivity() {
         }
         binding.topLogo.setOnClickListener { Fx.turbo(this); pulse() }
         setupDrawer()
+        setupAds()
+        UpdateChecker.check(this)
 
         currentTab = savedInstanceState?.getInt(KEY_TAB) ?: R.id.tab_br
         binding.bottomNav.selectedItemId = currentTab
@@ -80,6 +90,22 @@ class MainActivity : AppCompatActivity() {
             }
             true
         }
+    }
+
+    /** طلب الموافقة أولاً ثم تحميل الإعلانات. */
+    private fun setupAds() {
+        WortiseSdk.wait {
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                ConsentManager.requestIfRequired(this) {
+                    if (!isFinishing && !isDestroyed && banner == null) {
+                        banner = Ads.banner(this, binding.adContainer)
+                        Ads.preload(this)
+                    }
+                }
+            }
+        }
+        binding.side.privacy.setOnClickListener { ConsentManager.request(this) }
     }
 
     private fun setupDrawer() {
@@ -167,6 +193,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        banner?.destroy()
+        banner = null
         executor.shutdown()
         super.onDestroy()
     }
@@ -254,72 +282,129 @@ class MainActivity : AppCompatActivity() {
                     Fx.success(this)
                     Prefs.get(this).edit().putLong("lastFreed", outcome.freedMb).apply()
                     done(outcome)
+                    adBreak()
                 }
             }, wait)
         }
         return true
     }
 
-    /** أنيميشن مع تنظيف فعلي، ثم فتح اللعبة إن حُددت. */
+    /** تنظيف وقياس فعلي مع واجهة HUD، ثم فتح اللعبة إن حُددت. */
     fun turbo(packageName: String?) {
-        runWithOverlay(getString(R.string.cleaning), false, packageName, Fx::turbo) { result ->
+        runWithOverlay(BoostOverlayView.Mode.TURBO, packageName, Fx::turbo, ::turboSteps) { result ->
             supportFragmentManager.fragments.filterIsInstance<GamesFragment>()
                 .forEach { it.showResult(result.report(this)) }
             Toast.makeText(this, getString(R.string.freed_toast, result.freedMb.toString()), Toast.LENGTH_SHORT).show()
-            if (packageName != null && started) launch(packageName)
+            // لا إعلان قبل فتح اللعبة
+            if (packageName != null && started) launch(packageName) else adBreak()
         }
     }
 
     fun deepBoost(onReport: (String) -> Unit) {
-        runWithOverlay("⚡ Deep RAM Boost", false, null, Fx::charge) { onReport(it.report(this)) }
+        runWithOverlay(BoostOverlayView.Mode.RADAR, null, Fx::charge, ::radarLines) {
+            onReport(it.report(this))
+            adBreak()
+        }
     }
 
     fun coolPhone(onReport: (String) -> Unit) {
         val before = SystemStats.battery(this).temperature
-        runWithOverlay(getString(R.string.cooling), true, null, Fx::cool) { result ->
-            val dimmed = SystemModes.dimScreen(this)
+        val format = { t: Float? -> t?.let { "%.1f°C".format(Locale.US, it) } ?: "—" }
+        var dimmed = false
+        runWithOverlay(BoostOverlayView.Mode.COOL, null, Fx::cool, { result ->
+            listOf(
+                getString(R.string.step_stop, result.requested.toString()),
+                getString(R.string.step_memory, result.freedMb.toString()),
+                getString(R.string.step_temp, format(before), format(SystemStats.battery(this).temperature))
+            )
+        }) { result ->
+            dimmed = SystemModes.dimScreen(this)
             val after = SystemStats.battery(this).temperature
-            val format = { t: Float? -> t?.let { "%.1f°C".format(Locale.US, it) } ?: "—" }
             val brightness = getString(if (dimmed) R.string.dimmed else R.string.not_dimmed)
             onReport(
                 getString(R.string.cool_report, format(before), format(after), brightness, result.report(this))
             )
-            if (!dimmed && !Settings.System.canWrite(this)) requestWriteSettings()
+            if (!dimmed && !Settings.System.canWrite(this)) requestWriteSettings() else adBreak()
         }
     }
 
+    private fun radarLines(result: TurboBooster.Result): List<String> {
+        val apps = result.apps.take(6).map { getString(R.string.step_app, it) }
+        val rest = result.apps.size - apps.size
+        return apps +
+            (if (rest > 0) listOf(getString(R.string.step_more, rest.toString())) else emptyList()) +
+            getString(R.string.step_cache, (result.cacheBytes / 1024).toString()) +
+            getString(R.string.step_memory, result.freedMb.toString()) +
+            (if (Build.VERSION.SDK_INT >= 34) listOf(getString(R.string.step_limit)) else emptyList())
+    }
+
+    private fun turboSteps(result: TurboBooster.Result): List<String> = listOf(
+        getString(R.string.step_memory, result.freedMb.toString()),
+        getString(R.string.step_cache, (result.cacheBytes / 1024).toString()),
+        getString(R.string.step_stop, result.requested.toString()),
+        getString(R.string.step_ping, networkPing?.let { "$it ms" } ?: getString(R.string.no_reply)),
+        getString(R.string.step_dns, dnsPing?.let { "$it ms" } ?: getString(R.string.no_reply)),
+        getString(R.string.step_refresh, Math.round(SystemStats.currentRefreshRate(this)).toString())
+    )
+
+    /** إعلان بيني بعد أن يرى المستخدم النتيجة، وبفاصل زمني. */
+    private fun adBreak() {
+        binding.root.postDelayed({
+            if (!isDestroyed && !busy && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                Ads.showInterstitial(this)
+            }
+        }, 1500)
+    }
+
     private fun runWithOverlay(
-        message: String, frost: Boolean, keep: String?, sound: (Context) -> Unit,
-        done: (TurboBooster.Result) -> Unit
+        mode: BoostOverlayView.Mode, keep: String?, sound: (Context) -> Unit,
+        lines: (TurboBooster.Result) -> List<String>, done: (TurboBooster.Result) -> Unit
     ) {
         if (busy || executor.isShutdown) return
         busy = true
         pulse()
         sound(this)
-        binding.fxText.text = message
-        binding.frost.visibility = if (frost) View.VISIBLE else View.GONE
-        if (frost) binding.frost.start()
+        val cool = mode == BoostOverlayView.Mode.COOL
+        val title = getString(
+            when (mode) {
+                BoostOverlayView.Mode.RADAR -> R.string.hud_radar
+                BoostOverlayView.Mode.COOL -> R.string.cooling
+                BoostOverlayView.Mode.TURBO -> R.string.hud_turbo
+            }
+        )
+        binding.fxView.onStep = { Fx.tick(this) }
+        binding.fxView.begin(mode, title, SystemStats.battery(this).temperature)
+        binding.frost.visibility = if (cool) View.VISIBLE else View.GONE
+        if (cool) binding.frost.start()
         binding.fxOverlay.alpha = 0f
         binding.fxOverlay.visibility = View.VISIBLE
         binding.fxOverlay.animate().alpha(1f).setDuration(200).start()
-        binding.fxLogo.kick()
 
-        var result: TurboBooster.Result? = null
-        var animationDone = false
-        fun finishIfReady() {
-            val value = result ?: return
-            if (!animationDone || isDestroyed) return
-            binding.fxOverlay.visibility = View.GONE
-            binding.frost.stop()
-            busy = false
-            Fx.success(this)
-            Prefs.get(this).edit().putLong("lastFreed", value.freedMb).apply()
-            done(value)
-        }
-        binding.root.postDelayed({ animationDone = true; finishIfReady() }, 2000)
+        val begun = SystemClock.elapsedRealtime()
         executor.execute {
             val outcome = TurboBooster.boost(applicationContext, keep)
-            runOnUiThread { result = outcome; finishIfReady() }
+            if (mode == BoostOverlayView.Mode.TURBO) {
+                networkPing = NetworkTester.ping("1.1.1.1", 443, 1500)
+                dnsPing = NetworkTester.ping("8.8.8.8", 53, 1500)
+            }
+            // مهلة دنيا ليظهر الأنيميشن قبل النتائج
+            val wait = (1200L - (SystemClock.elapsedRealtime() - begun)).coerceAtLeast(0L)
+            binding.root.postDelayed({
+                if (isDestroyed) return@postDelayed
+                val duration = binding.fxView.reveal(
+                    outcome.freedMb, lines(outcome), SystemStats.battery(this).temperature
+                )
+                binding.root.postDelayed({
+                    if (isDestroyed) return@postDelayed
+                    binding.fxOverlay.visibility = View.GONE
+                    binding.fxView.stop()
+                    binding.frost.stop()
+                    busy = false
+                    Fx.success(this)
+                    Prefs.get(this).edit().putLong("lastFreed", outcome.freedMb).apply()
+                    done(outcome)
+                }, duration)
+            }, wait)
         }
     }
 

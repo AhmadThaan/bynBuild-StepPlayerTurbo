@@ -179,4 +179,25 @@
     <string name="ed_lite">PUBG Mobile Lite</string>
     <string name="ed_ff">Free Fire</string>
     <string name="ed_ffmax">Free Fire MAX</string>
+    <string name="reward_title">ميزة متقدمة</string>
+    <string name="reward_message">شاهد إعلاناً قصيراً لفتح اللوحة العائمة ومؤشر التصويب لمدة 24 ساعة.</string>
+    <string name="reward_watch">مشاهدة الإعلان</string>
+    <string name="reward_incomplete">لم يكتمل الإعلان، لم تُفتح الميزة</string>
+    <string name="reward_locked">افتح الميزات المتقدمة من داخل التطبيق</string>
+    <string name="privacy">خيارات الخصوصية</string>
+    <string name="update_title">تحديث جديد %1$s</string>
+    <string name="update_now">تحديث الآن</string>
+    <string name="update_later">لاحقاً</string>
+    <string name="hud_radar">رادار تحسين الذاكرة</string>
+    <string name="hud_turbo">وضع الألعاب TURBO</string>
+    <string name="step_app">طلب إيقاف: %1$s</string>
+    <string name="step_more">و %1$s تطبيقات أخرى</string>
+    <string name="step_cache">كاش التطبيق المحذوف: %1$s KB</string>
+    <string name="step_memory">الذاكرة المحررة فعلياً: %1$s MB</string>
+    <string name="step_limit">أندرويد 14+ لا يسمح بإيقاف التطبيقات الأخرى</string>
+    <string name="step_stop">طلبات إيقاف عمليات الخلفية: %1$s</string>
+    <string name="step_temp">حرارة البطارية: %1$s ← %2$s</string>
+    <string name="step_ping">فحص الاتصال: %1$s</string>
+    <string name="step_dns">زمن خادم Google: %1$s</string>
+    <string name="step_refresh">معدل الشاشة: %1$sHz</string>
 </resources>

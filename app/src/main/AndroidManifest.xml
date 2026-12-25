@@ -20,12 +20,17 @@
         tools:ignore="ProtectedPermissions" />
 
     <application
+        android:name=".TurboApp"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@style/Theme.Turbo">
+
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="${googleAppId}" />
 
         <activity
             android:name=".SplashActivity"

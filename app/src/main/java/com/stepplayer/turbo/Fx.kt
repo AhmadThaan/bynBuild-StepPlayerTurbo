@@ -14,6 +14,9 @@ object Fx {
     private val handler = Handler(Looper.getMainLooper())
     private val cache = mutableMapOf<String, ShortArray>()
 
+    /** اهتزاز خفيف دون صوت لخطوات التحسين. */
+    fun tick(context: Context) = vibrate(context, 12)
+
     fun click(context: Context) = play(context, "click", 12, SfxSynth::click)
     fun nav(context: Context) = play(context, "nav", 18, SfxSynth::nav)
     fun startup(context: Context) = play(context, "startup", 60, SfxSynth::startup)

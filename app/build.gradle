@@ -5,23 +5,49 @@ plugins {
 
 android {
     namespace 'com.stepplayer.turbo'
-    compileSdk 35
+    compileSdk 36
 
     defaultConfig {
         applicationId "com.stepplayer.turbo"
         minSdk 26
         targetSdk 35
-        versionCode 8
-        versionName "6.0"
+        versionCode 1
+        versionName "1.0"
+        manifestPlaceholders = [googleAppId: project.property('GOOGLE_APP_ID')]
+        buildConfigField 'boolean', 'ADS_TEST', project.property('ADS_TEST')
     }
 
-    buildFeatures { viewBinding true }
+    // مفتاح ثابت حتى يُثبَّت كل تحديث فوق النسخة السابقة
+    signingConfigs {
+        shared {
+            storeFile file('stepplayer.jks')
+            storePassword 'stepplayer2026'
+            keyAlias 'stepplayer'
+            keyPassword 'stepplayer2026'
+        }
+    }
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.shared
+            debuggable false
+        }
+    }
+
+    buildFeatures {
+        viewBinding true
+        buildConfig true
+    }
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
-    kotlinOptions { jvmTarget = '17' }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
 }
 
 dependencies {
@@ -30,4 +56,5 @@ dependencies {
     implementation 'com.google.android.material:material:1.12.0'
     implementation 'androidx.fragment:fragment-ktx:1.8.5'
     implementation 'androidx.drawerlayout:drawerlayout:1.2.0'
+    implementation 'com.wortise:android-sdk:1.8.0'
 }

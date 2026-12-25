@@ -5,6 +5,9 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -18,7 +21,7 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v5
         with:
-          gradle-version: '8.9'
+          gradle-version: '8.13'
 
       - name: Build debug APK
         run: gradle assembleDebug --stacktrace
@@ -45,3 +48,15 @@ jobs:
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           overwrite: true
+
+      # ينشئ إصدار GitHub Release عند كل رقم versionName جديد ليكتشفه التحديث التلقائي
+      - name: Publish GitHub release
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(sed -n 's/.*versionName "\(.*\)".*/\1/p' app/build.gradle)
+          if ! gh release view "v$VERSION" >/dev/null 2>&1; then
+            cp app/build/outputs/apk/debug/app-debug.apk "StepPlayerTurbo-$VERSION.apk"
+            gh release create "v$VERSION" "StepPlayerTurbo-$VERSION.apk" --title "Step Player Turbo $VERSION" --notes-file RELEASE_NOTES.md --target "$GITHUB_SHA"
+          fi

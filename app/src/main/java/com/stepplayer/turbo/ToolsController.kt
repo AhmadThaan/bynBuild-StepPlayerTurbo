@@ -31,10 +31,13 @@ class ToolsController(private val activity: MainActivity, private val ui: ViewTo
         ui.btnCross.setOnClickListener {
             if (!ensureOverlay()) return@setOnClickListener
             val prefs = Prefs.get(activity)
-            prefs.edit().putBoolean("cross", !prefs.getBoolean("cross", false)).apply()
-            GameService.sync(activity)
-            activity.pulse()
-            refresh()
+            val toggle = {
+                prefs.edit().putBoolean("cross", !prefs.getBoolean("cross", false)).apply()
+                GameService.sync(activity)
+                activity.pulse()
+                refresh()
+            }
+            if (prefs.getBoolean("cross", false)) toggle() else Ads.withReward(activity, toggle)
         }
         colors.forEach { (color, chip) ->
             chip.setOnClickListener {
@@ -62,7 +65,15 @@ class ToolsController(private val activity: MainActivity, private val ui: ViewTo
                 return@setOnClickListener
             }
             Prefs.get(activity).edit().putBoolean("hudMini", false).apply()
-            toggle("hud", ui.swHud.isChecked)
+            if (!ui.swHud.isChecked) {
+                toggle("hud", false)
+            } else {
+                ui.swHud.isChecked = false
+                Ads.withReward(activity) {
+                    ui.swHud.isChecked = true
+                    toggle("hud", true)
+                }
+            }
         }
         ui.swAuto.setOnClickListener { toggle("auto", ui.swAuto.isChecked) }
         ui.swDnd.setOnClickListener {

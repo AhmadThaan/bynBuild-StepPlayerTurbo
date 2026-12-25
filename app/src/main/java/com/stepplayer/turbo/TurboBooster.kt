@@ -2,6 +2,7 @@ package com.stepplayer.turbo
 
 import android.app.ActivityManager
 import android.content.Context
+import android.content.pm.ApplicationInfo
 import android.os.Build
 import java.io.File
 
@@ -9,7 +10,7 @@ object TurboBooster {
 
     data class Result(
         val beforeMb: Long, val afterMb: Long, val totalMb: Long,
-        val cacheBytes: Long, val requested: Int
+        val cacheBytes: Long, val requested: Int, val apps: List<String> = emptyList()
     ) {
         val freedMb get() = (afterMb - beforeMb).coerceAtLeast(0)
 
@@ -28,12 +29,17 @@ object TurboBooster {
         val before = SystemStats.ram(context)
         val manager = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
         var requested = 0
+        // أسماء تطبيقات المستخدم النشطة التي أُرسل لها طلب إيقاف (للعرض على الرادار)
+        val names = mutableListOf<String>()
         context.packageManager.getInstalledApplications(0)
             .filter { it.packageName != context.packageName && it.packageName != keep }
             .forEach {
                 try {
                     manager.killBackgroundProcesses(it.packageName)
                     requested++
+                    if (it.flags and (ApplicationInfo.FLAG_SYSTEM or ApplicationInfo.FLAG_STOPPED) == 0) {
+                        names.add(context.packageManager.getApplicationLabel(it).toString())
+                    }
                 } catch (_: SecurityException) {
                 }
             }
@@ -48,6 +54,6 @@ object TurboBooster {
             Thread.sleep(600) // مهلة ليحرر النظام الذاكرة
         } catch (_: InterruptedException) {
         }
-        return Result(before.availableMb, SystemStats.ram(context).availableMb, before.totalMb, cache, requested)
+        return Result(before.availableMb, SystemStats.ram(context).availableMb, before.totalMb, cache, requested, names)
     }
 }

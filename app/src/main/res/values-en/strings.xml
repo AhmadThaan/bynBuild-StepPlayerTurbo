@@ -178,4 +178,25 @@
     <string name="ed_lite">PUBG Mobile Lite</string>
     <string name="ed_ff">Free Fire</string>
     <string name="ed_ffmax">Free Fire MAX</string>
+    <string name="reward_title">Advanced feature</string>
+    <string name="reward_message">Watch a short ad to unlock the floating panel and crosshair for 24 hours.</string>
+    <string name="reward_watch">Watch ad</string>
+    <string name="reward_incomplete">The ad was not completed, feature still locked</string>
+    <string name="reward_locked">Unlock advanced features inside the app</string>
+    <string name="privacy">Privacy choices</string>
+    <string name="update_title">New update %1$s</string>
+    <string name="update_now">Update now</string>
+    <string name="update_later">Later</string>
+    <string name="hud_radar">Memory boost radar</string>
+    <string name="hud_turbo">TURBO game mode</string>
+    <string name="step_app">Stop requested: %1$s</string>
+    <string name="step_more">and %1$s more apps</string>
+    <string name="step_cache">App cache removed: %1$s KB</string>
+    <string name="step_memory">Memory actually freed: %1$s MB</string>
+    <string name="step_limit">Android 14+ does not allow stopping other apps</string>
+    <string name="step_stop">Background stop requests: %1$s</string>
+    <string name="step_temp">Battery temperature: %1$s → %2$s</string>
+    <string name="step_ping">Connection check: %1$s</string>
+    <string name="step_dns">Google server time: %1$s</string>
+    <string name="step_refresh">Screen refresh: %1$sHz</string>
 </resources>

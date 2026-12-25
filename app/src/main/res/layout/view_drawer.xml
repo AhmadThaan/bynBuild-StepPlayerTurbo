@@ -67,6 +67,8 @@
                     android:textColor="@color/text_muted" android:textDirection="ltr" android:textSize="11sp" />
             </LinearLayout>
         </com.stepplayer.turbo.CyberCard>
+        <com.stepplayer.turbo.CyberButton android:id="@+id/privacy" android:tag="outline" android:layout_width="match_parent"
+            android:layout_height="44dp" android:gravity="center" android:text="@string/privacy" android:textSize="12sp" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>
