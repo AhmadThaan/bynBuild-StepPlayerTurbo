@@ -56,7 +56,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           VERSION=$(sed -n 's/.*versionName "\(.*\)".*/\1/p' app/build.gradle)
-          if ! gh release view "v$VERSION" >/dev/null 2>&1; then
-            cp app/build/outputs/apk/debug/app-debug.apk "StepPlayerTurbo-$VERSION.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "StepPlayerTurbo-$VERSION.apk"
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            # الإصدار موجود: نستبدل ملف APK بأحدث بناء
+            gh release upload "v$VERSION" "StepPlayerTurbo-$VERSION.apk" --clobber
+          else
             gh release create "v$VERSION" "StepPlayerTurbo-$VERSION.apk" --title "Step Player Turbo $VERSION" --notes-file RELEASE_NOTES.md --target "$GITHUB_SHA"
           fi

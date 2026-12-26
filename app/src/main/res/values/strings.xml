@@ -92,7 +92,7 @@
     <string name="sw_hud">لوحة التحكم العائمة</string>
     <string name="sw_auto">تنظيف تلقائي كل 10 دقائق</string>
     <string name="sw_dnd">عدم الإزعاج أثناء اللعب</string>
-    <string name="sw_thermal">الحماية الحرارية التلقائية (عند وصول الحرارة 40°C يقلل السطوع وينظف العمليات تلقائياً)</string>
+    <string name="sw_thermal">الحماية الحرارية التلقائية (عند وصول الحرارة 45°C يقلل السطوع وينظف العمليات تلقائياً)</string>
     <string name="post_title">📝 تقرير ما بعد اللعب</string>
     <string name="need_dnd">امنح التطبيق الوصول إلى عدم الإزعاج ثم فعّل المفتاح</string>
     <string name="thermal_need_perm">التنظيف مفعّل. لخفض السطوع تلقائياً امنح صلاحية تعديل الإعدادات</string>
@@ -179,11 +179,7 @@
     <string name="ed_lite">PUBG Mobile Lite</string>
     <string name="ed_ff">Free Fire</string>
     <string name="ed_ffmax">Free Fire MAX</string>
-    <string name="reward_title">ميزة متقدمة</string>
-    <string name="reward_message">شاهد إعلاناً قصيراً لفتح اللوحة العائمة ومؤشر التصويب لمدة 24 ساعة.</string>
-    <string name="reward_watch">مشاهدة الإعلان</string>
     <string name="reward_incomplete">لم يكتمل الإعلان، لم تُفتح الميزة</string>
-    <string name="reward_locked">افتح الميزات المتقدمة من داخل التطبيق</string>
     <string name="privacy">خيارات الخصوصية</string>
     <string name="update_title">تحديث جديد %1$s</string>
     <string name="update_now">تحديث الآن</string>
@@ -200,4 +196,7 @@
     <string name="step_ping">فحص الاتصال: %1$s</string>
     <string name="step_dns">زمن خادم Google: %1$s</string>
     <string name="step_refresh">معدل الشاشة: %1$sHz</string>
+    <string name="splash_init">جارٍ تشغيل المحرك...</string>
+    <string name="splash_modules">جارٍ تحسين الوحدات...</string>
+    <string name="splash_ready">جاهز</string>
 </resources>

@@ -1,13 +1,13 @@
 package com.stepplayer.turbo
 
 import android.app.Activity
-import android.app.AlertDialog
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.widget.FrameLayout
 import android.widget.Toast
+import androidx.lifecycle.Lifecycle
 import com.wortise.ads.AdError
 import com.wortise.ads.AdSize
 import com.wortise.ads.banner.BannerAd
@@ -23,17 +23,22 @@ object Ads {
     private const val REWARDED_ID = "fe9d36a3-18e6-4e50-8ede-374c147e8db5"
 
     /** أقل فاصل بين إعلانين بينيين. */
-    private const val INTERSTITIAL_GAP = 3 * 60 * 1000L
+    private const val INTERSTITIAL_GAP = 60 * 1000L
     private const val RETRY = 30_000L
-    private const val UNLOCK_TIME = 24 * 60 * 60 * 1000L
+    /** مدة استخدام الميزات بحرية بعد مشاهدة إعلان المكافأة. */
+    private const val UNLOCK_TIME = 120 * 1000L
 
     private val handler = Handler(Looper.getMainLooper())
     private var interstitial: InterstitialAd? = null
     private var rewarded: RewardedAd? = null
-    private var lastInterstitial = SystemClock.elapsedRealtime() - INTERSTITIAL_GAP + 60_000L
+    private var lastInterstitial = -INTERSTITIAL_GAP
+    private var unlockedUntil = 0L
     private var onReward: (() -> Unit)? = null
+    private var host: MainActivity? = null
     private var earned = false
-    private var rewardContext: Context? = null
+
+    /** إعلان بيني مؤجل إلى ما بعد إعادة إنشاء الشاشة. */
+    var pending = false
 
     fun banner(activity: Activity, container: FrameLayout): BannerAd {
         val metrics = activity.resources.displayMetrics
@@ -71,34 +76,20 @@ object Ads {
         ad.showAd(activity)
     }
 
-    fun unlocked(context: Context): Boolean =
-        System.currentTimeMillis() - Prefs.get(context).getLong("unlockedAt", 0L) in 0 until UNLOCK_TIME
-
     /**
-     * ينفذ action مباشرة إذا كانت الميزات مفتوحة، وإلا يعرض إعلان مكافأة يفتحها 24 ساعة.
-     * إذا لم يتوفر إعلان (دون إنترنت مثلاً) لا نمنع المستخدم.
+     * يعرض إعلان المكافأة مباشرة دون أي سؤال، وينفذ action بعد إكماله، ثم تبقى الميزات مفتوحة دقيقتين.
+     * إذا لم يتوفر إعلان تُنفذ الميزة مباشرة.
      */
-    fun withReward(activity: Activity, action: () -> Unit) {
+    fun withReward(activity: MainActivity, action: () -> Unit) {
         val ad = rewarded
-        rewardContext = activity.applicationContext
-        if (unlocked(activity) || ad == null || !ad.isAvailable) {
+        if (SystemClock.elapsedRealtime() < unlockedUntil || ad == null || !ad.isAvailable) {
             action()
             return
         }
-        AlertDialog.Builder(activity)
-            .setTitle(R.string.reward_title)
-            .setMessage(R.string.reward_message)
-            .setPositiveButton(R.string.reward_watch) { _, _ ->
-                if (ad.isAvailable) {
-                    onReward = action
-                    earned = false
-                    ad.showAd(activity)
-                } else {
-                    action()
-                }
-            }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
+        host = activity
+        onReward = action
+        earned = false
+        ad.showAd(activity)
     }
 
     private val interstitialListener = object : InterstitialAd.Listener {
@@ -122,13 +113,17 @@ object Ads {
 
         override fun onRewardedDismissed(ad: RewardedAd) {
             // المكافأة قد تصل بعد الإغلاق بقليل
-            handler.postDelayed({ deliver() }, 300)
+            handler.postDelayed({ deliver(0) }, 300)
             ad.loadAd()
         }
 
         override fun onRewardedFailedToShow(ad: RewardedAd, error: AdError) {
-            onReward?.invoke()
+            // تعذر العرض: ننفذ الميزة كما لو لم يتوفر إعلان
+            val action = onReward
+            val activity = host
             onReward = null
+            host = null
+            if (activity != null && !activity.isDestroyed) action?.invoke()
             ad.loadAd()
         }
 
@@ -137,16 +132,23 @@ object Ads {
         }
     }
 
-    private fun deliver() {
+    /** ينتظر عودة الشاشة إلى الواجهة قبل تنفيذ الميزة. */
+    private fun deliver(tries: Int) {
+        val activity = host ?: return
         val action = onReward ?: return
-        onReward = null
-        // سياق الشاشة الملفوف باللغة غير محفوظ لتجنب تسرب الذاكرة
-        val context = rewardContext?.let { Lang.wrap(it) } ?: return
         if (earned) {
-            Prefs.get(context).edit().putLong("unlockedAt", System.currentTimeMillis()).apply()
-            action()
-        } else {
-            Toast.makeText(context, context.getString(R.string.reward_incomplete), Toast.LENGTH_LONG).show()
+            unlockedUntil = SystemClock.elapsedRealtime() + UNLOCK_TIME
+            // لا إعلان بيني مباشرة بعد إعلان المكافأة
+            lastInterstitial = SystemClock.elapsedRealtime()
+            if (!activity.isDestroyed && !activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) && tries < 25) {
+                handler.postDelayed({ deliver(tries + 1) }, 200)
+                return
+            }
         }
+        onReward = null
+        host = null
+        if (activity.isDestroyed) return
+        if (earned) action()
+        else Toast.makeText(activity, R.string.reward_incomplete, Toast.LENGTH_LONG).show()
     }
 }

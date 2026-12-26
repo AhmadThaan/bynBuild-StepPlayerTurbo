@@ -102,7 +102,7 @@ class GamesFragment : PageFragment() {
 
     override fun onViewCreated(view: View, state: Bundle?) {
         val ui = binding ?: return
-        games = GamesController(screen, ui, { screen.turbo(null) }, { screen.turbo(it) }, { screen.loadApps() })
+        games = GamesController(screen, ui, { Ads.withReward(screen) { screen.turbo(null) } }, { screen.turbo(it) }, { screen.loadApps() })
         tools = ToolsController(screen, ui.tools)
         dash = DashboardController(screen, ui.dash)
         refreshApps()

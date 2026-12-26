@@ -26,15 +26,12 @@ class SplashActivity : AppCompatActivity() {
         val binding = ActivitySplashBinding.inflate(layoutInflater)
         setContentView(binding.root)
         binding.root.background = CyberGridDrawable(this)
-        binding.logo.scaleX = 0.5f
-        binding.logo.scaleY = 0.5f
-        binding.logo.animate().scaleX(1f).scaleY(1f).setDuration(900).start()
         if (savedInstanceState == null) Fx.startup(this)
     }
 
     override fun onStart() {
         super.onStart()
-        handler.postDelayed(openMain, 2000)
+        handler.postDelayed(openMain, SplashView.DURATION)
     }
 
     override fun onStop() {

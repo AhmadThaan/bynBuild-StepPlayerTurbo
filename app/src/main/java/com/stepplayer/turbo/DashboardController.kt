@@ -105,12 +105,16 @@ class DashboardController(private val activity: MainActivity, private val ui: Vi
         Fx.success(activity)
         activity.pulse()
         refresh()
-        if (!enable) return
+        if (!enable) {
+            activity.adBreak()
+            return
+        }
         if (!Settings.System.canWrite(activity)) {
             toast(activity.getString(R.string.saver_need_perm))
             activity.requestWriteSettings()
             return
         }
+        activity.adBreak()
         AlertDialog.Builder(activity)
             .setMessage(R.string.saver_dialog)
             .setPositiveButton(R.string.open) { _, _ ->

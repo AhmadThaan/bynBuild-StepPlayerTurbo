@@ -18,7 +18,7 @@ import java.util.concurrent.Executors
 import kotlin.math.abs
 
 class NetworkController(
-    private val context: Context,
+    private val context: MainActivity,
     private val ui: PageNetworkBinding,
     private val onAction: () -> Unit
 ) {
@@ -59,10 +59,10 @@ class NetworkController(
         }
         ui.pingButton.setOnClickListener {
             onAction()
-            if (running) stopPing() else startPing()
+            if (running) stopPing() else Ads.withReward(context) { startPing() }
         }
-        ui.speedButton.setOnClickListener { onAction(); testSpeed() }
-        ui.dnsButton.setOnClickListener { onAction(); testDns() }
+        ui.speedButton.setOnClickListener { onAction(); Ads.withReward(context) { testSpeed() } }
+        ui.dnsButton.setOnClickListener { onAction(); testDns(); context.adBreak() }
         ui.dnsApply.setOnClickListener { applyDns() }
         stopPing()
         reset()

@@ -48,7 +48,8 @@ object SystemStats {
         for (zone in 0 until 100) {
             val base = "/sys/class/thermal/thermal_zone$zone"
             val type = readLine("$base/type")?.lowercase() ?: continue
-            if (CPU_ZONES.none { type.contains(it) }) continue
+            if (type == "soc" || NOT_CPU.any { type.contains(it) }) continue
+            if (type !in CLUSTER_ZONES && CPU_ZONES.none { type.contains(it) }) continue
             var value = readLine("$base/temp")?.toFloatOrNull() ?: continue
             if (value > 1000f) value /= 1000f else if (value > 200f) value /= 10f
             if (value < 10f || value > 120f) continue
@@ -79,6 +80,12 @@ object SystemStats {
     }
 
     private val CPU_ZONES = listOf("cpu", "tsens", "soc", "apss")
+
+    /** أسماء أنوية المعالج في أجهزة Exynos و Tensor. */
+    private val CLUSTER_ZONES = listOf("big", "mid", "little")
+
+    /** قراءات كهربائية تحمل أسماء مشابهة لكنها ليست حرارة. */
+    private val NOT_CPU = listOf("bcl", "ibat", "vbat", "lowf")
 
     /** تردد كل نواة بالميغاهرتز، أو null إذا كانت متوقفة أو يمنع النظام قراءتها. */
     fun cpuFrequencies(): List<Long?> = List(Runtime.getRuntime().availableProcessors()) { core ->

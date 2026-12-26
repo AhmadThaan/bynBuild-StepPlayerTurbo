@@ -78,7 +78,10 @@ class SensitivityController(
             render()
             onAction()
         }
-        ui.btnCopy.setOnClickListener { copy() }
+        ui.btnCopy.setOnClickListener {
+            val activity = context as? MainActivity ?: return@setOnClickListener
+            Ads.withReward(activity) { copy() }
+        }
         ui.btnPreview.setOnClickListener {
             ui.preview.visibility = if (ui.preview.visibility == View.VISIBLE) View.GONE else View.VISIBLE
             refreshPreview()

@@ -37,7 +37,8 @@ class ToolsController(private val activity: MainActivity, private val ui: ViewTo
                 activity.pulse()
                 refresh()
             }
-            if (prefs.getBoolean("cross", false)) toggle() else Ads.withReward(activity, toggle)
+            toggle()
+            activity.adBreak()
         }
         colors.forEach { (color, chip) ->
             chip.setOnClickListener {
@@ -75,7 +76,17 @@ class ToolsController(private val activity: MainActivity, private val ui: ViewTo
                 }
             }
         }
-        ui.swAuto.setOnClickListener { toggle("auto", ui.swAuto.isChecked) }
+        ui.swAuto.setOnClickListener {
+            if (!ui.swAuto.isChecked) {
+                toggle("auto", false)
+            } else {
+                ui.swAuto.isChecked = false
+                Ads.withReward(activity) {
+                    ui.swAuto.isChecked = true
+                    toggle("auto", true)
+                }
+            }
+        }
         ui.swDnd.setOnClickListener {
             if (ui.swDnd.isChecked && !SystemModes.hasDndAccess(activity)) {
                 ui.swDnd.isChecked = false
@@ -143,7 +154,11 @@ class ToolsController(private val activity: MainActivity, private val ui: ViewTo
     }
 
     private fun setMode(max: Boolean) {
-        if (Prefs.turboMax(activity) == max) return
+        if (Prefs.turboMax(activity) == max) {
+            activity.adBreak()
+            return
+        }
+        Ads.pending = true
         Prefs.setTurboMax(activity, max)
         Fx.turbo(activity)
         activity.recreate()

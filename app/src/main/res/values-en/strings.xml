@@ -91,7 +91,7 @@
     <string name="sw_hud">Floating control panel</string>
     <string name="sw_auto">Auto clean every 10 minutes</string>
     <string name="sw_dnd">Do Not Disturb while playing</string>
-    <string name="sw_thermal">Automatic thermal protection (at 40°C it lowers brightness and cleans processes)</string>
+    <string name="sw_thermal">Automatic thermal protection (at 45°C it lowers brightness and cleans processes)</string>
     <string name="post_title">📝 Post-game report</string>
     <string name="need_dnd">Grant Do Not Disturb access, then turn the switch on</string>
     <string name="thermal_need_perm">Cleaning is on. Allow \"modify system settings\" for auto dimming</string>
@@ -178,11 +178,7 @@
     <string name="ed_lite">PUBG Mobile Lite</string>
     <string name="ed_ff">Free Fire</string>
     <string name="ed_ffmax">Free Fire MAX</string>
-    <string name="reward_title">Advanced feature</string>
-    <string name="reward_message">Watch a short ad to unlock the floating panel and crosshair for 24 hours.</string>
-    <string name="reward_watch">Watch ad</string>
     <string name="reward_incomplete">The ad was not completed, feature still locked</string>
-    <string name="reward_locked">Unlock advanced features inside the app</string>
     <string name="privacy">Privacy choices</string>
     <string name="update_title">New update %1$s</string>
     <string name="update_now">Update now</string>
@@ -199,4 +195,7 @@
     <string name="step_ping">Connection check: %1$s</string>
     <string name="step_dns">Google server time: %1$s</string>
     <string name="step_refresh">Screen refresh: %1$sHz</string>
+    <string name="splash_init">Initializing Engine...</string>
+    <string name="splash_modules">Optimizing Modules...</string>
+    <string name="splash_ready">Ready</string>
 </resources>

@@ -23,7 +23,6 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.WindowManager
-import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
@@ -74,7 +73,7 @@ class GameService : Service() {
         }
     }
 
-    /** الحماية الحرارية: عند 40° تخفض السطوع وتنظف، وتستعيد السطوع تحت 38°. */
+    /** الحماية الحرارية: عند 45° تخفض السطوع وتنظف، وتستعيد السطوع تحت 38°. */
     private val thermalWatch = object : Runnable {
         override fun run() {
             checkHeat()
@@ -262,13 +261,8 @@ class GameService : Service() {
         view.hudCross.setOnClickListener {
             val prefs = Prefs.get(this)
             val enable = !prefs.getBoolean("cross", false)
-            // انتهت مدة الفتح: المؤشر يُفعّل من داخل التطبيق بعد مشاهدة إعلان
-            if (enable && !Ads.unlocked(this)) {
-                Toast.makeText(this, getString(R.string.reward_locked), Toast.LENGTH_LONG).show()
-            } else {
-                prefs.edit().putBoolean("cross", enable).apply()
-                apply()
-            }
+            prefs.edit().putBoolean("cross", enable).apply()
+            apply()
         }
         view.hudMin.setOnClickListener {
             Prefs.get(this).edit().putBoolean("hudMini", true).apply()
@@ -453,7 +447,7 @@ class GameService : Service() {
         private const val AUTO_PERIOD = 10 * 60 * 1000L
         private const val THERMAL_PERIOD = 5_000L
         private const val THERMAL_COOLDOWN = 120_000L
-        private const val HOT = 40f
+        private const val HOT = 45f
         private const val SAFE = 38f
 
         /** يشغّل الخدمة أو يوقفها حسب المفاتيح المفعلة. يُستدعى من شاشة ظاهرة. */

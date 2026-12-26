@@ -87,6 +87,7 @@ class MainActivity : AppCompatActivity() {
                 Fx.nav(this)
                 showTab(it.itemId, true)
                 bounce(it.itemId)
+                adBreak()
             }
             true
         }
@@ -282,7 +283,7 @@ class MainActivity : AppCompatActivity() {
                     Fx.success(this)
                     Prefs.get(this).edit().putLong("lastFreed", outcome.freedMb).apply()
                     done(outcome)
-                    adBreak()
+                    adBreak(1500)
                 }
             }, wait)
         }
@@ -296,14 +297,14 @@ class MainActivity : AppCompatActivity() {
                 .forEach { it.showResult(result.report(this)) }
             Toast.makeText(this, getString(R.string.freed_toast, result.freedMb.toString()), Toast.LENGTH_SHORT).show()
             // لا إعلان قبل فتح اللعبة
-            if (packageName != null && started) launch(packageName) else adBreak()
+            if (packageName != null && started) launch(packageName)
         }
     }
 
     fun deepBoost(onReport: (String) -> Unit) {
         runWithOverlay(BoostOverlayView.Mode.RADAR, null, Fx::charge, ::radarLines) {
             onReport(it.report(this))
-            adBreak()
+            adBreak(1500)
         }
     }
 
@@ -324,7 +325,7 @@ class MainActivity : AppCompatActivity() {
             onReport(
                 getString(R.string.cool_report, format(before), format(after), brightness, result.report(this))
             )
-            if (!dimmed && !Settings.System.canWrite(this)) requestWriteSettings() else adBreak()
+            if (!dimmed && !Settings.System.canWrite(this)) requestWriteSettings() else adBreak(1500)
         }
     }
 
@@ -347,13 +348,21 @@ class MainActivity : AppCompatActivity() {
         getString(R.string.step_refresh, Math.round(SystemStats.currentRefreshRate(this)).toString())
     )
 
-    /** إعلان بيني بعد أن يرى المستخدم النتيجة، وبفاصل زمني. */
-    private fun adBreak() {
+    /** إعلان بيني بفاصل دقيقة على الأقل. مهلة أطول بعد التحسين ليرى المستخدم النتيجة. */
+    fun adBreak(delay: Long = 300) {
         binding.root.postDelayed({
             if (!isDestroyed && !busy && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
                 Ads.showInterstitial(this)
             }
-        }, 1500)
+        }, delay)
+    }
+
+    override fun onPostResume() {
+        super.onPostResume()
+        if (Ads.pending) {
+            Ads.pending = false
+            adBreak(600)
+        }
     }
 
     private fun runWithOverlay(
