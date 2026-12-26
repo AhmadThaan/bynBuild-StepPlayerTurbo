@@ -1,6 +1,8 @@
 plugins {
     id 'com.android.application'
     id 'org.jetbrains.kotlin.android'
+    id 'com.google.gms.google-services'
+    id 'com.google.firebase.crashlytics'
 }
 
 android {
@@ -57,4 +59,9 @@ dependencies {
     implementation 'androidx.fragment:fragment-ktx:1.8.5'
     implementation 'androidx.drawerlayout:drawerlayout:1.2.0'
     implementation 'com.wortise:android-sdk:1.8.0'
+
+    // Firebase: الإصدارات يحددها BoM، دون مكتبات KTX
+    implementation platform('com.google.firebase:firebase-bom:35.3.0')
+    implementation 'com.google.firebase:firebase-analytics'
+    implementation 'com.google.firebase:firebase-crashlytics'
 }

@@ -29,6 +29,7 @@ class ToolsController(private val activity: MainActivity, private val ui: ViewTo
         ui.modeMax.setOnClickListener { setMode(true) }
 
         ui.btnCross.setOnClickListener {
+            Events.crosshair(activity, "app")
             if (!ensureOverlay()) return@setOnClickListener
             val prefs = Prefs.get(activity)
             val toggle = {

@@ -55,7 +55,10 @@ class BattleController(
             card.icon.setImageDrawable(app.icon)
             card.name.text = app.label
             card.edition.setText(edition)
-            card.launch.setOnClickListener { onLaunch(packageName) }
+            card.launch.setOnClickListener {
+                Events.launchTurbo(context, packageName)
+                onLaunch(packageName)
+            }
         }
         if (ui.gameCards.childCount == 0) {
             ui.gameCards.addView(TextView(context).apply {

@@ -259,6 +259,7 @@ class GameService : Service() {
             boost()
         }
         view.hudCross.setOnClickListener {
+            Events.crosshair(this, "floating_panel")
             val prefs = Prefs.get(this)
             val enable = !prefs.getBoolean("cross", false)
             prefs.edit().putBoolean("cross", enable).apply()

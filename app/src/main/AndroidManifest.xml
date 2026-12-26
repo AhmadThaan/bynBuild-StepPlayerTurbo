@@ -28,6 +28,14 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Turbo">
 
+        <!-- تتبع المستخدمين النشطين وتقارير الأعطال تلقائياً -->
+        <meta-data
+            android:name="firebase_analytics_collection_enabled"
+            android:value="true" />
+        <meta-data
+            android:name="firebase_crashlytics_collection_enabled"
+            android:value="true" />
+
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="${googleAppId}" />
