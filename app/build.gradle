@@ -15,8 +15,6 @@ android {
         targetSdk 35
         versionCode 2
         versionName "1.1"
-        manifestPlaceholders = [googleAppId: project.property('GOOGLE_APP_ID')]
-        buildConfigField 'boolean', 'ADS_TEST', project.property('ADS_TEST')
     }
 
     // مفتاح ثابت حتى يُثبَّت كل تحديث فوق النسخة السابقة
@@ -58,7 +56,7 @@ dependencies {
     implementation 'com.google.android.material:material:1.12.0'
     implementation 'androidx.fragment:fragment-ktx:1.8.5'
     implementation 'androidx.drawerlayout:drawerlayout:1.2.0'
-    implementation 'com.wortise:android-sdk:1.8.0'
+    implementation 'com.startapp:inapp-sdk:5.5.2'
 
     // Firebase: الإصدارات يحددها BoM، دون مكتبات KTX
     implementation platform('com.google.firebase:firebase-bom:35.3.0')

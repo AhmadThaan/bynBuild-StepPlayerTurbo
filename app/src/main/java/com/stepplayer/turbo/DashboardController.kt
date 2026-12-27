@@ -39,21 +39,25 @@ class DashboardController(private val activity: MainActivity, private val ui: Vi
 
     init {
         ui.heroCard.background = HeroFrameDrawable(activity)
-        ui.verdict.setOnClickListener { heroBoost() }
-        ui.hero.setOnClickListener { heroBoost() }
+        ui.verdict.setOnClickListener { Ads.tap(activity) { heroBoost() } }
+        ui.hero.setOnClickListener { Ads.tap(activity) { heroBoost() } }
         ui.btnRam.setOnClickListener {
-            activity.deepBoost {
-                ui.score.replay() // يصعد العداد من جديد إلى القراءة بعد التنظيف
-                showReport(it)
+            Ads.tap(activity) {
+                activity.deepBoost {
+                    ui.score.replay() // يصعد العداد من جديد إلى القراءة بعد التنظيف
+                    showReport(it)
+                }
             }
         }
-        ui.btnCool.setOnClickListener { activity.coolPhone { showReport(it) } }
+        ui.btnCool.setOnClickListener { Ads.tap(activity) { activity.coolPhone { showReport(it) } } }
         ui.btnRestore.setOnClickListener {
-            val done = SystemModes.restoreScreen(activity)
-            if (done) Prefs.get(activity).edit().putBoolean("thermalDimmed", false).apply()
-            toast(activity.getString(if (done) R.string.bright_restored else R.string.bright_none))
+            Ads.tap(activity) {
+                val done = SystemModes.restoreScreen(activity)
+                if (done) Prefs.get(activity).edit().putBoolean("thermalDimmed", false).apply()
+                toast(activity.getString(if (done) R.string.bright_restored else R.string.bright_none))
+            }
         }
-        ui.btnSaver.setOnClickListener { toggleSaver() }
+        ui.btnSaver.setOnClickListener { Ads.tap(activity) { toggleSaver() } }
     }
 
     fun start() {
@@ -105,16 +109,12 @@ class DashboardController(private val activity: MainActivity, private val ui: Vi
         Fx.success(activity)
         activity.pulse()
         refresh()
-        if (!enable) {
-            activity.adBreak()
-            return
-        }
+        if (!enable) return
         if (!Settings.System.canWrite(activity)) {
             toast(activity.getString(R.string.saver_need_perm))
             activity.requestWriteSettings()
             return
         }
-        activity.adBreak()
         AlertDialog.Builder(activity)
             .setMessage(R.string.saver_dialog)
             .setPositiveButton(R.string.open) { _, _ ->

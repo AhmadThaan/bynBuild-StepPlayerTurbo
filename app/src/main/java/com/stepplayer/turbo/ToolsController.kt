@@ -6,7 +6,6 @@ import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
-import android.widget.SeekBar
 import android.widget.Toast
 import com.stepplayer.turbo.databinding.ViewToolsBinding
 import java.util.Locale
@@ -15,8 +14,6 @@ import java.util.Locale
 class ToolsController(private val activity: MainActivity, private val ui: ViewToolsBinding) {
 
     private val handler = Handler(Looper.getMainLooper())
-    private val colors = listOf(Palette.RED to ui.colorRed, Palette.OK to ui.colorGreen, Palette.CYAN to ui.colorCyan)
-
     private val ticker = object : Runnable {
         override fun run() {
             updateAnalysis()
@@ -25,41 +22,24 @@ class ToolsController(private val activity: MainActivity, private val ui: ViewTo
     }
 
     init {
-        ui.modeBalanced.setOnClickListener { setMode(false) }
-        ui.modeMax.setOnClickListener { setMode(true) }
+        ui.modeBalanced.setOnClickListener { Ads.tap(activity) { setMode(false) } }
+        ui.modeMax.setOnClickListener { Ads.tap(activity) { setMode(true) } }
 
         ui.btnCross.setOnClickListener {
             Events.crosshair(activity, "app")
             if (!ensureOverlay()) return@setOnClickListener
             val prefs = Prefs.get(activity)
-            val toggle = {
-                prefs.edit().putBoolean("cross", !prefs.getBoolean("cross", false)).apply()
+            val enable = !prefs.getBoolean("cross", false)
+            val apply = {
+                prefs.edit().putBoolean("cross", enable).apply()
                 GameService.sync(activity)
                 activity.pulse()
                 refresh()
             }
-            toggle()
-            activity.adBreak()
+            // إظهار المؤشر أحد أزرار المكافأة، وإخفاؤه بلا إعلان
+            if (enable) Ads.withReward(activity, apply) else apply()
         }
-        colors.forEach { (color, chip) ->
-            chip.setOnClickListener {
-                Prefs.setCrossColor(activity, color)
-                applyCross()
-            }
-        }
-        ui.crossSize.min = 12
-        ui.crossSize.max = 80
-        ui.crossSize.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(bar: SeekBar, progress: Int, fromUser: Boolean) {
-                if (fromUser) {
-                    Prefs.setCrossSize(activity, progress)
-                    refresh()
-                }
-            }
-
-            override fun onStartTrackingTouch(bar: SeekBar) = Unit
-            override fun onStopTrackingTouch(bar: SeekBar) = applyCross()
-        })
+        ui.cross.tap = { action -> Ads.tap(activity, action) }
 
         ui.swHud.setOnClickListener {
             if (ui.swHud.isChecked && !ensureOverlay()) {
@@ -78,36 +58,39 @@ class ToolsController(private val activity: MainActivity, private val ui: ViewTo
             }
         }
         ui.swAuto.setOnClickListener {
-            if (!ui.swAuto.isChecked) {
-                toggle("auto", false)
-            } else {
-                ui.swAuto.isChecked = false
-                Ads.withReward(activity) {
-                    ui.swAuto.isChecked = true
-                    toggle("auto", true)
-                }
+            val enabled = ui.swAuto.isChecked
+            Ads.tap(activity) {
+                ui.swAuto.isChecked = enabled
+                toggle("auto", enabled)
             }
         }
         ui.swDnd.setOnClickListener {
-            if (ui.swDnd.isChecked && !SystemModes.hasDndAccess(activity)) {
+            val enabled = ui.swDnd.isChecked
+            if (enabled && !SystemModes.hasDndAccess(activity)) {
                 ui.swDnd.isChecked = false
                 toast(activity.getString(R.string.need_dnd))
                 open(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
                 return@setOnClickListener
             }
-            Prefs.get(activity).edit().putBoolean("dnd", ui.swDnd.isChecked).apply()
-            Fx.success(activity)
+            Ads.tap(activity) {
+                ui.swDnd.isChecked = enabled
+                Prefs.get(activity).edit().putBoolean("dnd", enabled).apply()
+                Fx.success(activity)
+            }
         }
         ui.swThermal.setOnClickListener {
             val enabled = ui.swThermal.isChecked
-            if (!enabled && Prefs.get(activity).getBoolean("thermalDimmed", false)) {
-                SystemModes.restoreScreen(activity)
-                Prefs.get(activity).edit().putBoolean("thermalDimmed", false).apply()
-            }
-            toggle("thermal", enabled)
-            if (enabled && !Settings.System.canWrite(activity)) {
-                toast(activity.getString(R.string.thermal_need_perm))
-                activity.requestWriteSettings()
+            Ads.tap(activity) {
+                ui.swThermal.isChecked = enabled
+                if (!enabled && Prefs.get(activity).getBoolean("thermalDimmed", false)) {
+                    SystemModes.restoreScreen(activity)
+                    Prefs.get(activity).edit().putBoolean("thermalDimmed", false).apply()
+                }
+                toggle("thermal", enabled)
+                if (enabled && !Settings.System.canWrite(activity)) {
+                    toast(activity.getString(R.string.thermal_need_perm))
+                    activity.requestWriteSettings()
+                }
             }
         }
     }
@@ -126,9 +109,6 @@ class ToolsController(private val activity: MainActivity, private val ui: ViewTo
         ui.modeMax.isSelected = max
         ui.modeBalanced.isSelected = !max
         ui.btnCross.text = activity.getString(if (prefs.getBoolean("cross", false)) R.string.cross_hide else R.string.cross_show)
-        colors.forEach { (color, chip) -> chip.isSelected = Prefs.crossColor(activity) == color }
-        ui.crossSize.progress = Prefs.crossSize(activity)
-        ui.crossPreview.text = activity.getString(R.string.size, Prefs.crossSize(activity).toString())
         ui.swHud.isChecked = prefs.getBoolean("hud", false) && Settings.canDrawOverlays(activity)
         ui.swAuto.isChecked = prefs.getBoolean("auto", false)
         ui.swDnd.isChecked = prefs.getBoolean("dnd", false) && SystemModes.hasDndAccess(activity)
@@ -155,19 +135,10 @@ class ToolsController(private val activity: MainActivity, private val ui: ViewTo
     }
 
     private fun setMode(max: Boolean) {
-        if (Prefs.turboMax(activity) == max) {
-            activity.adBreak()
-            return
-        }
-        Ads.pending = true
+        if (Prefs.turboMax(activity) == max) return
         Prefs.setTurboMax(activity, max)
         Fx.turbo(activity)
         activity.recreate()
-    }
-
-    private fun applyCross() {
-        if (Prefs.get(activity).getBoolean("cross", false)) GameService.sync(activity)
-        refresh()
     }
 
     private fun toggle(key: String, value: Boolean) {

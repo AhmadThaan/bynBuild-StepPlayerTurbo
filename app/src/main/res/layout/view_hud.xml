@@ -16,4 +16,12 @@
         <com.stepplayer.turbo.CyberButton android:id="@+id/hudClose" android:tag="outline" android:layout_width="0dp" android:layout_height="40dp"
             android:layout_weight="1" android:gravity="center" android:text="✕" />
     </LinearLayout>
+    <com.stepplayer.turbo.CyberButton android:id="@+id/hudAdjust" android:tag="outline" android:layout_width="220dp"
+        android:layout_height="36dp" android:layout_marginTop="4dp" android:gravity="center" android:text="@string/cross_adjust"
+        android:textSize="11sp" />
+    <ScrollView android:id="@+id/crossPanel" android:layout_width="220dp" android:layout_height="wrap_content"
+        android:visibility="gone">
+        <com.stepplayer.turbo.CrossControls android:id="@+id/cross" android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+    </ScrollView>
 </LinearLayout>

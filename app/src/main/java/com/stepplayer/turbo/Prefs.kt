@@ -19,6 +19,18 @@ object Prefs {
     /** حجم المؤشر بوحدة dp */
     fun crossSize(context: Context) = get(context).getInt("crossSize", 28)
     fun setCrossSize(context: Context, value: Int) = get(context).edit().putInt("crossSize", value).apply()
+
+    fun crossShape(context: Context) = get(context).getInt("crossShape", 0)
+    fun setCrossShape(context: Context, value: Int) = get(context).edit().putInt("crossShape", value).apply()
+
+    /** إزاحة المؤشر عن منتصف الشاشة بالبكسل */
+    fun crossX(context: Context) = get(context).getInt("crossX", 0)
+    fun crossY(context: Context) = get(context).getInt("crossY", 0)
+    fun setCrossOffset(context: Context, x: Int, y: Int) =
+        get(context).edit().putInt("crossX", x).putInt("crossY", y).apply()
+
+    fun moveStep(context: Context) = get(context).getInt("moveStep", 1)
+    fun setMoveStep(context: Context, value: Int) = get(context).edit().putInt("moveStep", value).apply()
 }
 
 /** ألوان الإضاءة حسب وضع الأداء. */

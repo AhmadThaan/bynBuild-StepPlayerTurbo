@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp"
+        android:text="@string/cross_color" android:textColor="@color/text_muted" android:textSize="11sp" />
+    <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:scrollbars="none">
+        <LinearLayout android:id="@+id/colors" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    </HorizontalScrollView>
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp"
+        android:text="@string/cross_shape" android:textColor="@color/text_muted" android:textSize="11sp" />
+    <LinearLayout android:id="@+id/shapes" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <TextView android:id="@+id/sizeText" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginTop="8dp" android:textColor="@color/text_muted" android:textSize="11sp" />
+    <SeekBar android:id="@+id/size" android:layout_width="match_parent" android:layout_height="36dp"
+        android:progressDrawable="@drawable/seek_track" android:thumb="@drawable/seek_thumb" android:splitTrack="false" />
+    <TextView android:id="@+id/positionText" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textColor="@color/text_muted" android:textSize="11sp" />
+    <!-- اتجاهات الشاشة ثابتة في العربية أيضاً -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layoutDirection="ltr"
+        android:layout_marginTop="4dp">
+        <com.stepplayer.turbo.CyberButton android:id="@+id/left" android:tag="outline" android:layout_width="0dp" android:layout_height="40dp"
+            android:layout_weight="1" android:layout_margin="2dp" android:gravity="center" android:text="◀" />
+        <com.stepplayer.turbo.CyberButton android:id="@+id/up" android:tag="outline" android:layout_width="0dp" android:layout_height="40dp"
+            android:layout_weight="1" android:layout_margin="2dp" android:gravity="center" android:text="▲" />
+        <com.stepplayer.turbo.CyberButton android:id="@+id/down" android:tag="outline" android:layout_width="0dp" android:layout_height="40dp"
+            android:layout_weight="1" android:layout_margin="2dp" android:gravity="center" android:text="▼" />
+        <com.stepplayer.turbo.CyberButton android:id="@+id/right" android:tag="outline" android:layout_width="0dp" android:layout_height="40dp"
+            android:layout_weight="1" android:layout_margin="2dp" android:gravity="center" android:text="▶" />
+        <com.stepplayer.turbo.CyberButton android:id="@+id/step" android:tag="outline" android:layout_width="0dp" android:layout_height="40dp"
+            android:layout_weight="1" android:layout_margin="2dp" android:gravity="center" android:textDirection="ltr" android:textSize="11sp" />
+    </LinearLayout>
+    <com.stepplayer.turbo.CyberButton android:id="@+id/center" android:tag="outline" android:layout_width="match_parent"
+        android:layout_height="40dp" android:layout_margin="2dp" android:gravity="center" android:text="@string/cross_reset" android:textSize="12sp" />
+</merge>

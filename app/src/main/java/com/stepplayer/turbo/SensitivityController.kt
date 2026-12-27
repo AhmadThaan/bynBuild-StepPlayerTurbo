@@ -37,14 +37,14 @@ class SensitivityController(
 
     init {
         ui.phoneSpinner.background = CutDrawable(context, "outline")
-        ui.chipPubg.setOnClickListener { isPubg = true; render(); say(context.getString(R.string.say_pubg)) }
-        ui.chipFf.setOnClickListener { isPubg = false; render(); say(context.getString(R.string.say_ff)) }
+        ui.chipPubg.setOnClickListener { Ads.tap(context) { isPubg = true; render(); say(context.getString(R.string.say_pubg)) } }
+        ui.chipFf.setOnClickListener { Ads.tap(context) { isPubg = false; render(); say(context.getString(R.string.say_ff)) } }
         hzChips.forEach { (value, chip) ->
-            chip.setOnClickListener { hz = value; render(); say(context.getString(R.string.say_hz, value.toString())) }
+            chip.setOnClickListener { Ads.tap(context) { hz = value; render(); say(context.getString(R.string.say_hz, value.toString())) } }
         }
         catChips.forEachIndexed { i, chip ->
             chip.text = data.categories[i].label
-            chip.setOnClickListener { category = i; render(); say(data.categories[i].label) }
+            chip.setOnClickListener { Ads.tap(context) { category = i; render(); say(data.categories[i].label) } }
         }
 
         ui.phoneSpinner.adapter = ArrayAdapter(
@@ -71,20 +71,24 @@ class SensitivityController(
             override fun afterTextChanged(s: Editable?) = refreshPreview()
         })
 
-        ui.btnDetect.setOnClickListener { detectHz() }
+        ui.btnDetect.setOnClickListener { Ads.tap(context) { detectHz() } }
         ui.btnReset.setOnClickListener {
-            val prefix = if (isPubg) "pubg-" else "ff-"
-            overrides.keys.removeAll { it.startsWith(prefix) }
-            render()
-            onAction()
+            Ads.tap(context) {
+                val prefix = if (isPubg) "pubg-" else "ff-"
+                overrides.keys.removeAll { it.startsWith(prefix) }
+                render()
+                onAction()
+            }
         }
         ui.btnCopy.setOnClickListener {
             val activity = context as? MainActivity ?: return@setOnClickListener
             Ads.withReward(activity) { copy() }
         }
         ui.btnPreview.setOnClickListener {
-            ui.preview.visibility = if (ui.preview.visibility == View.VISIBLE) View.GONE else View.VISIBLE
-            refreshPreview()
+            Ads.tap(context) {
+                ui.preview.visibility = if (ui.preview.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+                refreshPreview()
+            }
         }
         ui.tts.setOnCheckedChangeListener { _, checked ->
             if (checked && speech == null) {

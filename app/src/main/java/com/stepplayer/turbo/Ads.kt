@@ -1,154 +1,200 @@
 package com.stepplayer.turbo
 
-import android.app.Activity
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.view.Gravity
 import android.widget.FrameLayout
 import android.widget.Toast
-import androidx.lifecycle.Lifecycle
-import com.wortise.ads.AdError
-import com.wortise.ads.AdSize
-import com.wortise.ads.banner.BannerAd
-import com.wortise.ads.interstitial.InterstitialAd
-import com.wortise.ads.rewarded.RewardedAd
-import com.wortise.ads.rewarded.models.Reward
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
+import com.startapp.sdk.ads.banner.Banner
+import com.startapp.sdk.adsbase.Ad
+import com.startapp.sdk.adsbase.StartAppAd
+import com.startapp.sdk.adsbase.StartAppSDK
+import com.startapp.sdk.adsbase.adlisteners.AdDisplayListener
+import com.startapp.sdk.adsbase.adlisteners.AdEventListener
 
-/** إعلانات Wortise: بانر، وإعلان بيني بفاصل زمني، وإعلان مكافأة للميزات المتقدمة. */
+/** إعلانات Start.io: بانر دائم، وإعلان بيني كل 45 ثانية، وإعلان مكافأة كل 90 ثانية. */
 object Ads {
-    const val APP_ID = "1beb3e3b-1935-4f64-a458-88a563de7530"
-    private const val BANNER_ID = "23a38cb6-4374-452d-8108-c2d4fe3cbe57"
-    private const val INTERSTITIAL_ID = "d65af4ca-a8bb-43da-9df3-0a6a643a1032"
-    private const val REWARDED_ID = "fe9d36a3-18e6-4e50-8ede-374c147e8db5"
-
-    /** أقل فاصل بين إعلانين بينيين. */
-    private const val INTERSTITIAL_GAP = 60 * 1000L
+    private const val APP_ID = "211998201"
+    private const val INTERSTITIAL_GAP = 45_000L
+    private const val REWARD_GAP = 90_000L
     private const val RETRY = 30_000L
-    /** مدة استخدام الميزات بحرية بعد مشاهدة إعلان المكافأة. */
-    private const val UNLOCK_TIME = 120 * 1000L
 
     private val handler = Handler(Looper.getMainLooper())
-    private var interstitial: InterstitialAd? = null
-    private var rewarded: RewardedAd? = null
-    private var lastInterstitial = -INTERSTITIAL_GAP
-    private var unlockedUntil = 0L
-    private var onReward: (() -> Unit)? = null
     private var host: MainActivity? = null
-    private var earned = false
 
-    /** إعلان بيني مؤجل إلى ما بعد إعادة إنشاء الشاشة. */
-    var pending = false
+    private var interstitial: StartAppAd? = null
+    private var rewarded: StartAppAd? = null
+    private var loadingInterstitial = false
+    private var loadingRewarded = false
 
-    fun banner(activity: Activity, container: FrameLayout): BannerAd {
-        val metrics = activity.resources.displayMetrics
-        val widthDp = (metrics.widthPixels / metrics.density).toInt()
-        return BannerAd(activity).also {
-            it.adSize = AdSize.getAnchoredAdaptiveBannerAdSize(activity, widthDp)
-            it.adUnitId = BANNER_ID
-            container.addView(it)
-            it.loadAd()
-        }
+    private var interstitialClosedAt = -INTERSTITIAL_GAP
+    private var rewardShownAt = -REWARD_GAP
+    private var showingSince = -10_000L
+
+    fun init(context: Context) {
+        StartAppSDK.setTestAdsEnabled(false)
+        StartAppSDK.initParams(context, APP_ID)
+            .setReturnAdsEnabled(false)
+            .init()
     }
 
-    /** يحمّل الإعلانات الكاملة مرة واحدة، بعد انتهاء طلب الموافقة. */
-    fun preload(context: Context) {
-        val app = context.applicationContext
-        if (interstitial == null) {
-            interstitial = InterstitialAd(app, INTERSTITIAL_ID).also {
-                it.listener = interstitialListener
-                it.loadAd()
-            }
-        }
-        if (rewarded == null) {
-            rewarded = RewardedAd(app, REWARDED_ID).also {
-                it.listener = rewardedListener
-                it.loadAd()
-            }
-        }
+    /** يضيف البانر ويحمّل الإعلانات الكاملة مسبقاً. */
+    fun attach(activity: MainActivity, container: FrameLayout) {
+        host = activity
+        container.addView(
+            Banner(activity),
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.CENTER_HORIZONTAL
+            )
+        )
+        loadInterstitial()
+        loadRewarded()
     }
 
-    fun showInterstitial(activity: Activity) {
-        val ad = interstitial ?: return
+    fun detach(activity: MainActivity) {
+        if (host !== activity) return
+        host = null
+        handler.removeCallbacksAndMessages(null)
+        interstitial = null
+        rewarded = null
+        loadingInterstitial = false
+        loadingRewarded = false
+        showingSince = -10_000L
+    }
+
+    private fun loadInterstitial() {
+        val activity = host ?: return
+        if (loadingInterstitial || interstitial != null) return
+        loadingInterstitial = true
+        val ad = StartAppAd(activity)
+        ad.loadAd(object : AdEventListener {
+            override fun onReceiveAd(received: Ad) {
+                if (host !== activity) return
+                loadingInterstitial = false
+                interstitial = ad
+            }
+
+            override fun onFailedToReceiveAd(failed: Ad?) {
+                if (host !== activity) return
+                loadingInterstitial = false
+                handler.postDelayed({ loadInterstitial() }, RETRY)
+            }
+        })
+    }
+
+    private fun loadRewarded() {
+        val activity = host ?: return
+        if (loadingRewarded || rewarded != null) return
+        loadingRewarded = true
+        val ad = StartAppAd(activity)
+        ad.loadAd(StartAppAd.AdMode.REWARDED_VIDEO, object : AdEventListener {
+            override fun onReceiveAd(received: Ad) {
+                if (host !== activity) return
+                loadingRewarded = false
+                rewarded = ad
+            }
+
+            override fun onFailedToReceiveAd(failed: Ad?) {
+                if (host !== activity) return
+                loadingRewarded = false
+                handler.postDelayed({ loadRewarded() }, RETRY)
+            }
+        })
+    }
+
+    /** ضغطة على زر عام: إعلان بيني إن مرّت المدة وكان جاهزاً، ثم ينفذ أمر الزر. */
+    fun tap(context: Context, action: () -> Unit) {
+        val activity = context as? MainActivity
         val now = SystemClock.elapsedRealtime()
-        if (now - lastInterstitial < INTERSTITIAL_GAP || !ad.isAvailable) return
-        lastInterstitial = now
-        ad.showAd(activity)
-    }
-
-    /**
-     * يعرض إعلان المكافأة مباشرة دون أي سؤال، وينفذ action بعد إكماله، ثم تبقى الميزات مفتوحة دقيقتين.
-     * إذا لم يتوفر إعلان تُنفذ الميزة مباشرة.
-     */
-    fun withReward(activity: MainActivity, action: () -> Unit) {
-        val ad = rewarded
-        if (SystemClock.elapsedRealtime() < unlockedUntil || ad == null || !ad.isAvailable) {
+        // ضغطة مزدوجة قبل ظهور الإعلان
+        if (now - showingSince < 1500L) return
+        val ad = interstitial
+        if (activity == null || ad == null || now - interstitialClosedAt < INTERSTITIAL_GAP) {
+            if (ad == null) loadInterstitial()
             action()
             return
         }
-        host = activity
-        onReward = action
-        earned = false
-        ad.showAd(activity)
+        interstitial = null
+        showingSince = now
+        var finished = false
+        fun finish(shown: Boolean) {
+            if (finished) return
+            finished = true
+            showingSince = -10_000L
+            if (shown) interstitialClosedAt = SystemClock.elapsedRealtime()
+            loadInterstitial()
+            whenResumed(activity, action)
+        }
+        ad.showAd(object : AdDisplayListener {
+            override fun adHidden(hidden: Ad) = finish(true)
+            override fun adNotDisplayed(missed: Ad) = finish(false)
+            override fun adDisplayed(displayed: Ad) = Unit
+            override fun adClicked(clicked: Ad) = Unit
+        })
     }
 
-    private val interstitialListener = object : InterstitialAd.Listener {
-        override fun onInterstitialDismissed(ad: InterstitialAd) {
-            ad.loadAd()
+    /**
+     * أزرار المكافأة الخمسة: إعلان إن مرّت 90 ثانية وكان جاهزاً، ولا تُنفذ الميزة إلا بعد إكماله.
+     * إذا لم تمر المدة أو لم يتوفر إعلان تُنفذ فوراً. لا تشغّل هذه الأزرار الإعلان البيني أبداً.
+     */
+    fun withReward(activity: MainActivity, action: () -> Unit) {
+        val now = SystemClock.elapsedRealtime()
+        if (now - showingSince < 1500L) return
+        val ad = rewarded
+        if (ad == null || now - rewardShownAt < REWARD_GAP) {
+            if (ad == null) loadRewarded()
+            action()
+            return
         }
-
-        override fun onInterstitialFailedToShow(ad: InterstitialAd, error: AdError) {
-            ad.loadAd()
-        }
-
-        override fun onInterstitialFailedToLoad(ad: InterstitialAd, error: AdError) {
-            handler.postDelayed({ ad.loadAd() }, maxOf(ad.cooldownRemainingMs, RETRY))
-        }
-    }
-
-    private val rewardedListener = object : RewardedAd.Listener {
-        override fun onRewardedCompleted(ad: RewardedAd, reward: Reward) {
-            if (reward.success) earned = true
-        }
-
-        override fun onRewardedDismissed(ad: RewardedAd) {
-            // المكافأة قد تصل بعد الإغلاق بقليل
-            handler.postDelayed({ deliver(0) }, 300)
-            ad.loadAd()
-        }
-
-        override fun onRewardedFailedToShow(ad: RewardedAd, error: AdError) {
-            // تعذر العرض: ننفذ الميزة كما لو لم يتوفر إعلان
-            val action = onReward
-            val activity = host
-            onReward = null
-            host = null
-            if (activity != null && !activity.isDestroyed) action?.invoke()
-            ad.loadAd()
-        }
-
-        override fun onRewardedFailedToLoad(ad: RewardedAd, error: AdError) {
-            handler.postDelayed({ ad.loadAd() }, maxOf(ad.cooldownRemainingMs, RETRY))
-        }
-    }
-
-    /** ينتظر عودة الشاشة إلى الواجهة قبل تنفيذ الميزة. */
-    private fun deliver(tries: Int) {
-        val activity = host ?: return
-        val action = onReward ?: return
-        if (earned) {
-            unlockedUntil = SystemClock.elapsedRealtime() + UNLOCK_TIME
-            // لا إعلان بيني مباشرة بعد إعلان المكافأة
-            lastInterstitial = SystemClock.elapsedRealtime()
-            if (!activity.isDestroyed && !activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) && tries < 25) {
-                handler.postDelayed({ deliver(tries + 1) }, 200)
-                return
+        rewarded = null
+        showingSince = now
+        val previous = rewardShownAt
+        rewardShownAt = now
+        var completed = false
+        var finished = false
+        ad.setVideoListener { completed = true }
+        ad.showAd(object : AdDisplayListener {
+            override fun adHidden(hidden: Ad) {
+                if (finished) return
+                finished = true
+                showingSince = -10_000L
+                loadRewarded()
+                // إشعار إكمال الفيديو قد يصل بعد الإغلاق بقليل
+                handler.postDelayed({
+                    whenResumed(activity) {
+                        if (completed) action()
+                        else Toast.makeText(activity, R.string.reward_incomplete, Toast.LENGTH_LONG).show()
+                    }
+                }, 300)
             }
-        }
-        onReward = null
-        host = null
+
+            override fun adNotDisplayed(missed: Ad) {
+                if (finished) return
+                finished = true
+                showingSince = -10_000L
+                rewardShownAt = previous
+                loadRewarded()
+                whenResumed(activity, action)
+            }
+
+            override fun adDisplayed(displayed: Ad) = Unit
+            override fun adClicked(clicked: Ad) = Unit
+        })
+    }
+
+    /** ينفذ الأمر عندما تعود الشاشة إلى الواجهة (فوراً إن كانت ظاهرة). */
+    private fun whenResumed(activity: MainActivity, action: () -> Unit) {
         if (activity.isDestroyed) return
-        if (earned) action()
-        else Toast.makeText(activity, R.string.reward_incomplete, Toast.LENGTH_LONG).show()
+        activity.lifecycle.addObserver(object : DefaultLifecycleObserver {
+            override fun onResume(owner: LifecycleOwner) {
+                owner.lifecycle.removeObserver(this)
+                action()
+            }
+        })
     }
 }

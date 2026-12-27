@@ -7,6 +7,7 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import android.content.pm.ServiceInfo
 import android.graphics.PixelFormat
 import android.os.Build
@@ -96,6 +97,13 @@ class GameService : Service() {
         }
     }
 
+    /** أي تغيير في إعدادات المؤشر (من التطبيق أو اللوحة) يظهر فوراً على الشاشة. */
+    private val crossListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == "crossColor" || key == "crossShape" || key == "crossSize" ||
+            key == "crossX" || key == "crossY"
+        ) updateCross()
+    }
+
     private val autoBoost = object : Runnable {
         override fun run() {
             boost()
@@ -110,6 +118,7 @@ class GameService : Service() {
     override fun onCreate() {
         super.onCreate()
         windows = getSystemService(Context.WINDOW_SERVICE) as WindowManager
+        Prefs.get(this).registerOnSharedPreferenceChangeListener(crossListener)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -265,6 +274,24 @@ class GameService : Service() {
             prefs.edit().putBoolean("cross", enable).apply()
             apply()
         }
+        view.hudAdjust.setOnClickListener {
+            val panel = view.crossPanel
+            if (panel.visibility == View.VISIBLE) {
+                panel.visibility = View.GONE
+            } else {
+                // ارتفاع لا يتجاوز نصف الشاشة، خاصة في الوضع الأفقي
+                view.cross.measure(
+                    View.MeasureSpec.makeMeasureSpec((220 * resources.displayMetrics.density).toInt(), View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+                )
+                panel.layoutParams.height =
+                    minOf(view.cross.measuredHeight, resources.displayMetrics.heightPixels / 2)
+                panel.visibility = View.VISIBLE
+                // إبقاء اللوحة داخل الشاشة بعد تكبيرها
+                params.y = minOf(params.y, resources.displayMetrics.heightPixels / 8)
+                windows.updateViewLayout(view.root, params)
+            }
+        }
         view.hudMin.setOnClickListener {
             Prefs.get(this).edit().putBoolean("hudMini", true).apply()
             apply()
@@ -387,11 +414,9 @@ class GameService : Service() {
     }
 
     private fun showCross() {
-        val size = (Prefs.crossSize(this) * resources.displayMetrics.density).toInt()
         val view = CrosshairView(this)
-        view.color = Prefs.crossColor(this)
         val params = overlayParams(
-            size, size,
+            0, 0,
             WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
                 WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
@@ -402,8 +427,27 @@ class GameService : Service() {
             params.layoutInDisplayCutoutMode =
                 WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
         }
+        configureCross(view, params)
         windows.addView(view, params)
         cross = view
+    }
+
+    private fun configureCross(view: CrosshairView, params: WindowManager.LayoutParams) {
+        val size = (Prefs.crossSize(this) * resources.displayMetrics.density).toInt()
+        params.width = size
+        params.height = size
+        params.x = Prefs.crossX(this)
+        params.y = Prefs.crossY(this)
+        view.color = Prefs.crossColor(this)
+        view.shape = Prefs.crossShape(this)
+        view.invalidate()
+    }
+
+    private fun updateCross() {
+        val view = cross ?: return
+        val params = view.layoutParams as WindowManager.LayoutParams
+        configureCross(view, params)
+        windows.updateViewLayout(view, params)
     }
 
     private fun removeCross() {
@@ -433,6 +477,7 @@ class GameService : Service() {
 
     override fun onDestroy() {
         sampling = false
+        Prefs.get(this).unregisterOnSharedPreferenceChangeListener(crossListener)
         main.removeCallbacksAndMessages(null)
         removeHud()
         removeCross()

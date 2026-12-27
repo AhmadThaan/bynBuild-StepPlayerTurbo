@@ -180,7 +180,6 @@
     <string name="ed_ff">Free Fire</string>
     <string name="ed_ffmax">Free Fire MAX</string>
     <string name="reward_incomplete">لم يكتمل الإعلان، لم تُفتح الميزة</string>
-    <string name="privacy">خيارات الخصوصية</string>
     <string name="update_title">تحديث جديد %1$s</string>
     <string name="update_now">تحديث الآن</string>
     <string name="update_later">لاحقاً</string>
@@ -199,4 +198,18 @@
     <string name="splash_init">جارٍ تشغيل المحرك...</string>
     <string name="splash_modules">جارٍ تحسين الوحدات...</string>
     <string name="splash_ready">جاهز</string>
+    <string name="cross_color">اللون</string>
+    <string name="cross_shape">الشكل</string>
+    <string name="cross_position">الموقع عن المنتصف: X %1$s · Y %2$s</string>
+    <string name="cross_reset">إعادة التوسيط</string>
+    <string name="cross_adjust">⚙ ضبط المؤشر</string>
+    <string name="color_yellow">أصفر</string>
+    <string name="color_pink">وردي</string>
+    <string name="color_orange">برتقالي</string>
+    <string name="color_white">أبيض</string>
+    <string name="shape_cross_dot">صليب ونقطة</string>
+    <string name="shape_dot">نقطة</string>
+    <string name="shape_cross">صليب</string>
+    <string name="shape_circle">دائرة ونقطة</string>
+    <string name="shape_chevron">سهم علوي</string>
 </resources>

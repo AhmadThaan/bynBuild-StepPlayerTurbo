@@ -19,7 +19,7 @@ class GamesController(
 
     init {
         ui.boost.setOnClickListener { onBoost() }
-        ui.add.setOnClickListener { pickManual() }
+        ui.add.setOnClickListener { Ads.tap(context) { pickManual() } }
     }
 
     fun showApps(apps: List<AppEntry>) {
@@ -38,7 +38,7 @@ class GamesController(
             params.width = 0
             params.setMargins(margin, margin, margin, margin)
             item.root.setOnTouchListener { view, event -> springTouch(view, event); false }
-            item.root.setOnClickListener { onLaunch(app.packageName) }
+            item.root.setOnClickListener { Ads.tap(context) { onLaunch(app.packageName) } }
             ui.grid.addView(item.root, params)
         }
         // خانات فارغة حتى لا تتمدد البطاقات عندما تقل الألعاب عن صف كامل

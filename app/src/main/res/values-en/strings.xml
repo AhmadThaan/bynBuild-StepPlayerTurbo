@@ -179,7 +179,6 @@
     <string name="ed_ff">Free Fire</string>
     <string name="ed_ffmax">Free Fire MAX</string>
     <string name="reward_incomplete">The ad was not completed, feature still locked</string>
-    <string name="privacy">Privacy choices</string>
     <string name="update_title">New update %1$s</string>
     <string name="update_now">Update now</string>
     <string name="update_later">Later</string>
@@ -198,4 +197,18 @@
     <string name="splash_init">Initializing Engine...</string>
     <string name="splash_modules">Optimizing Modules...</string>
     <string name="splash_ready">Ready</string>
+    <string name="cross_color">Color</string>
+    <string name="cross_shape">Shape</string>
+    <string name="cross_position">Offset from center: X %1$s · Y %2$s</string>
+    <string name="cross_reset">Reset Center</string>
+    <string name="cross_adjust">⚙ Adjust crosshair</string>
+    <string name="color_yellow">Yellow</string>
+    <string name="color_pink">Pink</string>
+    <string name="color_orange">Orange</string>
+    <string name="color_white">White</string>
+    <string name="shape_cross_dot">Cross and dot</string>
+    <string name="shape_dot">Dot</string>
+    <string name="shape_cross">Cross</string>
+    <string name="shape_circle">Circle and dot</string>
+    <string name="shape_chevron">Chevron</string>
 </resources>

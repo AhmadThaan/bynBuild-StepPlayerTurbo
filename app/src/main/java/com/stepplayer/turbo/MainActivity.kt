@@ -23,9 +23,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.lifecycle.Lifecycle
-import com.wortise.ads.WortiseSdk
-import com.wortise.ads.banner.BannerAd
-import com.wortise.ads.consent.ConsentManager
 import com.stepplayer.turbo.databinding.ActivityMainBinding
 import java.util.Locale
 import java.util.concurrent.Executors
@@ -38,7 +35,6 @@ class MainActivity : AppCompatActivity() {
     private var busy = false
     private var started = false
     private var currentTab = R.id.tab_br
-    private var banner: BannerAd? = null
 
     @Volatile private var networkPing: Long? = null
     @Volatile private var dnsPing: Long? = null
@@ -63,20 +59,24 @@ class MainActivity : AppCompatActivity() {
 
         binding.lang.text = Lang.label(this)
         binding.lang.setOnClickListener {
-            Lang.toggle(this)
-            // إعادة تشغيل اللوحة العائمة لتأخذ اللغة الجديدة
-            stopService(Intent(this, GameService::class.java))
-            recreate()
+            Ads.tap(this) {
+                Lang.toggle(this)
+                // إعادة تشغيل اللوحة العائمة لتأخذ اللغة الجديدة
+                stopService(Intent(this, GameService::class.java))
+                recreate()
+            }
         }
         updateMute()
         binding.mute.setOnClickListener {
-            Prefs.setMuted(this, !Prefs.muted(this))
-            updateMute()
-            Fx.success(this)
+            Ads.tap(this) {
+                Prefs.setMuted(this, !Prefs.muted(this))
+                updateMute()
+                Fx.success(this)
+            }
         }
         binding.topLogo.setOnClickListener { Fx.turbo(this); pulse() }
         setupDrawer()
-        setupAds()
+        Ads.attach(this, binding.adContainer)
         UpdateChecker.check(this)
 
         currentTab = savedInstanceState?.getInt(KEY_TAB) ?: R.id.tab_br
@@ -85,28 +85,14 @@ class MainActivity : AppCompatActivity() {
         binding.bottomNav.setOnItemSelectedListener {
             if (it.itemId != currentTab) {
                 Fx.nav(this)
-                showTab(it.itemId, true)
-                bounce(it.itemId)
-                adBreak()
+                val id = it.itemId
+                Ads.tap(this) {
+                    showTab(id, true)
+                    bounce(id)
+                }
             }
             true
         }
-    }
-
-    /** طلب الموافقة أولاً ثم تحميل الإعلانات. */
-    private fun setupAds() {
-        WortiseSdk.wait {
-            runOnUiThread {
-                if (isFinishing || isDestroyed) return@runOnUiThread
-                ConsentManager.requestIfRequired(this) {
-                    if (!isFinishing && !isDestroyed && banner == null) {
-                        banner = Ads.banner(this, binding.adContainer)
-                        Ads.preload(this)
-                    }
-                }
-            }
-        }
-        binding.side.privacy.setOnClickListener { ConsentManager.request(this) }
     }
 
     private fun setupDrawer() {
@@ -118,8 +104,10 @@ class MainActivity : AppCompatActivity() {
         }
         onBackPressedDispatcher.addCallback(this, back)
         binding.menu.setOnClickListener {
-            Fx.nav(this)
-            binding.drawer.openDrawer(GravityCompat.START)
+            Ads.tap(this) {
+                Fx.nav(this)
+                binding.drawer.openDrawer(GravityCompat.START)
+            }
         }
         binding.drawer.addDrawerListener(object : DrawerLayout.SimpleDrawerListener() {
             override fun onDrawerSlide(drawerView: View, slideOffset: Float) {
@@ -158,11 +146,13 @@ class MainActivity : AppCompatActivity() {
             false
         }
         card.setOnClickListener {
-            Fx.nav(this)
-            try {
-                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-            } catch (_: ActivityNotFoundException) {
-                Toast.makeText(this, R.string.no_link_app, Toast.LENGTH_SHORT).show()
+            Ads.tap(this) {
+                Fx.nav(this)
+                try {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                } catch (_: ActivityNotFoundException) {
+                    Toast.makeText(this, R.string.no_link_app, Toast.LENGTH_SHORT).show()
+                }
             }
         }
     }
@@ -194,8 +184,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
-        banner?.destroy()
-        banner = null
+        Ads.detach(this)
         executor.shutdown()
         super.onDestroy()
     }
@@ -283,7 +272,6 @@ class MainActivity : AppCompatActivity() {
                     Fx.success(this)
                     Prefs.get(this).edit().putLong("lastFreed", outcome.freedMb).apply()
                     done(outcome)
-                    adBreak(1500)
                 }
             }, wait)
         }
@@ -296,7 +284,6 @@ class MainActivity : AppCompatActivity() {
             supportFragmentManager.fragments.filterIsInstance<GamesFragment>()
                 .forEach { it.showResult(result.report(this)) }
             Toast.makeText(this, getString(R.string.freed_toast, result.freedMb.toString()), Toast.LENGTH_SHORT).show()
-            // لا إعلان قبل فتح اللعبة
             if (packageName != null && started) launch(packageName)
         }
     }
@@ -304,7 +291,6 @@ class MainActivity : AppCompatActivity() {
     fun deepBoost(onReport: (String) -> Unit) {
         runWithOverlay(BoostOverlayView.Mode.RADAR, null, Fx::charge, ::radarLines) {
             onReport(it.report(this))
-            adBreak(1500)
         }
     }
 
@@ -325,7 +311,7 @@ class MainActivity : AppCompatActivity() {
             onReport(
                 getString(R.string.cool_report, format(before), format(after), brightness, result.report(this))
             )
-            if (!dimmed && !Settings.System.canWrite(this)) requestWriteSettings() else adBreak(1500)
+            if (!dimmed && !Settings.System.canWrite(this)) requestWriteSettings()
         }
     }
 
@@ -347,23 +333,6 @@ class MainActivity : AppCompatActivity() {
         getString(R.string.step_dns, dnsPing?.let { "$it ms" } ?: getString(R.string.no_reply)),
         getString(R.string.step_refresh, Math.round(SystemStats.currentRefreshRate(this)).toString())
     )
-
-    /** إعلان بيني بفاصل دقيقة على الأقل. مهلة أطول بعد التحسين ليرى المستخدم النتيجة. */
-    fun adBreak(delay: Long = 300) {
-        binding.root.postDelayed({
-            if (!isDestroyed && !busy && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
-                Ads.showInterstitial(this)
-            }
-        }, delay)
-    }
-
-    override fun onPostResume() {
-        super.onPostResume()
-        if (Ads.pending) {
-            Ads.pending = false
-            adBreak(600)
-        }
-    }
 
     private fun runWithOverlay(
         mode: BoostOverlayView.Mode, keep: String?, sound: (Context) -> Unit,

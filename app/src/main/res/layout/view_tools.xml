@@ -19,14 +19,8 @@
     <com.stepplayer.turbo.CyberCard style="@style/Neon.Card">
         <TextView style="@style/Neon.Title" android:text="@string/cross_title" />
         <com.stepplayer.turbo.CyberButton android:id="@+id/btnCross" style="@style/Neon.Button" />
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp">
-            <com.stepplayer.turbo.CyberButton android:id="@+id/colorRed" style="@style/Neon.Chip" android:text="@string/color_red" />
-            <com.stepplayer.turbo.CyberButton android:id="@+id/colorGreen" style="@style/Neon.Chip" android:text="@string/color_green" />
-            <com.stepplayer.turbo.CyberButton android:id="@+id/colorCyan" style="@style/Neon.Chip" android:text="@string/color_cyan" />
-        </LinearLayout>
-        <TextView android:id="@+id/crossPreview" style="@style/Neon.Muted" android:layout_marginTop="8dp" />
-        <SeekBar android:id="@+id/crossSize" android:layout_width="match_parent" android:layout_height="40dp"
-            android:progressDrawable="@drawable/seek_track" android:thumb="@drawable/seek_thumb" android:splitTrack="false" />
+        <com.stepplayer.turbo.CrossControls android:id="@+id/cross" android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
     </com.stepplayer.turbo.CyberCard>
 
     <com.stepplayer.turbo.CyberCard style="@style/Neon.Card">

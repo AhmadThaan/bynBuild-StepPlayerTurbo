@@ -29,9 +29,9 @@ class BattleController(
     }
 
     init {
-        ui.btnRefresh.setOnClickListener { onAction(); openDisplaySettings() }
-        ui.btnConfig.setOnClickListener { showSoon() }
-        ui.btnVideo.setOnClickListener { showSoon() }
+        ui.btnRefresh.setOnClickListener { Ads.tap(context) { onAction(); openDisplaySettings() } }
+        ui.btnConfig.setOnClickListener { Ads.tap(context) { showSoon() } }
+        ui.btnVideo.setOnClickListener { Ads.tap(context) { showSoon() } }
     }
 
     fun start() {
@@ -57,7 +57,7 @@ class BattleController(
             card.edition.setText(edition)
             card.launch.setOnClickListener {
                 Events.launchTurbo(context, packageName)
-                onLaunch(packageName)
+                Ads.tap(context) { onLaunch(packageName) }
             }
         }
         if (ui.gameCards.childCount == 0) {
