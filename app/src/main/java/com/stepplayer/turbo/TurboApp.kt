@@ -2,9 +2,5 @@ package com.stepplayer.turbo
 
 import android.app.Application
 
-class TurboApp : Application() {
-    override fun onCreate() {
-        super.onCreate()
-        Ads.init(this)
-    }
-}
+/** تهيئة الإعلانات انتقلت إلى MainActivity. */
+class TurboApp : Application()

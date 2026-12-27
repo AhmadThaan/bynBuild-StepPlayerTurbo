@@ -56,7 +56,8 @@ dependencies {
     implementation 'com.google.android.material:material:1.12.0'
     implementation 'androidx.fragment:fragment-ktx:1.8.5'
     implementation 'androidx.drawerlayout:drawerlayout:1.2.0'
-    implementation 'com.startapp:inapp-sdk:5.5.2'
+    // أحدث إصدار رسمي. إذا فشلت ترجمة Ads.kt فالبديل المجرَّب في التوثيق: 5.5.2
+    implementation 'com.startapp:inapp-sdk:6.0.0'
 
     // Firebase: الإصدارات يحددها BoM، دون مكتبات KTX
     implementation platform('com.google.firebase:firebase-bom:35.3.0')

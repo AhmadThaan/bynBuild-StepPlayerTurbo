@@ -12,19 +12,22 @@ import androidx.lifecycle.LifecycleOwner
 import com.startapp.sdk.ads.banner.Banner
 import com.startapp.sdk.adsbase.Ad
 import com.startapp.sdk.adsbase.StartAppAd
-import com.startapp.sdk.adsbase.StartAppSDK
 import com.startapp.sdk.adsbase.adlisteners.AdDisplayListener
 import com.startapp.sdk.adsbase.adlisteners.AdEventListener
 
 /** إعلانات Start.io: بانر دائم، وإعلان بيني كل 45 ثانية، وإعلان مكافأة كل 90 ثانية. */
 object Ads {
-    private const val APP_ID = "211998201"
+    const val APP_ID = "211998201"
+
+    /** مؤقت للاختبار: اجعله false قبل نشر التطبيق. */
+    const val TEST_ADS = true
     private const val INTERSTITIAL_GAP = 45_000L
     private const val REWARD_GAP = 90_000L
     private const val RETRY = 30_000L
 
     private val handler = Handler(Looper.getMainLooper())
     private var host: MainActivity? = null
+    private val reported = mutableSetOf<String>()
 
     private var interstitial: StartAppAd? = null
     private var rewarded: StartAppAd? = null
@@ -34,13 +37,6 @@ object Ads {
     private var interstitialClosedAt = -INTERSTITIAL_GAP
     private var rewardShownAt = -REWARD_GAP
     private var showingSince = -10_000L
-
-    fun init(context: Context) {
-        StartAppSDK.setTestAdsEnabled(false)
-        StartAppSDK.initParams(context, APP_ID)
-            .setReturnAdsEnabled(false)
-            .init()
-    }
 
     /** يضيف البانر ويحمّل الإعلانات الكاملة مسبقاً. */
     fun attach(activity: MainActivity, container: FrameLayout) {
@@ -77,11 +73,13 @@ object Ads {
                 if (host !== activity) return
                 loadingInterstitial = false
                 interstitial = ad
+                report(activity, "interstitial", null, true)
             }
 
             override fun onFailedToReceiveAd(failed: Ad?) {
                 if (host !== activity) return
                 loadingInterstitial = false
+                report(activity, "interstitial", failed?.errorMessage, false)
                 handler.postDelayed({ loadInterstitial() }, RETRY)
             }
         })
@@ -97,14 +95,23 @@ object Ads {
                 if (host !== activity) return
                 loadingRewarded = false
                 rewarded = ad
+                report(activity, "rewarded", null, true)
             }
 
             override fun onFailedToReceiveAd(failed: Ad?) {
                 if (host !== activity) return
                 loadingRewarded = false
+                report(activity, "rewarded", failed?.errorMessage, false)
                 handler.postDelayed({ loadRewarded() }, RETRY)
             }
         })
+    }
+
+    /** في وضع الاختبار فقط: يعرض مرة لكل نوع هل وصل الإعلان، أو سبب فشله كما يذكره Start.io. */
+    private fun report(context: Context, type: String, error: String?, ready: Boolean) {
+        if (!TEST_ADS || !reported.add("$type-$ready")) return
+        val text = if (ready) "Start.io $type: ready" else "Start.io $type: ${error ?: "no ad"}"
+        Toast.makeText(context, text, Toast.LENGTH_LONG).show()
     }
 
     /** ضغطة على زر عام: إعلان بيني إن مرّت المدة وكان جاهزاً، ثم ينفذ أمر الزر. */

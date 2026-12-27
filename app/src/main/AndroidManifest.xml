@@ -38,6 +38,12 @@
             android:name="firebase_crashlytics_collection_enabled"
             android:value="true" />
 
+        <!-- التهيئة تتم من الكود في MainActivity، فنزيل التهيئة التلقائية -->
+        <provider
+            android:name="com.startapp.sdk.adsbase.StartAppInitProvider"
+            android:authorities="${applicationId}.startappinitprovider"
+            tools:node="remove" />
+
         <!-- Start.io: لا إعلانات عند الفتح ولا عند العودة -->
         <meta-data
             android:name="com.startapp.sdk.SPLASH_ENABLED"

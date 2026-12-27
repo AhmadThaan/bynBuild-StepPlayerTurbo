@@ -1,5 +1,6 @@
 package com.stepplayer.turbo
 
+import com.startapp.sdk.adsbase.StartAppSDK
 import android.Manifest
 import android.content.Context
 import android.content.ActivityNotFoundException
@@ -46,6 +47,9 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // تهيئة Start.io قبل أي إعلان؛ false تعطل إعلانات العودة
+        StartAppSDK.init(this, Ads.APP_ID, false)
+        StartAppSDK.setTestAdsEnabled(Ads.TEST_ADS)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
         binding.root.background = CyberGridDrawable(this)
