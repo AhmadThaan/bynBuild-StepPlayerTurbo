@@ -53,7 +53,7 @@ class BattleFragment : PageFragment() {
     override fun onViewCreated(view: View, state: Bundle?) {
         val ui = binding ?: return
         battle = BattleController(screen, ui, { screen.turbo(it) }, { screen.pulse() })
-        tools = ToolsController(screen, ui.tools)
+        tools = ToolsController(screen, ui.tools, ui.postCard.postReport)
         dash = DashboardController(screen, ui.dash)
         refreshApps()
     }
@@ -103,7 +103,7 @@ class GamesFragment : PageFragment() {
     override fun onViewCreated(view: View, state: Bundle?) {
         val ui = binding ?: return
         games = GamesController(screen, ui, { Ads.withReward(screen) { screen.turbo(null) } }, { screen.turbo(it) }, { screen.loadApps() })
-        tools = ToolsController(screen, ui.tools)
+        tools = ToolsController(screen, ui.tools, ui.postCard.postReport)
         dash = DashboardController(screen, ui.dash)
         refreshApps()
     }

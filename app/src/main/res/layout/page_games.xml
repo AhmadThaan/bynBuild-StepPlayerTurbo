@@ -12,6 +12,7 @@
             android:text="@string/no_games" android:visibility="gone" />
         <com.stepplayer.turbo.CyberButton android:id="@+id/add" style="@style/Neon.Button.Outline" android:layout_marginBottom="14dp"
             android:text="@string/add_game" />
+        <include android:id="@+id/postCard" layout="@layout/view_report" />
         <include android:id="@+id/tools" layout="@layout/view_tools" />
     </LinearLayout>
 </ScrollView>

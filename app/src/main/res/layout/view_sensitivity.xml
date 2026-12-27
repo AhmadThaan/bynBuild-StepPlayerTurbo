@@ -30,10 +30,10 @@
     </com.stepplayer.turbo.CyberCard>
 
     <LinearLayout android:id="@+id/categoryBar" android:layout_width="match_parent" android:layout_height="wrap_content">
-        <com.stepplayer.turbo.CyberButton android:id="@+id/cat0" style="@style/Neon.Chip" />
-        <com.stepplayer.turbo.CyberButton android:id="@+id/cat1" style="@style/Neon.Chip" />
-        <com.stepplayer.turbo.CyberButton android:id="@+id/cat2" style="@style/Neon.Chip" />
-        <com.stepplayer.turbo.CyberButton android:id="@+id/cat3" style="@style/Neon.Chip" />
+        <com.stepplayer.turbo.CyberButton android:id="@+id/cat0" style="@style/Neon.Chip" android:layout_height="52dp" android:textSize="11sp" />
+        <com.stepplayer.turbo.CyberButton android:id="@+id/cat1" style="@style/Neon.Chip" android:layout_height="52dp" android:textSize="11sp" />
+        <com.stepplayer.turbo.CyberButton android:id="@+id/cat2" style="@style/Neon.Chip" android:layout_height="52dp" android:textSize="11sp" />
+        <com.stepplayer.turbo.CyberButton android:id="@+id/cat3" style="@style/Neon.Chip" android:layout_height="52dp" android:textSize="11sp" />
     </LinearLayout>
     <TextView android:id="@+id/catDesc" style="@style/Neon.Muted" android:padding="6dp" />
 

@@ -19,8 +19,8 @@ import com.startapp.sdk.adsbase.adlisteners.AdEventListener
 object Ads {
     const val APP_ID = "211998201"
 
-    /** مؤقت للاختبار: اجعله false قبل نشر التطبيق. */
-    const val TEST_ADS = true
+    /** false = إعلانات حقيقية. */
+    const val TEST_ADS = false
     private const val INTERSTITIAL_GAP = 45_000L
     private const val REWARD_GAP = 90_000L
     private const val RETRY = 30_000L

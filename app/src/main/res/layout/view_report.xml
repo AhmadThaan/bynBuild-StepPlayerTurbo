@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.stepplayer.turbo.CyberCard xmlns:android="http://schemas.android.com/apk/res/android" style="@style/Neon.Card">
+    <TextView style="@style/Neon.Title" android:text="@string/post_title" />
+    <TextView android:id="@+id/postReport" style="@style/Neon.Muted" />
+</com.stepplayer.turbo.CyberCard>

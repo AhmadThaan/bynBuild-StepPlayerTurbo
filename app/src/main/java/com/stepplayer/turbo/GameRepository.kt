@@ -23,6 +23,16 @@ object GameRepository {
         "com.dts.freefiremax" to R.string.ed_ffmax
     )
 
+    /** رقم نص النسخة إن كانت اللعبة من ألعاب الباتل رويال، وإلا null. */
+    fun editionFor(packageName: String, label: String): Int? {
+        val name = label.lowercase().filter { it.isLetterOrDigit() }
+        return when {
+            ("pubg" in name || "ببجي" in name) && ("flash" in name || "فلاش" in name) -> R.string.ed_flash
+            packageName == "com.netease.newspike" || "bloodstrike" in name -> R.string.ed_blood
+            else -> battleRoyale[packageName]
+        }
+    }
+
     private const val PREFS = "games"
     private const val MANUAL = "manual"
 
@@ -44,16 +54,17 @@ object GameRepository {
             .filter { it.activityInfo.packageName != context.packageName }
             .map {
                 val app = it.activityInfo.applicationInfo
-                AppEntry(app.packageName, app.loadLabel(pm).toString(), app.loadIcon(pm), isGame(app))
+                val label = app.loadLabel(pm).toString()
+                AppEntry(app.packageName, label, pm.getApplicationIcon(app), isGame(app, label))
             }
             .sortedBy { it.label.lowercase() }
     }
 
     @Suppress("DEPRECATION")
-    private fun isGame(app: ApplicationInfo): Boolean =
+    private fun isGame(app: ApplicationInfo, label: String): Boolean =
         app.category == ApplicationInfo.CATEGORY_GAME ||
             app.flags and ApplicationInfo.FLAG_IS_GAME != 0 ||
-            app.packageName in battleRoyale
+            editionFor(app.packageName, label) != null
 
     fun launchIntent(context: Context, packageName: String): Intent? {
         val pm: PackageManager = context.packageManager

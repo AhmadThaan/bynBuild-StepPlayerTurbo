@@ -28,7 +28,7 @@
     <string name="cancel">إلغاء</string>
     <string name="no_games">لم يُعثر على ألعاب مثبتة</string>
     <string name="add_game">+ إضافة لعبة لم تُكتشف</string>
-    <string name="no_br">لم يُعثر على ببجي أو فري فاير على هذا الهاتف</string>
+    <string name="no_br">لم يُعثر على ببجي أو فري فاير أو بلود سترايك على هذا الهاتف</string>
     <string name="launch_turbo">⚡ تشغيل بتيربو</string>
     <string name="refresh_info">معدل الشاشة الآن %1$sHz · أقصى ما تدعمه %2$sHz</string>
     <string name="btn_refresh">فتح أقصى معدل تحديث للشاشة (90/120Hz)</string>
@@ -107,7 +107,7 @@
     <string name="s_net">متوسط %1$s ms · أعلى %2$s ms · تذبذب %3$s ms · فشل %4$s</string>
     <string name="na">غير متاحة</string>
     <string name="s_report">المدة: %1$s د %2$s ث\nأعلى حرارة: %3$s\nمتوسط استهلاك الرام: %4$s%%\nالشبكة: %5$s</string>
-    <string name="hud_screen">%1$s · شاشة %2$sFPS</string>
+    <string name="hud_screen">%1$s · شاشة %2$sHz · %3$sFPS</string>
     <string name="hud_dim_clean">تم خفض السطوع والتنظيف</string>
     <string name="hud_clean_only">تم التنظيف (صلاحية السطوع غير ممنوحة)</string>
     <string name="hud_heat">حرارة %1$s°: %2$s</string>
@@ -212,4 +212,6 @@
     <string name="shape_cross">صليب</string>
     <string name="shape_circle">دائرة ونقطة</string>
     <string name="shape_chevron">سهم علوي</string>
+    <string name="ed_flash">ببجي فلاش</string>
+    <string name="ed_blood">Blood Strike</string>
 </resources>

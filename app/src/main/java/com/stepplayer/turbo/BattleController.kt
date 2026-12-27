@@ -48,9 +48,11 @@ class BattleController(
 
     fun showGames(apps: List<AppEntry>) {
         ui.gameCards.removeAllViews()
-        val byPackage = apps.associateBy { it.packageName }
-        GameRepository.battleRoyale.forEach { (packageName, edition) ->
-            val app = byPackage[packageName] ?: return@forEach
+        val order = GameRepository.battleRoyale.keys.toList()
+        apps.mapNotNull { app -> GameRepository.editionFor(app.packageName, app.label)?.let { app to it } }
+            .sortedBy { (app, _) -> order.indexOf(app.packageName).let { if (it < 0) order.size else it } }
+            .forEach { (app, edition) ->
+            val packageName = app.packageName
             val card = ItemBattleBinding.inflate(LayoutInflater.from(context), ui.gameCards, true)
             card.icon.setImageDrawable(app.icon)
             card.name.text = app.label

@@ -33,9 +33,22 @@ class CrossControls @JvmOverloads constructor(context: Context, attrs: Attribute
         if (key == null || key.startsWith("cross") || key == "moveStep") refresh()
     }
 
+    private lateinit var positionBlock: View
+    private lateinit var positionText: TextView
+    private lateinit var stepText: TextView
+
+    /** اللوحة العائمة تثبّت أزرار الموقع خارج منطقة التمرير حتى لا تختفي. */
+    fun detachPosition(): View {
+        removeView(positionBlock)
+        return positionBlock
+    }
+
     init {
         orientation = VERTICAL
         View.inflate(context, R.layout.view_cross, this)
+        positionBlock = findViewById(R.id.positionBlock)
+        positionText = findViewById(R.id.positionText)
+        stepText = findViewById(R.id.step)
         buildColors()
         buildShapes()
 
@@ -159,10 +172,10 @@ class CrossControls @JvmOverloads constructor(context: Context, attrs: Attribute
         findViewById<SeekBar>(R.id.size).progress = Prefs.crossSize(context)
         findViewById<TextView>(R.id.sizeText).text =
             context.getString(R.string.size, Prefs.crossSize(context).toString())
-        findViewById<TextView>(R.id.positionText).text = context.getString(
+        positionText.text = context.getString(
             R.string.cross_position, Prefs.crossX(context).toString(), Prefs.crossY(context).toString()
         )
-        findViewById<TextView>(R.id.step).text = "${Prefs.moveStep(context)}px"
+        stepText.text = "${Prefs.moveStep(context)}px"
     }
 
     override fun onAttachedToWindow() {

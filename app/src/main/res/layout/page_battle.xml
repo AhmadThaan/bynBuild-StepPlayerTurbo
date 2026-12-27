@@ -5,6 +5,7 @@
         <include android:id="@+id/dash" layout="@layout/view_dashboard" />
         <LinearLayout android:id="@+id/gameCards" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:orientation="vertical" />
+        <include android:id="@+id/postCard" layout="@layout/view_report" />
         <include android:id="@+id/tools" layout="@layout/view_tools" />
         <com.stepplayer.turbo.CyberCard style="@style/Neon.Card">
             <TextView style="@style/Neon.Title" android:text="Turbo FPS &amp; Performance" />

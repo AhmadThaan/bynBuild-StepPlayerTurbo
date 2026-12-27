@@ -32,9 +32,4 @@
             android:layout_height="wrap_content" android:minHeight="56dp"
             android:text="@string/sw_thermal" />
     </com.stepplayer.turbo.CyberCard>
-
-    <com.stepplayer.turbo.CyberCard style="@style/Neon.Card">
-        <TextView style="@style/Neon.Title" android:text="@string/post_title" />
-        <TextView android:id="@+id/postReport" style="@style/Neon.Muted" />
-    </com.stepplayer.turbo.CyberCard>
 </LinearLayout>

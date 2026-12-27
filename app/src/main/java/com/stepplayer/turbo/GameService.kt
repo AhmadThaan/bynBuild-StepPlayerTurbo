@@ -8,6 +8,7 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import android.content.res.Configuration
 import android.content.pm.ServiceInfo
 import android.graphics.PixelFormat
 import android.os.Build
@@ -24,6 +25,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.WindowManager
+import android.widget.LinearLayout
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
@@ -194,7 +196,8 @@ class GameService : Service() {
     private fun showSecondLine() {
         val pingText = lastPing?.let { "${it}ms" } ?: "—"
         val fpsText = if (fps > 0) "$fps" else "—"
-        hud?.stats2?.text = getString(R.string.hud_screen, pingText, fpsText)
+        val hz = Math.round(SystemStats.currentRefreshRate(this)).toString()
+        hud?.stats2?.text = getString(R.string.hud_screen, pingText, hz, fpsText)
     }
 
     private fun checkHeat() {
@@ -274,23 +277,9 @@ class GameService : Service() {
             prefs.edit().putBoolean("cross", enable).apply()
             apply()
         }
+        view.positionHolder.addView(view.cross.detachPosition())
         view.hudAdjust.setOnClickListener {
-            val panel = view.crossPanel
-            if (panel.visibility == View.VISIBLE) {
-                panel.visibility = View.GONE
-            } else {
-                // ارتفاع لا يتجاوز نصف الشاشة، خاصة في الوضع الأفقي
-                view.cross.measure(
-                    View.MeasureSpec.makeMeasureSpec((220 * resources.displayMetrics.density).toInt(), View.MeasureSpec.EXACTLY),
-                    View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
-                )
-                panel.layoutParams.height =
-                    minOf(view.cross.measuredHeight, resources.displayMetrics.heightPixels / 2)
-                panel.visibility = View.VISIBLE
-                // إبقاء اللوحة داخل الشاشة بعد تكبيرها
-                params.y = minOf(params.y, resources.displayMetrics.heightPixels / 8)
-                windows.updateViewLayout(view.root, params)
-            }
+            if (view.adjust.visibility == View.VISIBLE) closeAdjust(view) else openAdjust(view, params)
         }
         view.hudMin.setOnClickListener {
             Prefs.get(this).edit().putBoolean("hudMini", true).apply()
@@ -303,7 +292,41 @@ class GameService : Service() {
         windows.addView(view.root, params)
         hud = view
         hudParams = params
+        showSecondLine()
         startFrames()
+    }
+
+    private fun closeAdjust(view: ViewHudBinding) {
+        view.adjust.visibility = View.GONE
+        view.root.orientation = LinearLayout.VERTICAL
+    }
+
+    /** في الوضع الأفقي تُعرض الإعدادات بجانب اللوحة، وأزرار الموقع ثابتة دائماً. */
+    private fun openAdjust(view: ViewHudBinding, params: WindowManager.LayoutParams) {
+        val screen = resources.displayMetrics
+        fun px(dp: Int) = (dp * screen.density).toInt()
+        val landscape = screen.widthPixels > screen.heightPixels
+        view.root.orientation = if (landscape) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
+        val width = View.MeasureSpec.makeMeasureSpec(px(220), View.MeasureSpec.EXACTLY)
+        val free = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        listOf(view.main, view.cross, view.positionHolder).forEach { it.measure(width, free) }
+        val room = screen.heightPixels - px(64) - view.positionHolder.measuredHeight -
+            if (landscape) 0 else view.main.measuredHeight
+        view.crossPanel.layoutParams.height = minOf(view.cross.measuredHeight, maxOf(room, px(48)))
+        view.adjust.visibility = View.VISIBLE
+        // إبقاء النافذة كاملة داخل الشاشة
+        view.root.measure(free, free)
+        params.x = params.x.coerceAtMost(screen.widthPixels - view.root.measuredWidth).coerceAtLeast(0)
+        params.y = params.y.coerceAtMost(screen.heightPixels - view.root.measuredHeight - px(48)).coerceAtLeast(0)
+        windows.updateViewLayout(view.root, params)
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        hud?.let {
+            closeAdjust(it)
+            showSecondLine()
+        }
     }
 
     private fun startFrames() {

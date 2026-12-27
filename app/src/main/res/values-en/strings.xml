@@ -27,7 +27,7 @@
     <string name="cancel">Cancel</string>
     <string name="no_games">No installed games found</string>
     <string name="add_game">+ Add a game that was not detected</string>
-    <string name="no_br">PUBG or Free Fire was not found on this phone</string>
+    <string name="no_br">PUBG, Free Fire or Blood Strike was not found on this phone</string>
     <string name="launch_turbo">⚡ Launch with Turbo</string>
     <string name="refresh_info">Current refresh rate %1$sHz · maximum %2$sHz</string>
     <string name="btn_refresh">Open max refresh rate settings (90/120Hz)</string>
@@ -106,7 +106,7 @@
     <string name="s_net">Average %1$s ms · max %2$s ms · jitter %3$s ms · failed %4$s</string>
     <string name="na">unavailable</string>
     <string name="s_report">Duration: %1$s m %2$s s\nPeak temperature: %3$s\nAverage RAM use: %4$s%%\nNetwork: %5$s</string>
-    <string name="hud_screen">%1$s · screen %2$sFPS</string>
+    <string name="hud_screen">%1$s · screen %2$sHz · %3$sFPS</string>
     <string name="hud_dim_clean">Dimmed and cleaned</string>
     <string name="hud_clean_only">Cleaned (brightness permission not granted)</string>
     <string name="hud_heat">Temp %1$s°: %2$s</string>
@@ -211,4 +211,6 @@
     <string name="shape_cross">Cross</string>
     <string name="shape_circle">Circle and dot</string>
     <string name="shape_chevron">Chevron</string>
+    <string name="ed_flash">PUBG Mobile Flash</string>
+    <string name="ed_blood">Blood Strike</string>
 </resources>

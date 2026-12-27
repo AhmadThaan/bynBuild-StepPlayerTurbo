@@ -6,12 +6,13 @@ import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import android.widget.TextView
 import android.widget.Toast
 import com.stepplayer.turbo.databinding.ViewToolsBinding
 import java.util.Locale
 
 /** بطاقات التحليل والأدوات المشتركة بين قسم الباتل رويال وقسم كل الألعاب. */
-class ToolsController(private val activity: MainActivity, private val ui: ViewToolsBinding) {
+class ToolsController(private val activity: MainActivity, private val ui: ViewToolsBinding, private val postReport: TextView) {
 
     private val handler = Handler(Looper.getMainLooper())
     private val ticker = object : Runnable {
@@ -114,7 +115,7 @@ class ToolsController(private val activity: MainActivity, private val ui: ViewTo
         ui.swDnd.isChecked = prefs.getBoolean("dnd", false) && SystemModes.hasDndAccess(activity)
         ui.swThermal.isChecked = prefs.getBoolean("thermal", false)
         val report = prefs.getString("reportData", null)?.let { Session.describe(activity, it) }
-        ui.postReport.text = report ?: activity.getString(R.string.post_empty)
+        postReport.text = report ?: activity.getString(R.string.post_empty)
     }
 
     private fun updateAnalysis() {

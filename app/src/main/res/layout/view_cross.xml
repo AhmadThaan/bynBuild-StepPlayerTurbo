@@ -12,6 +12,8 @@
         android:layout_marginTop="8dp" android:textColor="@color/text_muted" android:textSize="11sp" />
     <SeekBar android:id="@+id/size" android:layout_width="match_parent" android:layout_height="36dp"
         android:progressDrawable="@drawable/seek_track" android:thumb="@drawable/seek_thumb" android:splitTrack="false" />
+    <LinearLayout android:id="@+id/positionBlock" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical">
     <TextView android:id="@+id/positionText" android:layout_width="wrap_content" android:layout_height="wrap_content"
         android:textColor="@color/text_muted" android:textSize="11sp" />
     <!-- اتجاهات الشاشة ثابتة في العربية أيضاً -->
@@ -28,6 +30,7 @@
         <com.stepplayer.turbo.CyberButton android:id="@+id/step" android:tag="outline" android:layout_width="0dp" android:layout_height="40dp"
             android:layout_weight="1" android:layout_margin="2dp" android:gravity="center" android:textDirection="ltr" android:textSize="11sp" />
     </LinearLayout>
-    <com.stepplayer.turbo.CyberButton android:id="@+id/center" android:tag="outline" android:layout_width="match_parent"
+    <com.stepplayer.turbo.CyberButton android:id="@+id/center" android:tag="primary" android:layout_width="match_parent"
         android:layout_height="40dp" android:layout_margin="2dp" android:gravity="center" android:text="@string/cross_reset" android:textSize="12sp" />
+    </LinearLayout>
 </merge>
