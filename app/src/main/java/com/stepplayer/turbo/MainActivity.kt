@@ -48,7 +48,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // تهيئة Start.io قبل أي إعلان؛ false تعطل إعلانات العودة
-        StartAppSDK.init(this, Ads.APP_ID, false)
+        StartAppSDK.initParams(this, Ads.APP_ID).setReturnAdsEnabled(false).init()
         StartAppSDK.setTestAdsEnabled(Ads.TEST_ADS)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
