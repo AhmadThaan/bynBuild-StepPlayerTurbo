@@ -91,6 +91,7 @@ class BattleFragment : PageFragment() {
 class LabFragment : PageFragment() {
     private var binding: PageLabBinding? = null
     private var lab: LabController? = null
+    private var warmup: WarmupController? = null
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, state: Bundle?): View {
         val view = PageLabBinding.inflate(inflater, container, false)
@@ -99,22 +100,28 @@ class LabFragment : PageFragment() {
     }
 
     override fun onViewCreated(view: View, state: Bundle?) {
-        lab = LabController(screen, binding ?: return)
+        val ui = binding ?: return
+        lab = LabController(screen, ui)
+        warmup = WarmupController(screen, ui.warmup)
     }
 
     override fun content() = binding?.content
 
     override fun resumePage() {
         lab?.start()
+        warmup?.refresh()
     }
 
     override fun pausePage() {
         lab?.stop()
+        warmup?.stop()
     }
 
     override fun onDestroyView() {
         lab?.stop()
         lab = null
+        warmup?.stop()
+        warmup = null
         binding = null
         super.onDestroyView()
     }

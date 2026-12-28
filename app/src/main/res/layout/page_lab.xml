@@ -2,6 +2,7 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent">
     <LinearLayout android:id="@+id/content" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="vertical" android:padding="12dp">
+        <include android:id="@+id/warmup" layout="@layout/view_warmup" />
         <com.stepplayer.turbo.CyberCard style="@style/Neon.Card">
             <TextView style="@style/Neon.Title" android:text="@string/lab_aim_title" />
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">

@@ -255,4 +255,60 @@
     <string name="lab_again">Play again</string>
     <string name="lab_streak">🔥 Streak: %1$s</string>
     <string name="lab_sound">Tap sound</string>
+    <string name="warmup_title">🔥 Pre-match warm-up</string>
+    <string name="daily_start">Daily workout · 60 s</string>
+    <string name="drill_flick">Flick</string>
+    <string name="drill_track">Tracking</string>
+    <string name="drill_recoil">Recoil</string>
+    <string name="drill_gyro">Gyro Aim</string>
+    <string name="hint_flick">Tap each target as fast as you can</string>
+    <string name="hint_track">Keep your finger on the moving target</string>
+    <string name="hint_recoil">Hold and drag down to keep the aim steady</string>
+    <string name="hint_gyro">Tilt the phone and hold the aim on the target</string>
+    <string name="no_gyro_drill">Your phone has no gyroscope, so Gyro Aim is unavailable. The other drills work.</string>
+    <string name="rank_bronze">Bronze</string>
+    <string name="rank_silver">Silver</string>
+    <string name="rank_gold">Gold</string>
+    <string name="rank_diamond">Diamond</string>
+    <string name="rank_legend">Legendary</string>
+    <string name="xp_next">Points: %1$s · next rank at %2$s</string>
+    <string name="xp_max">Points: %1$s · top rank</string>
+    <string name="progress_title">📈 Your progress (7 days)</string>
+    <string name="no_today">No daily workout yet today</string>
+    <string name="today_score">Today: %1$s</string>
+    <string name="vs_yesterday">Today: %1$s · vs yesterday: %2$s</string>
+    <string name="weak_title">🗺️ Weakness map</string>
+    <string name="weak_need_data">Play a few Flick rounds to build the map</string>
+    <string name="weak_none">No clearly weak area</string>
+    <string name="weak_zone">You are slower in the %1$s by about %2$s ms</string>
+    <string name="challenge_title">🤝 Friend challenge</string>
+    <string name="challenge_new">Challenge a friend</string>
+    <string name="code_hint">Enter challenge code</string>
+    <string name="challenge_join">Play this code</string>
+    <string name="challenge_explain">Anyone using this code gets the same targets. Play, then compare scores.</string>
+    <string name="send_code">Send code</string>
+    <string name="copy_code">Copy</string>
+    <string name="play_now">Play now</string>
+    <string name="bad_code">Invalid code (6 characters)</string>
+    <string name="challenge_message">I challenge you in Step Player Turbo! Code: %1$s</string>
+    <string name="share_result">Share result card</string>
+    <string name="share_title">Warm-up score</string>
+    <string name="share_rank">Rank: %1$s</string>
+    <string name="share_streak">🔥 Daily streak: %1$s</string>
+    <string name="share_code">Challenge code: %1$s</string>
+    <string name="share_failed">Sharing failed</string>
+    <string name="play_first">Finish a round first</string>
+    <string name="result_title">Your score: %1$s / 1000</string>
+    <string name="avg_reaction">Average reaction: %1$s ms</string>
+    <string-array name="zones">
+        <item>top left</item>
+        <item>top center</item>
+        <item>top right</item>
+        <item>middle left</item>
+        <item>center</item>
+        <item>middle right</item>
+        <item>bottom left</item>
+        <item>bottom center</item>
+        <item>bottom right</item>
+    </string-array>
 </resources>

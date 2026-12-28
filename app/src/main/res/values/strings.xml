@@ -256,4 +256,60 @@
     <string name="lab_again">جولة جديدة</string>
     <string name="lab_streak">🔥 السلسلة: %1$s</string>
     <string name="lab_sound">صوت النقر</string>
+    <string name="warmup_title">🔥 صالة التسخين قبل المباراة</string>
+    <string name="daily_start">التمرين اليومي · 60 ثانية</string>
+    <string name="drill_flick">Flick</string>
+    <string name="drill_track">التتبع</string>
+    <string name="drill_recoil">الارتداد</string>
+    <string name="drill_gyro">الجيروسكوب</string>
+    <string name="hint_flick">المس كل هدف بأسرع ما يمكن</string>
+    <string name="hint_track">أبقِ إصبعك فوق الهدف المتحرك</string>
+    <string name="hint_recoil">ضع إصبعك واسحب لأسفل لتثبيت المؤشر</string>
+    <string name="hint_gyro">أمِل الهاتف وثبّت المؤشر على الهدف</string>
+    <string name="no_gyro_drill">هاتفك لا يحتوي على جيروسكوب، لذلك لا يتوفر تمرين التصويب بالجيروسكوب. باقي التمارين تعمل.</string>
+    <string name="rank_bronze">برونزي</string>
+    <string name="rank_silver">فضي</string>
+    <string name="rank_gold">ذهبي</string>
+    <string name="rank_diamond">ماسي</string>
+    <string name="rank_legend">أسطوري</string>
+    <string name="xp_next">النقاط: %1$s · الرتبة التالية عند %2$s</string>
+    <string name="xp_max">النقاط: %1$s · أعلى رتبة</string>
+    <string name="progress_title">📈 تطورك (آخر 7 أيام)</string>
+    <string name="no_today">لم تُكمل التمرين اليومي اليوم</string>
+    <string name="today_score">نتيجة اليوم: %1$s</string>
+    <string name="vs_yesterday">اليوم: %1$s · مقارنة بالأمس: %2$s</string>
+    <string name="weak_title">🗺️ خريطة نقاط الضعف</string>
+    <string name="weak_need_data">العب Flick عدة جولات لتظهر الخريطة</string>
+    <string name="weak_none">لا توجد منطقة أضعف بوضوح</string>
+    <string name="weak_zone">أنت أبطأ في %1$s بحوالي %2$s ms</string>
+    <string name="challenge_title">🤝 تحدي صديق</string>
+    <string name="challenge_new">تحدي صديق</string>
+    <string name="code_hint">إدخال رمز التحدي</string>
+    <string name="challenge_join">ابدأ التحدي بالرمز</string>
+    <string name="challenge_explain">من يُدخل هذا الرمز يحصل على الأهداف نفسها. العبا ثم قارنا النتيجتين.</string>
+    <string name="send_code">إرسال الرمز</string>
+    <string name="copy_code">نسخ</string>
+    <string name="play_now">العب الآن</string>
+    <string name="bad_code">رمز غير صالح (6 خانات)</string>
+    <string name="challenge_message">أتحداك في Step Player Turbo! رمز التحدي: %1$s</string>
+    <string name="share_result">مشاركة بطاقة النتيجة</string>
+    <string name="share_title">نتيجة التسخين</string>
+    <string name="share_rank">الرتبة: %1$s</string>
+    <string name="share_streak">🔥 السلسلة اليومية: %1$s</string>
+    <string name="share_code">رمز التحدي: %1$s</string>
+    <string name="share_failed">تعذرت المشاركة</string>
+    <string name="play_first">أكمل جولة أولاً</string>
+    <string name="result_title">نتيجتك: %1$s / 1000</string>
+    <string name="avg_reaction">متوسط الاستجابة: %1$s ms</string>
+    <string-array name="zones">
+        <item>أعلى اليسار</item>
+        <item>أعلى الوسط</item>
+        <item>أعلى اليمين</item>
+        <item>يسار الوسط</item>
+        <item>وسط الشاشة</item>
+        <item>يمين الوسط</item>
+        <item>أسفل اليسار</item>
+        <item>أسفل الوسط</item>
+        <item>أسفل اليمين</item>
+    </string-array>
 </resources>

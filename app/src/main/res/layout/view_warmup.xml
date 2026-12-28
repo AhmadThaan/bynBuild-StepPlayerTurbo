@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical">
+    <com.stepplayer.turbo.CyberCard style="@style/Neon.Card">
+        <TextView style="@style/Neon.Title" android:text="@string/warmup_title" />
+        <TextView android:id="@+id/rank" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/badge_gold"
+            android:paddingHorizontal="12dp" android:paddingVertical="4dp" android:textColor="#1A1000" android:textSize="15sp" android:textStyle="bold" />
+        <TextView android:id="@+id/xp" style="@style/Neon.Muted" android:layout_marginTop="4dp" />
+        <TextView android:id="@+id/streakDays" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FF8C00"
+            android:textSize="14sp" android:textStyle="bold" />
+        <com.stepplayer.turbo.CyberButton android:id="@+id/daily" style="@style/Neon.Button" android:text="@string/daily_start" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+            <com.stepplayer.turbo.CyberButton android:id="@+id/drillFlick" style="@style/Neon.Button.Outline" android:layout_width="0dp" android:layout_weight="1" android:layout_marginHorizontal="3dp" android:text="@string/drill_flick" />
+            <com.stepplayer.turbo.CyberButton android:id="@+id/drillTrack" style="@style/Neon.Button.Outline" android:layout_width="0dp" android:layout_weight="1" android:layout_marginHorizontal="3dp" android:text="@string/drill_track" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+            <com.stepplayer.turbo.CyberButton android:id="@+id/drillRecoil" style="@style/Neon.Button.Outline" android:layout_width="0dp" android:layout_weight="1" android:layout_marginHorizontal="3dp" android:text="@string/drill_recoil" />
+            <com.stepplayer.turbo.CyberButton android:id="@+id/drillGyro" style="@style/Neon.Button.Outline" android:layout_width="0dp" android:layout_weight="1" android:layout_marginHorizontal="3dp" android:text="@string/drill_gyro" />
+        </LinearLayout>
+        <TextView android:id="@+id/gyroNote" style="@style/Neon.Muted" android:text="@string/no_gyro_drill" android:visibility="gone" />
+    </com.stepplayer.turbo.CyberCard>
+    <com.stepplayer.turbo.CyberCard style="@style/Neon.Card">
+        <TextView style="@style/Neon.Title" android:text="@string/progress_title" />
+        <com.stepplayer.turbo.HistoryChartView android:id="@+id/history" android:layout_width="match_parent" android:layout_height="110dp"
+            android:layoutDirection="ltr" />
+        <TextView android:id="@+id/compare" style="@style/Neon.Muted" android:layout_marginTop="6dp" />
+        <TextView style="@style/Neon.Title" android:layout_marginTop="14dp" android:text="@string/weak_title" />
+        <com.stepplayer.turbo.WeakMapView android:id="@+id/weakMap" android:layout_width="180dp" android:layout_height="240dp"
+            android:layout_gravity="center_horizontal" />
+        <TextView android:id="@+id/weakText" style="@style/Neon.Muted" android:gravity="center" android:layout_marginTop="6dp" />
+        <com.stepplayer.turbo.CyberButton android:id="@+id/shareLast" style="@style/Neon.Button.Outline" android:text="@string/share_result" />
+    </com.stepplayer.turbo.CyberCard>
+    <com.stepplayer.turbo.CyberCard style="@style/Neon.Card">
+        <TextView style="@style/Neon.Title" android:text="@string/challenge_title" />
+        <com.stepplayer.turbo.CyberButton android:id="@+id/newChallenge" style="@style/Neon.Button" android:text="@string/challenge_new" />
+        <EditText android:id="@+id/codeInput" android:layout_width="match_parent" android:layout_height="48dp" android:hint="@string/code_hint"
+            android:inputType="textCapCharacters|textNoSuggestions" android:maxLength="6" android:gravity="center"
+            android:textColor="@color/text_primary" android:textColorHint="@color/text_muted" android:importantForAutofill="no" />
+        <com.stepplayer.turbo.CyberButton android:id="@+id/joinChallenge" style="@style/Neon.Button.Outline" android:text="@string/challenge_join" />
+    </com.stepplayer.turbo.CyberCard>
+</LinearLayout>
