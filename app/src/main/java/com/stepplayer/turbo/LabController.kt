@@ -1,12 +1,17 @@
 package com.stepplayer.turbo
 
 import android.content.Context
+import android.content.res.ColorStateList
+import android.graphics.Typeface
 import android.content.pm.PackageManager
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.SystemClock
+import android.text.SpannableString
+import android.text.style.RelativeSizeSpan
+import android.text.style.StyleSpan
 import android.view.View
 import com.stepplayer.turbo.databinding.PageLabBinding
 import java.util.Locale
@@ -20,6 +25,8 @@ class LabController(private val context: Context, private val ui: PageLabBinding
     private val sensors = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
     private val gyro: Sensor? = sensors.getDefaultSensor(Sensor.TYPE_GYROSCOPE)
     private val times = mutableListOf<Long>()
+    private var streak = 0
+    private var lastSound = 0L
 
     private val offset = FloatArray(3) { prefs.getFloat("gyroOffset$it", 0f) }
     private val angle = FloatArray(2)
@@ -42,6 +49,8 @@ class LabController(private val context: Context, private val ui: PageLabBinding
         setupReaction()
         setupCps()
         setupMulti()
+        ui.labSound.isChecked = prefs.getBoolean("labSound", true)
+        ui.labSound.setOnCheckedChangeListener { _, checked -> prefs.edit().putBoolean("labSound", checked).apply() }
         ui.calibrate.setOnClickListener {
             if (gyro == null) return@setOnClickListener
             calibration = mutableListOf()
@@ -57,24 +66,51 @@ class LabController(private val context: Context, private val ui: PageLabBinding
         select(0)
     }
 
+    /** اهتزاز خفيف مع كل لمسة، وصوت نقرة إن كان مفعلاً. */
+    private fun feedback() {
+        val now = SystemClock.elapsedRealtime()
+        if (ui.labSound.isChecked && now - lastSound >= 80) {
+            lastSound = now
+            Fx.click(context)
+        } else {
+            Fx.tick(context)
+        }
+    }
+
+    private fun showStreak(value: Int) {
+        streak = value
+        ui.streak.text = context.getString(R.string.lab_streak, value.toString())
+    }
+
     private fun setupReaction() {
         showBest()
+        showStreak(0)
         ui.startReaction.setOnClickListener {
             times.clear()
             ui.reactionResult.text = ""
+            ui.speedBar.progress = 0
+            showStreak(0)
+            ui.startReaction.visibility = View.GONE
             ui.reactionPad.message = context.getString(R.string.lab_wait)
             ui.reactionPad.next()
         }
+        ui.reactionPad.onTouched = { feedback() }
         ui.reactionPad.onEarly = {
+            showStreak(0)
             ui.reactionPad.message = context.getString(R.string.lab_early)
             ui.reactionPad.next()
         }
+        ui.reactionPad.onMiss = { showStreak(0) }
         ui.reactionPad.onHit = { time ->
             times.add(time)
-            Fx.tick(context)
             val best = prefs.getLong("bestReaction", 0L)
             if (best == 0L || time < best) prefs.edit().putLong("bestReaction", time).apply()
             showBest()
+            showStreak(if (time <= 500) streak + 1 else 0)
+            val color = if (time <= 350) 0xFF00F0FF.toInt() else if (time <= 500) 0xFFFF8C00.toInt() else 0xFFFF2E63.toInt()
+            ui.speedBar.progressTintList = ColorStateList.valueOf(color)
+            ui.speedBar.progress = (1000L - time).coerceIn(50L, 1000L).toInt()
+            ui.reactionResult.setTextColor(color)
             ui.reactionResult.text = context.getString(R.string.lab_current, time.toString(), times.size.toString())
             if (times.size < ROUNDS) {
                 ui.reactionPad.next()
@@ -84,6 +120,9 @@ class LabController(private val context: Context, private val ui: PageLabBinding
                     if (average <= 350) R.string.rank_super else if (average <= 500) R.string.rank_pro else R.string.rank_mid
                 )
                 ui.reactionPad.message = context.getString(R.string.lab_average, average.toString()) + "\n" + rank
+                ui.startReaction.setText(R.string.lab_again)
+                ui.startReaction.visibility = View.VISIBLE
+                Fx.success(context)
             }
         }
     }
@@ -99,6 +138,7 @@ class LabController(private val context: Context, private val ui: PageLabBinding
             ui.cpsBest.text = context.getString(R.string.lab_best, if (value == 0f) "—" else "$value CPS")
         }
         best()
+        ui.cpsPad.onTouched = { feedback() }
         ui.cpsPad.idle = context.getString(R.string.cps_start)
         ui.cpsPad.progress = { taps, left ->
             context.getString(R.string.cps_running, taps.toString(), "%.1f".format(Locale.US, left / 1000f))
@@ -128,12 +168,15 @@ class LabController(private val context: Context, private val ui: PageLabBinding
         }
         show(0)
         ui.multiPad.message = context.getString(R.string.multi_hint)
+        ui.multiPad.onTouched = { feedback() }
         ui.multiPad.onCount = { show(it) }
     }
 
     private fun stopGames() {
         ui.reactionPad.stop()
         ui.reactionPad.message = context.getString(R.string.lab_press_start)
+        ui.startReaction.setText(R.string.lab_start)
+        ui.startReaction.visibility = View.VISIBLE
         ui.cpsPad.reset()
         ui.multiPad.reset()
     }
@@ -226,10 +269,14 @@ class LabController(private val context: Context, private val ui: PageLabBinding
         return samples.all { s -> (0..2).all { abs(s[it] - mean[it]) < 0.05f } }
     }
 
+    /** عداد رقمي: اسم المحور ثم القراءة بخط كبير ثم الوحدة. */
     private fun axes(value: FloatArray?) {
         listOf(ui.axisX, ui.axisY, ui.axisZ).forEachIndexed { i, view ->
             val number = value?.let { "%+.3f".format(Locale.US, it[i]) } ?: "—"
-            view.text = "${"XYZ"[i]}\n$number\nrad/s"
+            val text = SpannableString("${"XYZ"[i]}\n$number\nrad/s")
+            text.setSpan(RelativeSizeSpan(1.5f), 2, 2 + number.length, 0)
+            text.setSpan(StyleSpan(Typeface.BOLD), 0, 2 + number.length, 0)
+            view.text = text
         }
     }
 

@@ -33,27 +33,14 @@ class CrossControls @JvmOverloads constructor(context: Context, attrs: Attribute
         if (key == null || key.startsWith("cross") || key == "moveStep") refresh()
     }
 
-    private lateinit var positionBlock: View
+    /** اللوحة العائمة تستخدم تخطيطاً أصغر (android:tag="compact"). */
+    private val compact = tag == "compact"
     private lateinit var positionText: TextView
     private lateinit var stepText: TextView
 
-    /** اللوحة العائمة تثبّت أزرار الموقع خارج منطقة التمرير حتى لا تختفي. */
-    fun detachPosition(): View {
-        removeView(positionBlock)
-        return positionBlock
-    }
-
-    /** دوائر أصغر لتظهر الألوان السبعة في صف واحد داخل اللوحة العائمة (220dp). */
-    fun compactColors() {
-        swatches.forEach { (_, swatch) ->
-            swatch.layoutParams = LayoutParams(px(22), px(22)).apply { setMargins(px(2), px(5), px(2), px(5)) }
-        }
-    }
-
     init {
         orientation = VERTICAL
-        View.inflate(context, R.layout.view_cross, this)
-        positionBlock = findViewById(R.id.positionBlock)
+        View.inflate(context, if (compact) R.layout.view_cross_compact else R.layout.view_cross, this)
         positionText = findViewById(R.id.positionText)
         stepText = findViewById(R.id.step)
         buildColors()
@@ -98,7 +85,9 @@ class CrossControls @JvmOverloads constructor(context: Context, attrs: Attribute
             val swatch = View(context)
             swatch.contentDescription = context.getString(name)
             swatch.setOnClickListener { tap { Prefs.setCrossColor(context, color) } }
-            row.addView(swatch, LayoutParams(px(34), px(34)).apply { setMargins(px(3), px(4), px(3), px(4)) })
+            val side = px(if (compact) 20 else 34)
+            val gap = if (compact) (1.5f * dp).toInt() else px(3)
+            row.addView(swatch, LayoutParams(side, side).apply { setMargins(gap, px(3), gap, px(3)) })
             swatches.add(color to swatch)
         }
     }
@@ -113,9 +102,13 @@ class CrossControls @JvmOverloads constructor(context: Context, attrs: Attribute
             holder.contentDescription = context.getString(name)
             val preview = CrosshairView(context)
             preview.shape = index
-            holder.addView(preview, FrameLayout.LayoutParams(px(28), px(28), Gravity.CENTER))
+            val inner = px(if (compact) 22 else 28)
+            holder.addView(preview, FrameLayout.LayoutParams(inner, inner, Gravity.CENTER))
             holder.setOnClickListener { tap { Prefs.setCrossShape(context, index) } }
-            row.addView(holder, LayoutParams(0, px(42), 1f).apply { setMargins(px(2), px(4), px(2), px(4)) })
+            val params = if (compact) LayoutParams(px(28), px(28)) else LayoutParams(0, px(42), 1f)
+            val gap = if (compact) (1.5f * dp).toInt() else px(2)
+            params.setMargins(gap, px(3), gap, px(3))
+            row.addView(holder, params)
             shapes.add(holder to preview)
         }
     }
@@ -162,7 +155,7 @@ class CrossControls @JvmOverloads constructor(context: Context, attrs: Attribute
                 setStroke(px(if (value == color) 3 else 1), if (value == color) 0xFFFF9A00.toInt() else 0xFF000000.toInt())
             }
             swatch.isSelected = value == color
-            swatch.scaleX = if (value == color) 1.12f else 1f
+            swatch.scaleX = if (value == color && !compact) 1.12f else 1f
             swatch.scaleY = swatch.scaleX
         }
         val selected = Prefs.crossShape(context)
@@ -178,7 +171,8 @@ class CrossControls @JvmOverloads constructor(context: Context, attrs: Attribute
         }
         findViewById<SeekBar>(R.id.size).progress = Prefs.crossSize(context)
         findViewById<TextView>(R.id.sizeText).text =
-            context.getString(R.string.size, Prefs.crossSize(context).toString())
+            if (compact) Prefs.crossSize(context).toString()
+            else context.getString(R.string.size, Prefs.crossSize(context).toString())
         positionText.text = context.getString(
             R.string.cross_position, Prefs.crossX(context).toString(), Prefs.crossY(context).toString()
         )

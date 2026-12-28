@@ -26,7 +26,7 @@
     <string name="save">حفظ</string>
     <string name="cancel">إلغاء</string>
     <string name="no_games">لم يُعثر على ألعاب مثبتة</string>
-    <string name="add_game">+ إضافة لعبة</string>
+    <string name="add_game">إضافة لعبة</string>
     <string name="no_br">لم يُعثر على ألعاب، أضف لعبتك بالزر أدناه</string>
     <string name="launch_turbo">⚡ تشغيل بتيربو</string>
     <string name="refresh_info">معدل الشاشة الآن %1$sHz · أقصى ما تدعمه %2$sHz</string>
@@ -251,4 +251,9 @@
     <string name="gyro_calibrated">✔️ تمت المعايرة والتصفير</string>
     <string name="gyro_cal_failed">تحرك الهاتف أثناء المعايرة، أعد المحاولة</string>
     <string name="hud_opacity">شفافية الخلفية: %1$s%%</string>
+    <string name="turbo_short">⚡ تيربو</string>
+    <string name="cross_reset_short">توسيط</string>
+    <string name="lab_again">جولة جديدة</string>
+    <string name="lab_streak">🔥 السلسلة: %1$s</string>
+    <string name="lab_sound">صوت النقر</string>
 </resources>

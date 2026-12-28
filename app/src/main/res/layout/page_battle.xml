@@ -3,10 +3,8 @@
     <LinearLayout android:id="@+id/content" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="vertical" android:padding="12dp">
         <include android:id="@+id/dash" layout="@layout/view_dashboard" />
-        <LinearLayout android:id="@+id/gameCards" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:orientation="vertical" />
-        <com.stepplayer.turbo.CyberButton android:id="@+id/addGame" style="@style/Neon.Button.Outline" android:layout_marginTop="0dp"
-            android:layout_marginBottom="14dp" android:text="@string/add_game" />
+        <GridLayout android:id="@+id/gameCards" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp" android:columnCount="3" />
         <include android:id="@+id/postCard" layout="@layout/view_report" />
         <include android:id="@+id/tools" layout="@layout/view_tools" />
         <com.stepplayer.turbo.CyberCard style="@style/Neon.Card">

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+    <LinearLayout android:id="@+id/colors" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" />
+    <LinearLayout android:id="@+id/shapes" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+        <SeekBar android:id="@+id/size" android:layout_width="0dp" android:layout_height="30dp" android:layout_weight="1"
+            android:progressDrawable="@drawable/seek_track" android:thumb="@drawable/seek_thumb" android:splitTrack="false" />
+        <TextView android:id="@+id/sizeText" android:layout_width="28dp" android:layout_height="wrap_content" android:gravity="center"
+            android:textColor="@color/text_primary" android:textSize="11sp" />
+    </LinearLayout>
+    <TextView android:id="@+id/positionText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:visibility="gone" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layoutDirection="ltr">
+        <com.stepplayer.turbo.CyberButton android:id="@+id/left" android:tag="outline" android:layout_width="0dp" android:layout_height="32dp"
+            android:layout_weight="1" android:gravity="center" android:text="◀" android:textSize="10sp" />
+        <com.stepplayer.turbo.CyberButton android:id="@+id/up" android:tag="outline" android:layout_width="0dp" android:layout_height="32dp"
+            android:layout_weight="1" android:gravity="center" android:text="▲" android:textSize="10sp" />
+        <com.stepplayer.turbo.CyberButton android:id="@+id/down" android:tag="outline" android:layout_width="0dp" android:layout_height="32dp"
+            android:layout_weight="1" android:gravity="center" android:text="▼" android:textSize="10sp" />
+        <com.stepplayer.turbo.CyberButton android:id="@+id/right" android:tag="outline" android:layout_width="0dp" android:layout_height="32dp"
+            android:layout_weight="1" android:gravity="center" android:text="▶" android:textSize="10sp" />
+        <com.stepplayer.turbo.CyberButton android:id="@+id/step" android:tag="outline" android:layout_width="0dp" android:layout_height="32dp"
+            android:layout_weight="1" android:gravity="center" android:text="" android:textSize="10sp" android:textDirection="ltr" />
+        <com.stepplayer.turbo.CyberButton android:id="@+id/center" android:tag="primary" android:layout_width="0dp" android:layout_height="32dp"
+            android:layout_weight="1.5" android:gravity="center" android:text="@string/cross_reset_short" android:textSize="10sp" />
+    </LinearLayout>
+</merge>

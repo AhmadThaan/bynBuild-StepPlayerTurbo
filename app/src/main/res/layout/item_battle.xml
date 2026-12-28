@@ -1,15 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.stepplayer.turbo.CyberCard xmlns:android="http://schemas.android.com/apk/res/android" style="@style/Neon.Card"
-    android:orientation="horizontal" android:gravity="center_vertical" android:padding="10dp" android:layout_marginBottom="8dp">
-    <ImageView android:id="@+id/icon" android:layout_width="44dp" android:layout_height="44dp" android:importantForAccessibility="no" />
-    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-        android:layout_marginHorizontal="10dp" android:orientation="vertical">
-        <TextView android:id="@+id/name" style="@style/Neon.Title" android:layout_marginBottom="0dp" android:textSize="14sp"
-            android:maxLines="1" android:ellipsize="end" />
-        <TextView android:id="@+id/edition" style="@style/Neon.Muted" android:textSize="11sp" android:maxLines="2"
-            android:ellipsize="end" />
-    </LinearLayout>
-    <com.stepplayer.turbo.CyberButton android:id="@+id/launch" style="@style/Neon.Button" android:layout_width="wrap_content"
-        android:layout_height="40dp" android:layout_marginTop="0dp" android:paddingHorizontal="12dp" android:textSize="12sp"
-        android:text="@string/launch_turbo" />
+<com.stepplayer.turbo.CyberCard xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent"
+    android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center_horizontal" android:padding="8dp">
+    <ImageView android:id="@+id/icon" android:layout_width="42dp" android:layout_height="42dp" android:importantForAccessibility="no" />
+    <TextView android:id="@+id/name" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp"
+        android:gravity="center" android:singleLine="true" android:ellipsize="end" android:textColor="@color/text_primary" android:textSize="11sp" />
+    <com.stepplayer.turbo.CyberButton android:id="@+id/launch" android:tag="primary" android:layout_width="match_parent" android:layout_height="30dp"
+        android:layout_marginTop="6dp" android:gravity="center" android:text="@string/turbo_short" android:textSize="11sp" android:textStyle="bold" />
 </com.stepplayer.turbo.CyberCard>

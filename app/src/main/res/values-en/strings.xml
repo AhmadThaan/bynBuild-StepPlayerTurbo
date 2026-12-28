@@ -25,7 +25,7 @@
     <string name="save">Save</string>
     <string name="cancel">Cancel</string>
     <string name="no_games">No installed games found</string>
-    <string name="add_game">+ Add game</string>
+    <string name="add_game">Add game</string>
     <string name="no_br">No games found, add yours below</string>
     <string name="launch_turbo">⚡ Launch with Turbo</string>
     <string name="refresh_info">Current refresh rate %1$sHz · maximum %2$sHz</string>
@@ -250,4 +250,9 @@
     <string name="gyro_calibrated">✔️ Calibrated and reset</string>
     <string name="gyro_cal_failed">The phone moved, try again</string>
     <string name="hud_opacity">Background opacity: %1$s%%</string>
+    <string name="turbo_short">⚡ Turbo</string>
+    <string name="cross_reset_short">Reset</string>
+    <string name="lab_again">Play again</string>
+    <string name="lab_streak">🔥 Streak: %1$s</string>
+    <string name="lab_sound">Tap sound</string>
 </resources>

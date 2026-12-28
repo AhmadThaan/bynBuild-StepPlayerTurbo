@@ -25,7 +25,6 @@ import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
-import android.widget.LinearLayout
 import android.widget.SeekBar
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
@@ -263,11 +262,10 @@ class GameService : Service() {
         params.gravity = Gravity.TOP or Gravity.START
         params.x = 40
         params.y = 120
-        makeDraggable(view.stats, view.root, params)
+        makeDraggable(view.header, view.root, params)
         val background = view.root.background as CutDrawable
         val saved = Prefs.get(this).getInt("hudAlpha", 90)
         background.fillAlpha = saved / 100f
-        view.cross.compactColors()
         view.opacity.min = 30
         view.opacity.max = 100
         view.opacity.progress = saved
@@ -298,9 +296,8 @@ class GameService : Service() {
             prefs.edit().putBoolean("cross", enable).apply()
             apply()
         }
-        view.positionHolder.addView(view.cross.detachPosition(), 0)
         view.hudAdjust.setOnClickListener {
-            if (view.adjust.visibility == View.VISIBLE) closeAdjust(view) else openAdjust(view, params)
+            if (view.crossPanel.visibility == View.VISIBLE) closeAdjust(view) else openAdjust(view, params)
         }
         view.hudMin.setOnClickListener {
             Prefs.get(this).edit().putBoolean("hudMini", true).apply()
@@ -317,24 +314,20 @@ class GameService : Service() {
     }
 
     private fun closeAdjust(view: ViewHudBinding) {
-        view.adjust.visibility = View.GONE
-        view.root.orientation = LinearLayout.VERTICAL
+        view.crossPanel.visibility = View.GONE
     }
 
-    /** في الوضع الأفقي تُعرض الإعدادات بجانب اللوحة، وأزرار الموقع ثابتة دائماً. */
+    /** نافذة ضيقة: ارتفاعها الكلي لا يتجاوز 65% من الشاشة، وما زاد يُمرَّر. */
     private fun openAdjust(view: ViewHudBinding, params: WindowManager.LayoutParams) {
         val screen = Resources.getSystem().displayMetrics
         fun px(dp: Int) = (dp * screen.density).toInt()
-        val landscape = screen.widthPixels > screen.heightPixels
-        view.root.orientation = if (landscape) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
-        val width = View.MeasureSpec.makeMeasureSpec(px(220), View.MeasureSpec.EXACTLY)
+        val width = View.MeasureSpec.makeMeasureSpec(px(212), View.MeasureSpec.EXACTLY)
         val free = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
-        listOf(view.main, view.cross, view.positionHolder).forEach { it.measure(width, free) }
-        // ارتفاع النافذة كلها لا يتجاوز 80% من الشاشة
-        val room = screen.heightPixels * 8 / 10 - px(16) - view.positionHolder.measuredHeight -
-            if (landscape) 0 else view.main.measuredHeight
-        view.crossPanel.layoutParams.height = minOf(view.cross.measuredHeight, maxOf(room, px(48)))
-        view.adjust.visibility = View.VISIBLE
+        view.main.measure(width, free)
+        view.options.measure(width, free)
+        val room = screen.heightPixels * 65 / 100 - px(16) - view.main.measuredHeight
+        view.crossPanel.layoutParams.height = minOf(view.options.measuredHeight, maxOf(room, px(48)))
+        view.crossPanel.visibility = View.VISIBLE
         // إبقاء النافذة كاملة داخل الشاشة
         view.root.measure(free, free)
         params.x = params.x.coerceAtMost(screen.widthPixels - view.root.measuredWidth).coerceAtLeast(0)

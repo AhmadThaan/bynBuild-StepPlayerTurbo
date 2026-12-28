@@ -8,7 +8,11 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import android.view.LayoutInflater
-import android.widget.TextView
+import android.graphics.Outline
+import android.view.View
+import android.view.ViewOutlineProvider
+import android.widget.GridLayout
+import com.stepplayer.turbo.databinding.ItemAddGameBinding
 import com.stepplayer.turbo.databinding.ItemBattleBinding
 import com.stepplayer.turbo.databinding.PageBattleBinding
 
@@ -32,7 +36,6 @@ class BattleController(
 
     init {
         ui.btnRefresh.setOnClickListener { Ads.tap(context) { onAction(); openDisplaySettings() } }
-        ui.addGame.setOnClickListener { Ads.tap(context) { pickManual() } }
     }
 
     fun start() {
@@ -49,6 +52,19 @@ class BattleController(
 
     fun showGames(apps: List<AppEntry>) {
         ui.gameCards.removeAllViews()
+        val density = context.resources.displayMetrics.density
+        val inflater = LayoutInflater.from(context)
+        // خانة شبكة: ثلث العرض، وبنفس ارتفاع جاراتها
+        fun place(view: View) {
+            val params = GridLayout.LayoutParams(
+                GridLayout.spec(GridLayout.UNDEFINED, GridLayout.FILL),
+                GridLayout.spec(GridLayout.UNDEFINED, GridLayout.FILL, 1f)
+            )
+            params.width = 0
+            val margin = (3 * density).toInt()
+            params.setMargins(margin, margin, margin, margin)
+            ui.gameCards.addView(view, params)
+        }
         allApps = apps
         val manual = GameRepository.manual(context)
         val order = GameRepository.battleRoyale.keys.toList()
@@ -56,24 +72,26 @@ class BattleController(
             .sortedBy { order.indexOf(it.packageName).let { i -> if (i < 0) order.size else i } }
             .forEach { app ->
             val packageName = app.packageName
-            val edition = GameRepository.editionFor(packageName, app.label)
-                ?: if (app.isGame) R.string.game_generic else R.string.added_manual
-            val card = ItemBattleBinding.inflate(LayoutInflater.from(context), ui.gameCards, true)
+            val card = ItemBattleBinding.inflate(inflater, ui.gameCards, false)
+            card.icon.outlineProvider = object : ViewOutlineProvider() {
+                override fun getOutline(view: View, outline: Outline) =
+                    outline.setRoundRect(0, 0, view.width, view.height, 10 * density)
+            }
+            card.icon.clipToOutline = true
             card.icon.setImageDrawable(app.icon)
             card.name.text = app.label
-            card.edition.setText(edition)
             card.launch.setOnClickListener {
                 Events.launchTurbo(context, packageName)
                 Ads.tap(context) { onLaunch(packageName) }
             }
+            place(card.root)
         }
-        if (ui.gameCards.childCount == 0) {
-            ui.gameCards.addView(TextView(context).apply {
-                setText(R.string.no_br)
-                setTextColor(context.getColor(R.color.text_muted))
-                setPadding(0, 0, 0, (16 * resources.displayMetrics.density).toInt())
-            })
-        }
+        val add = ItemAddGameBinding.inflate(inflater, ui.gameCards, false).root
+        add.setOnClickListener { Ads.tap(context) { pickManual() } }
+        add.setOnTouchListener { view, event -> springTouch(view, event); false }
+        place(add)
+        // خانات فارغة حتى لا تتمدد البطاقة الوحيدة
+        for (i in ui.gameCards.childCount until 3) place(View(context))
     }
 
     private fun updateStats() {
