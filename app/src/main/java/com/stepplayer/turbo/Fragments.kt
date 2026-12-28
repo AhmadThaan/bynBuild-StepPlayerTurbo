@@ -6,7 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import com.stepplayer.turbo.databinding.PageBattleBinding
-import com.stepplayer.turbo.databinding.PageGamesBinding
+import com.stepplayer.turbo.databinding.PageLabBinding
 import com.stepplayer.turbo.databinding.PageNetworkBinding
 
 /** صفحة تعمل مؤقتاتها فقط وهي ظاهرة، وتعرض بطاقاتها بالتتابع. */
@@ -52,7 +52,7 @@ class BattleFragment : PageFragment() {
 
     override fun onViewCreated(view: View, state: Bundle?) {
         val ui = binding ?: return
-        battle = BattleController(screen, ui, { screen.turbo(it) }, { screen.pulse() })
+        battle = BattleController(screen, ui, { screen.turbo(it) }, { screen.pulse() }, { screen.loadApps() })
         tools = ToolsController(screen, ui.tools, ui.postCard.postReport)
         dash = DashboardController(screen, ui.dash)
         refreshApps()
@@ -88,52 +88,33 @@ class BattleFragment : PageFragment() {
     }
 }
 
-class GamesFragment : PageFragment() {
-    private var binding: PageGamesBinding? = null
-    private var games: GamesController? = null
-    private var tools: ToolsController? = null
-    private var dash: DashboardController? = null
+class LabFragment : PageFragment() {
+    private var binding: PageLabBinding? = null
+    private var lab: LabController? = null
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, state: Bundle?): View {
-        val view = PageGamesBinding.inflate(inflater, container, false)
+        val view = PageLabBinding.inflate(inflater, container, false)
         binding = view
         return view.root
     }
 
     override fun onViewCreated(view: View, state: Bundle?) {
-        val ui = binding ?: return
-        games = GamesController(screen, ui, { Ads.withReward(screen) { screen.turbo(null) } }, { screen.turbo(it) }, { screen.loadApps() })
-        tools = ToolsController(screen, ui.tools, ui.postCard.postReport)
-        dash = DashboardController(screen, ui.dash)
-        refreshApps()
-    }
-
-    fun refreshApps() {
-        games?.showApps(screen.apps)
-    }
-
-    fun showResult(text: String) {
-        binding?.result?.text = text
+        lab = LabController(screen, binding ?: return)
     }
 
     override fun content() = binding?.content
 
     override fun resumePage() {
-        tools?.start()
-        dash?.start()
+        lab?.start()
     }
 
     override fun pausePage() {
-        tools?.stop()
-        dash?.stop()
+        lab?.stop()
     }
 
     override fun onDestroyView() {
-        tools?.stop()
-        games = null
-        tools = null
-        dash?.release()
-        dash = null
+        lab?.stop()
+        lab = null
         binding = null
         super.onDestroyView()
     }

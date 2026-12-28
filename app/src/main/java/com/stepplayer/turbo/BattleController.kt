@@ -16,8 +16,10 @@ class BattleController(
     private val context: Context,
     private val ui: PageBattleBinding,
     private val onLaunch: (String) -> Unit,
-    onAction: () -> Unit
+    onAction: () -> Unit,
+    private val onManualChanged: () -> Unit
 ) {
+    private var allApps: List<AppEntry> = emptyList()
     private val handler = Handler(Looper.getMainLooper())
     private val sensitivity = SensitivityController(context, ui.sens, onAction)
 
@@ -30,8 +32,7 @@ class BattleController(
 
     init {
         ui.btnRefresh.setOnClickListener { Ads.tap(context) { onAction(); openDisplaySettings() } }
-        ui.btnConfig.setOnClickListener { Ads.tap(context) { showSoon() } }
-        ui.btnVideo.setOnClickListener { Ads.tap(context) { showSoon() } }
+        ui.addGame.setOnClickListener { Ads.tap(context) { pickManual() } }
     }
 
     fun start() {
@@ -48,11 +49,15 @@ class BattleController(
 
     fun showGames(apps: List<AppEntry>) {
         ui.gameCards.removeAllViews()
+        allApps = apps
+        val manual = GameRepository.manual(context)
         val order = GameRepository.battleRoyale.keys.toList()
-        apps.mapNotNull { app -> GameRepository.editionFor(app.packageName, app.label)?.let { app to it } }
-            .sortedBy { (app, _) -> order.indexOf(app.packageName).let { if (it < 0) order.size else it } }
-            .forEach { (app, edition) ->
+        apps.filter { it.isGame || it.packageName in manual }
+            .sortedBy { order.indexOf(it.packageName).let { i -> if (i < 0) order.size else i } }
+            .forEach { app ->
             val packageName = app.packageName
+            val edition = GameRepository.editionFor(packageName, app.label)
+                ?: if (app.isGame) R.string.game_generic else R.string.added_manual
             val card = ItemBattleBinding.inflate(LayoutInflater.from(context), ui.gameCards, true)
             card.icon.setImageDrawable(app.icon)
             card.name.text = app.label
@@ -86,11 +91,24 @@ class BattleController(
         }
     }
 
-    private fun showSoon() {
-        // TODO: عند تجهيز ملف الأداء أو رابط الشرح استبدل هذه الرسالة بالوظيفة الفعلية.
+    private fun pickManual() {
+        val candidates = allApps.filter { !it.isGame }
+        if (candidates.isEmpty()) return
+        val selected = GameRepository.manual(context).toMutableSet()
         AlertDialog.Builder(context)
-            .setMessage(R.string.soon_msg)
-            .setPositiveButton(R.string.ok, null)
+            .setTitle(R.string.pick_games)
+            .setMultiChoiceItems(
+                candidates.map { it.label }.toTypedArray(),
+                BooleanArray(candidates.size) { candidates[it].packageName in selected }
+            ) { _, index, checked ->
+                if (checked) selected.add(candidates[index].packageName)
+                else selected.remove(candidates[index].packageName)
+            }
+            .setPositiveButton(R.string.save) { _, _ ->
+                GameRepository.saveManual(context, selected)
+                onManualChanged()
+            }
+            .setNegativeButton(R.string.cancel, null)
             .show()
     }
 }

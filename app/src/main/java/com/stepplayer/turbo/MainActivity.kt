@@ -215,7 +215,7 @@ class MainActivity : AppCompatActivity() {
             transaction.show(existing)
         } else {
             val fragment = when (id) {
-                R.id.tab_games -> GamesFragment()
+                R.id.tab_lab -> LabFragment()
                 R.id.tab_net -> NetworkFragment()
                 else -> BattleFragment()
             }
@@ -254,7 +254,6 @@ class MainActivity : AppCompatActivity() {
                 apps = loaded
                 supportFragmentManager.fragments.forEach {
                     if (it is BattleFragment) it.refreshApps()
-                    if (it is GamesFragment) it.refreshApps()
                 }
             }
         }
@@ -285,8 +284,6 @@ class MainActivity : AppCompatActivity() {
     /** تنظيف وقياس فعلي مع واجهة HUD، ثم فتح اللعبة إن حُددت. */
     fun turbo(packageName: String?) {
         runWithOverlay(BoostOverlayView.Mode.TURBO, packageName, Fx::turbo, ::turboSteps) { result ->
-            supportFragmentManager.fragments.filterIsInstance<GamesFragment>()
-                .forEach { it.showResult(result.report(this)) }
             Toast.makeText(this, getString(R.string.freed_toast, result.freedMb.toString()), Toast.LENGTH_SHORT).show()
             if (packageName != null && started) launch(packageName)
         }

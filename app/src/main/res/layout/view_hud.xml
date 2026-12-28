@@ -27,6 +27,12 @@
             <com.stepplayer.turbo.CrossControls android:id="@+id/cross" android:layout_width="match_parent"
                 android:layout_height="wrap_content" />
         </ScrollView>
-        <FrameLayout android:id="@+id/positionHolder" android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <LinearLayout android:id="@+id/positionHolder" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical">
+            <TextView android:id="@+id/opacityText" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:textColor="@color/text_muted" android:textSize="11sp" />
+            <SeekBar android:id="@+id/opacity" android:layout_width="match_parent" android:layout_height="32dp"
+                android:progressDrawable="@drawable/seek_track" android:thumb="@drawable/seek_thumb" android:splitTrack="false" />
+        </LinearLayout>
     </LinearLayout>
 </LinearLayout>

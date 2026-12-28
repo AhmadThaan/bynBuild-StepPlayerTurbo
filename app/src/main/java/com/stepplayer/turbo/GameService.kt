@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.res.Configuration
+import android.content.res.Resources
 import android.content.pm.ServiceInfo
 import android.graphics.PixelFormat
 import android.os.Build
@@ -23,16 +24,16 @@ import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
-import android.view.ViewConfiguration
 import android.view.WindowManager
 import android.widget.LinearLayout
+import android.widget.SeekBar
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import com.stepplayer.turbo.databinding.ViewHudBinding
+import com.stepplayer.turbo.databinding.ViewMiniBinding
 import java.util.Locale
 import java.util.concurrent.Executors
-import kotlin.math.abs
 
 /** خدمة اللوحة العائمة والمؤشر والتنظيف التلقائي وتسجيل الجلسة. */
 class GameService : Service() {
@@ -47,7 +48,8 @@ class GameService : Service() {
     private var sampling = false
     private var autoRunning = false
     private var messageUntil = 0L
-    private var bubble: LogoRingView? = null
+    private var mini: ViewMiniBinding? = null
+    private var lastTemp = "—"
     private var thermalRunning = false
     private var lastThermalAction = 0L
     private var lastPing: Long? = null
@@ -143,12 +145,13 @@ class GameService : Service() {
         val wantCross = prefs.getBoolean("cross", false) && overlayAllowed
         val wantAuto = prefs.getBoolean("auto", false)
         val wantThermal = prefs.getBoolean("thermal", false)
-        val mini = prefs.getBoolean("hudMini", false)
+        val small = prefs.getBoolean("hudMini", false)
 
         removeCross()
         if (wantCross) showCross()
-        if (wantHud && !mini) showHud() else removeHud()
-        if (wantHud && mini) showBubble() else removeBubble()
+        if (wantHud && !small) showHud() else removeHud()
+        if (wantHud && small) showMini() else removeMini()
+        if (wantHud) startFrames() else stopFrames()
 
         if (wantThermal && !thermalRunning) {
             thermalRunning = true
@@ -189,6 +192,7 @@ class GameService : Service() {
         if (System.currentTimeMillis() < messageUntil) return
         val tempText = temp?.let { "%.1f°".format(Locale.US, it) } ?: "—"
         lastPing = ping
+        lastTemp = tempText
         hud?.stats?.text = "RAM ${ram.toInt()}% · $tempText"
         showSecondLine()
     }
@@ -196,8 +200,8 @@ class GameService : Service() {
     private fun showSecondLine() {
         val pingText = lastPing?.let { "${it}ms" } ?: "—"
         val fpsText = if (fps > 0) "$fps" else "—"
-        val hz = Math.round(SystemStats.currentRefreshRate(this)).toString()
-        hud?.stats2?.text = getString(R.string.hud_screen, pingText, hz, fpsText)
+        hud?.stats2?.text = getString(R.string.hud_screen, fpsText, pingText)
+        mini?.miniStats?.text = "$fpsText FPS • $pingText • $lastTemp"
     }
 
     private fun checkHeat() {
@@ -259,8 +263,25 @@ class GameService : Service() {
         params.gravity = Gravity.TOP or Gravity.START
         params.x = 40
         params.y = 120
-        params.alpha = 0.9f
-        makeDraggable(view.stats, params)
+        makeDraggable(view.stats, view.root, params)
+        val background = view.root.background as CutDrawable
+        val saved = Prefs.get(this).getInt("hudAlpha", 90)
+        background.fillAlpha = saved / 100f
+        view.cross.compactColors()
+        view.opacity.min = 30
+        view.opacity.max = 100
+        view.opacity.progress = saved
+        view.opacityText.text = getString(R.string.hud_opacity, saved.toString())
+        view.opacity.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(bar: SeekBar, progress: Int, fromUser: Boolean) {
+                background.fillAlpha = progress / 100f
+                view.opacityText.text = getString(R.string.hud_opacity, progress.toString())
+                if (fromUser) Prefs.get(this@GameService).edit().putInt("hudAlpha", progress).apply()
+            }
+
+            override fun onStartTrackingTouch(bar: SeekBar) = Unit
+            override fun onStopTrackingTouch(bar: SeekBar) = Unit
+        })
         view.hudBoost.setOnClickListener {
             Fx.turbo(this)
             view.root.animate().scaleX(1.12f).scaleY(1.12f).setDuration(150)
@@ -277,7 +298,7 @@ class GameService : Service() {
             prefs.edit().putBoolean("cross", enable).apply()
             apply()
         }
-        view.positionHolder.addView(view.cross.detachPosition())
+        view.positionHolder.addView(view.cross.detachPosition(), 0)
         view.hudAdjust.setOnClickListener {
             if (view.adjust.visibility == View.VISIBLE) closeAdjust(view) else openAdjust(view, params)
         }
@@ -293,7 +314,6 @@ class GameService : Service() {
         hud = view
         hudParams = params
         showSecondLine()
-        startFrames()
     }
 
     private fun closeAdjust(view: ViewHudBinding) {
@@ -303,14 +323,15 @@ class GameService : Service() {
 
     /** في الوضع الأفقي تُعرض الإعدادات بجانب اللوحة، وأزرار الموقع ثابتة دائماً. */
     private fun openAdjust(view: ViewHudBinding, params: WindowManager.LayoutParams) {
-        val screen = resources.displayMetrics
+        val screen = Resources.getSystem().displayMetrics
         fun px(dp: Int) = (dp * screen.density).toInt()
         val landscape = screen.widthPixels > screen.heightPixels
         view.root.orientation = if (landscape) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
         val width = View.MeasureSpec.makeMeasureSpec(px(220), View.MeasureSpec.EXACTLY)
         val free = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
         listOf(view.main, view.cross, view.positionHolder).forEach { it.measure(width, free) }
-        val room = screen.heightPixels - px(64) - view.positionHolder.measuredHeight -
+        // ارتفاع النافذة كلها لا يتجاوز 80% من الشاشة
+        val room = screen.heightPixels * 8 / 10 - px(16) - view.positionHolder.measuredHeight -
             if (landscape) 0 else view.main.measuredHeight
         view.crossPanel.layoutParams.height = minOf(view.cross.measuredHeight, maxOf(room, px(48)))
         view.adjust.visibility = View.VISIBLE
@@ -340,78 +361,47 @@ class GameService : Service() {
 
     private fun stopFrames() {
         countingFrames = false
+        fps = 0
         Choreographer.getInstance().removeFrameCallback(frameCounter)
     }
 
-    /** فقاعة صغيرة قابلة للسحب تلتصق بحافة الشاشة، ولمسها يعيد اللوحة. */
-    private fun showBubble() {
-        if (bubble != null) return
-        val size = (58 * resources.displayMetrics.density).toInt()
-        val view = LogoRingView(this)
-        view.contentDescription = getString(R.string.hud_open)
-        val params = overlayParams(size, size, 0)
-        params.gravity = Gravity.TOP or Gravity.LEFT
-        params.x = 0
-        params.y = resources.displayMetrics.heightPixels / 3
-        params.alpha = 0.75f
-        val slop = ViewConfiguration.get(this).scaledTouchSlop
-        var startX = 0
-        var startY = 0
-        var touchX = 0f
-        var touchY = 0f
-        var moved = false
-        view.setOnTouchListener { _, event ->
-            when (event.actionMasked) {
-                MotionEvent.ACTION_DOWN -> {
-                    startX = params.x
-                    startY = params.y
-                    touchX = event.rawX
-                    touchY = event.rawY
-                    moved = false
-                    view.kick()
-                }
-                MotionEvent.ACTION_MOVE -> {
-                    val dx = event.rawX - touchX
-                    val dy = event.rawY - touchY
-                    if (abs(dx) > slop || abs(dy) > slop) moved = true
-                    if (moved) {
-                        params.x = startX + dx.toInt()
-                        params.y = startY + dy.toInt()
-                        windows.updateViewLayout(view, params)
-                    }
-                }
-                MotionEvent.ACTION_UP -> {
-                    if (moved) {
-                        val width = resources.displayMetrics.widthPixels
-                        params.x = if (params.x + size / 2 < width / 2) 0 else width - size
-                        windows.updateViewLayout(view, params)
-                    } else {
-                        // تأجيل الإزالة حتى ينتهي حدث اللمس
-                        main.post {
-                            Prefs.get(this).edit().putBoolean("hudMini", false).apply()
-                            apply()
-                        }
-                    }
-                }
-            }
-            true
+    /** شريط رفيع: قراءات حية مع أيقونة للتوسيع. يُسحب من منطقة النص. */
+    private fun showMini() {
+        if (mini != null) return
+        val themed = ContextThemeWrapper(this, R.style.Theme_Turbo)
+        val view = ViewMiniBinding.inflate(LayoutInflater.from(themed))
+        view.root.background = CutDrawable(this, "outline").apply {
+            fillAlpha = Prefs.get(this@GameService).getInt("hudAlpha", 90) / 100f
         }
-        windows.addView(view, params)
-        bubble = view
+        view.expand.contentDescription = getString(R.string.hud_open)
+        val params = overlayParams(
+            WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT, 0
+        )
+        params.gravity = Gravity.TOP or Gravity.LEFT
+        params.x = 40
+        params.y = 60
+        makeDraggable(view.miniStats, view.root, params)
+        view.expand.setOnClickListener {
+            Prefs.get(this).edit().putBoolean("hudMini", false).apply()
+            apply()
+        }
+        windows.addView(view.root, params)
+        mini = view
+        showSecondLine()
     }
 
-    private fun removeBubble() {
-        bubble?.let { windows.removeView(it) }
-        bubble = null
+    private fun removeMini() {
+        mini?.let { windows.removeView(it.root) }
+        mini = null
     }
 
-    private fun makeDraggable(handle: View, params: WindowManager.LayoutParams) {
+    private fun makeDraggable(handle: View, root: View, params: WindowManager.LayoutParams) {
         var startX = 0
         var startY = 0
         var touchX = 0f
         var touchY = 0f
         handle.setOnTouchListener { _, event ->
-            val root = hud?.root ?: return@setOnTouchListener false
+            if (!root.isAttachedToWindow) return@setOnTouchListener false
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     startX = params.x
@@ -430,7 +420,6 @@ class GameService : Service() {
     }
 
     private fun removeHud() {
-        stopFrames()
         hud?.let { windows.removeView(it.root) }
         hud = null
         hudParams = null
@@ -502,9 +491,10 @@ class GameService : Service() {
         sampling = false
         Prefs.get(this).unregisterOnSharedPreferenceChangeListener(crossListener)
         main.removeCallbacksAndMessages(null)
+        stopFrames()
         removeHud()
         removeCross()
-        removeBubble()
+        removeMini()
         worker.shutdownNow()
         booster.shutdown()
         super.onDestroy()

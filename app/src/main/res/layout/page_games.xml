@@ -1,18 +1,3 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent">
-    <LinearLayout android:id="@+id/content" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="vertical" android:padding="12dp">
-        <include android:id="@+id/dash" layout="@layout/view_dashboard" />
-        <com.stepplayer.turbo.TurboBarView android:id="@+id/boost" android:layout_width="match_parent" android:layout_height="64dp"
-            android:layout_marginBottom="6dp" />
-        <TextView android:id="@+id/result" style="@style/Neon.Muted" android:gravity="center" android:layout_marginBottom="2dp" />
-        <GridLayout android:id="@+id/grid" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:columnCount="4" />
-        <TextView android:id="@+id/empty" style="@style/Neon.Muted" android:gravity="center" android:padding="16dp"
-            android:text="@string/no_games" android:visibility="gone" />
-        <com.stepplayer.turbo.CyberButton android:id="@+id/add" style="@style/Neon.Button.Outline" android:layout_marginBottom="14dp"
-            android:text="@string/add_game" />
-        <include android:id="@+id/postCard" layout="@layout/view_report" />
-        <include android:id="@+id/tools" layout="@layout/view_tools" />
-    </LinearLayout>
-</ScrollView>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" />

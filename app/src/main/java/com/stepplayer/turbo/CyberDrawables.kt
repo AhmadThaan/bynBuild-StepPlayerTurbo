@@ -61,6 +61,12 @@ class CutDrawable(context: Context, private val kind: String, accent: Int? = nul
     private val dp = context.resources.displayMetrics.density
     private val primary = accent ?: Palette.primary(context)
     private val secondary = accent ?: Palette.secondary(context)
+    /** شفافية التعبئة (للنافذة العائمة). */
+    var fillAlpha = 1f
+        set(value) {
+            field = value
+            invalidateSelf()
+        }
     private val cut = (if (kind == "card") 18f else 10f) * dp
     private val path = Path()
     private var selected = false
@@ -92,6 +98,7 @@ class CutDrawable(context: Context, private val kind: String, accent: Int? = nul
         } else {
             LinearGradient(0f, 0f, 0f, h, 0xF0241A36.toInt(), 0xF00D0A16.toInt(), Shader.TileMode.CLAMP)
         }
+        fill.alpha = (fillAlpha * 255).toInt()
         canvas.drawPath(path, fill)
 
         stroke.shader = null

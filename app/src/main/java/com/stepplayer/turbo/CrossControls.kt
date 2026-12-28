@@ -43,6 +43,13 @@ class CrossControls @JvmOverloads constructor(context: Context, attrs: Attribute
         return positionBlock
     }
 
+    /** دوائر أصغر لتظهر الألوان السبعة في صف واحد داخل اللوحة العائمة (220dp). */
+    fun compactColors() {
+        swatches.forEach { (_, swatch) ->
+            swatch.layoutParams = LayoutParams(px(22), px(22)).apply { setMargins(px(2), px(5), px(2), px(5)) }
+        }
+    }
+
     init {
         orientation = VERTICAL
         View.inflate(context, R.layout.view_cross, this)

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent">
+    <LinearLayout android:id="@+id/content" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="12dp">
+        <com.stepplayer.turbo.CyberCard style="@style/Neon.Card">
+            <TextView style="@style/Neon.Title" android:text="@string/lab_aim_title" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+                <com.stepplayer.turbo.CyberButton android:id="@+id/tabReaction" style="@style/Neon.Chip" android:text="@string/lab_reaction" />
+                <com.stepplayer.turbo.CyberButton android:id="@+id/tabCps" style="@style/Neon.Chip" android:text="@string/lab_cps" />
+                <com.stepplayer.turbo.CyberButton android:id="@+id/tabMulti" style="@style/Neon.Chip" android:text="@string/lab_multi" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/panelReaction" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                <TextView android:id="@+id/reactionBest" style="@style/Neon.Muted" android:layout_marginVertical="6dp" />
+                <com.stepplayer.turbo.ReactionView android:id="@+id/reactionPad" android:layout_width="match_parent" android:layout_height="260dp" />
+                <TextView android:id="@+id/reactionResult" style="@style/Neon.Muted" android:gravity="center" android:layout_marginTop="6dp" />
+                <com.stepplayer.turbo.CyberButton android:id="@+id/startReaction" style="@style/Neon.Button" android:text="@string/lab_start" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/panelCps" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                <TextView android:id="@+id/cpsBest" style="@style/Neon.Muted" android:layout_marginVertical="6dp" />
+                <com.stepplayer.turbo.CpsView android:id="@+id/cpsPad" android:layout_width="match_parent" android:layout_height="260dp" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/panelMulti" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                <TextView android:id="@+id/multiInfo" style="@style/Neon.Muted" android:layout_marginVertical="6dp" />
+                <com.stepplayer.turbo.MultiTouchView android:id="@+id/multiPad" android:layout_width="match_parent" android:layout_height="320dp" />
+            </LinearLayout>
+        </com.stepplayer.turbo.CyberCard>
+        <com.stepplayer.turbo.CyberCard style="@style/Neon.Card">
+            <TextView style="@style/Neon.Title" android:text="@string/gyro_title" />
+            <TextView android:id="@+id/gyroStatus" style="@style/Neon.Muted" android:textStyle="bold" />
+            <com.stepplayer.turbo.GyroRadarView android:id="@+id/radar" android:layout_width="match_parent" android:layout_height="220dp" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layoutDirection="ltr">
+            <TextView android:id="@+id/axisX" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:layout_margin="3dp" android:background="#22FFFFFF" android:padding="8dp" android:gravity="center"
+                android:textColor="#00F0FF" android:textSize="13sp" android:fontFamily="monospace" android:textDirection="ltr" />
+            <TextView android:id="@+id/axisY" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:layout_margin="3dp" android:background="#22FFFFFF" android:padding="8dp" android:gravity="center"
+                android:textColor="#00F0FF" android:textSize="13sp" android:fontFamily="monospace" android:textDirection="ltr" />
+            <TextView android:id="@+id/axisZ" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:layout_margin="3dp" android:background="#22FFFFFF" android:padding="8dp" android:gravity="center"
+                android:textColor="#00F0FF" android:textSize="13sp" android:fontFamily="monospace" android:textDirection="ltr" />
+            </LinearLayout>
+            <TextView android:id="@+id/gyroDrift" style="@style/Neon.Muted" android:gravity="center" android:layout_marginTop="8dp" />
+            <TextView style="@style/Neon.Muted" android:gravity="center" android:layout_marginTop="6dp" android:text="@string/gyro_flat" />
+            <com.stepplayer.turbo.CyberButton android:id="@+id/calibrate" style="@style/Neon.Button" android:text="@string/gyro_calibrate" />
+        </com.stepplayer.turbo.CyberCard>
+    </LinearLayout>
+</ScrollView>

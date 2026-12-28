@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">Step Player Turbo</string>
-    <string name="tab_br">باتل رويال</string>
-    <string name="tab_games">كل الألعاب</string>
+    <string name="tab_br">الألعاب</string>
     <string name="tab_net">الشبكة</string>
     <string name="logo">شعار XP</string>
     <string name="menu">القائمة</string>
@@ -27,8 +26,8 @@
     <string name="save">حفظ</string>
     <string name="cancel">إلغاء</string>
     <string name="no_games">لم يُعثر على ألعاب مثبتة</string>
-    <string name="add_game">+ إضافة لعبة لم تُكتشف</string>
-    <string name="no_br">لم يُعثر على ببجي أو فري فاير أو بلود سترايك على هذا الهاتف</string>
+    <string name="add_game">+ إضافة لعبة</string>
+    <string name="no_br">لم يُعثر على ألعاب، أضف لعبتك بالزر أدناه</string>
     <string name="launch_turbo">⚡ تشغيل بتيربو</string>
     <string name="refresh_info">معدل الشاشة الآن %1$sHz · أقصى ما تدعمه %2$sHz</string>
     <string name="btn_refresh">فتح أقصى معدل تحديث للشاشة (90/120Hz)</string>
@@ -107,7 +106,7 @@
     <string name="s_net">متوسط %1$s ms · أعلى %2$s ms · تذبذب %3$s ms · فشل %4$s</string>
     <string name="na">غير متاحة</string>
     <string name="s_report">المدة: %1$s د %2$s ث\nأعلى حرارة: %3$s\nمتوسط استهلاك الرام: %4$s%%\nالشبكة: %5$s</string>
-    <string name="hud_screen">%1$s · شاشة %2$sHz · %3$sFPS</string>
+    <string name="hud_screen">FPS %1$s · Ping %2$s</string>
     <string name="hud_dim_clean">تم خفض السطوع والتنظيف</string>
     <string name="hud_clean_only">تم التنظيف (صلاحية السطوع غير ممنوحة)</string>
     <string name="hud_heat">حرارة %1$s°: %2$s</string>
@@ -214,4 +213,42 @@
     <string name="shape_chevron">سهم علوي</string>
     <string name="ed_flash">ببجي فلاش</string>
     <string name="ed_blood">Blood Strike</string>
+    <string name="tab_lab">المختبر</string>
+    <string name="game_generic">لعبة مثبتة</string>
+    <string name="added_manual">أضيفت يدوياً</string>
+    <string name="lab_aim_title">🎯 مختبر ردة الفعل واللمس</string>
+    <string name="lab_reaction">ردة الفعل</string>
+    <string name="lab_cps">سرعة النقر</string>
+    <string name="lab_multi">تعدد الأصابع</string>
+    <string name="lab_start">بدء الاختبار</string>
+    <string name="lab_press_start">اضغط \"بدء الاختبار\"</string>
+    <string name="lab_wait">انتظر ظهور الهدف...</string>
+    <string name="lab_early">مبكر! انتظر الهدف</string>
+    <string name="lab_current">الزمن الحالي: %1$s ms · %2$s/5</string>
+    <string name="lab_best">🏆 أفضل رقم: %1$s</string>
+    <string name="lab_average">متوسط 5 أهداف: %1$s ms</string>
+    <string name="rank_super">⚡ مستوى خارق</string>
+    <string name="rank_pro">🔥 محترف</string>
+    <string name="rank_mid">👍 متوسط</string>
+    <string name="cps_start">المس هنا بأسرع ما يمكن\n5 ثوانٍ تبدأ من أول لمسة</string>
+    <string name="cps_running">%1$s ضغطة · %2$s ث</string>
+    <string name="cps_result">%1$s ضغطة بالثانية\nالمجموع: %2$s</string>
+    <string name="multi_hint">ضع عدة أصابع معاً</string>
+    <string name="multi_info">الآن: %1$s · أقصى ما رُصد: %2$s\nحسب النظام: %3$s</string>
+    <string name="multi_five">5 أصابع مستقلة أو أكثر</string>
+    <string name="multi_two">إصبعان مستقلان أو أكثر</string>
+    <string name="multi_basic">لمس متعدد أساسي</string>
+    <string name="gyro_title">🧭 فاحص ومعاير الجيروسكوب</string>
+    <string name="gyro_none">❌ غير مدعوم: لا يوجد جيروسكوب في هذا الهاتف</string>
+    <string name="gyro_waiting">⏳ %1$s</string>
+    <string name="gyro_active">✅ جيروسكوب نشط: %1$s</string>
+    <string name="gyro_drift">⚠️ انحراف أثناء الثبات: %1$s rad/s</string>
+    <string name="gyro_stable">✔️ لا يوجد انحراف ملحوظ</string>
+    <string name="gyro_moving">الهاتف يتحرك · ثبّته لفحص الانحراف</string>
+    <string name="gyro_flat">قبل المعايرة ضع الهاتف على سطح مستوٍ ولا تلمسه</string>
+    <string name="gyro_calibrate">معايرة وتصفير المستشعر</string>
+    <string name="gyro_calibrating">جارٍ المعايرة... لا تحرك الهاتف</string>
+    <string name="gyro_calibrated">✔️ تمت المعايرة والتصفير</string>
+    <string name="gyro_cal_failed">تحرك الهاتف أثناء المعايرة، أعد المحاولة</string>
+    <string name="hud_opacity">شفافية الخلفية: %1$s%%</string>
 </resources>
