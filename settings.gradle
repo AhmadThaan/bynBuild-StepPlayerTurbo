@@ -10,6 +10,8 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // مستودع Appodeal ومحوّلات شبكاته
+        maven { url = uri("https://artifactory.appodeal.com/appodeal") }
     }
 }
 rootProject.name = "StepPlayerTurbo"

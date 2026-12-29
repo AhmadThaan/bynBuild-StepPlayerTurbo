@@ -23,7 +23,7 @@
         </LinearLayout>
         <FrameLayout android:id="@+id/pages" android:layout_width="match_parent" android:layout_height="0dp"
             android:layout_weight="1" />
-        <!-- بانر Start.io -->
+        <!-- بانر Appodeal -->
         <FrameLayout android:id="@+id/adContainer" android:layout_width="match_parent" android:layout_height="wrap_content" />
         <com.google.android.material.bottomnavigation.BottomNavigationView android:id="@+id/bottomNav"
             android:layout_width="match_parent" android:layout_height="wrap_content" android:background="#E6140D22"

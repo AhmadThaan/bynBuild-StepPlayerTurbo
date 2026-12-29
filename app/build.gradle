@@ -56,8 +56,20 @@ dependencies {
     implementation 'com.google.android.material:material:1.12.0'
     implementation 'androidx.fragment:fragment-ktx:1.8.5'
     implementation 'androidx.drawerlayout:drawerlayout:1.2.0'
-    // 6.0.0 غيّر واجهة التهيئة ولا يُترجم مع هذا الكود
-    implementation 'com.startapp:inapp-sdk:5.5.2'
+    // Appodeal: المكتبة الأساسية ثم محوّلات الشبكات (الإصدارات من مشروع Appodeal الرسمي التجريبي لـ 4.4.0).
+    // لا AdMob (يتطلب معرّف تطبيق AdMob) ولا Start.io (يتطلب compileSdk 37).
+    implementation 'com.appodeal.ads.sdk:core:4.4.0'
+    implementation 'com.appodeal.ads.sdk.adapters:iab:1.8.1.1'
+    implementation 'com.appodeal.ads.sdk.adapters:bidmachine:3.7.1.0'
+    implementation 'com.appodeal.ads.sdk.adapters:applovin:13.6.3.0'
+    implementation 'com.appodeal.ads.sdk.adapters:unity_ads:4.17.0.0'
+    implementation 'com.appodeal.ads.sdk.adapters:ironsource:9.4.4.0'
+    implementation 'com.appodeal.ads.sdk.adapters:vungle:7.7.4.0'
+    implementation 'com.appodeal.ads.sdk.adapters:mintegral:17.1.61.0'
+    implementation 'com.appodeal.ads.sdk.adapters:dt_exchange:8.4.6.0'
+    implementation 'com.appodeal.ads.sdk.adapters:inmobi:11.3.0.0'
+    implementation 'com.appodeal.ads.sdk.adapters:bigo_ads:5.9.0.0'
+    implementation 'com.appodeal.ads.sdk.adapters:chartboost:9.10.2.0'
 
     // Firebase: الإصدارات يحددها BoM، دون مكتبات KTX
     implementation platform('com.google.firebase:firebase-bom:35.3.0')
