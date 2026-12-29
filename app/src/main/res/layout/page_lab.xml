@@ -4,7 +4,12 @@
         android:orientation="vertical" android:padding="12dp">
         <include android:id="@+id/warmup" layout="@layout/view_warmup" />
         <com.stepplayer.turbo.CyberCard style="@style/Neon.Card">
-            <TextView style="@style/Neon.Title" android:text="@string/lab_aim_title" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+                <TextView style="@style/Neon.Title" android:layout_width="0dp" android:layout_weight="1" android:text="@string/lab_aim_title" />
+                <ImageView android:id="@+id/infoAim" android:layout_width="36dp" android:layout_height="36dp" android:padding="7dp"
+                    android:src="@drawable/ic_info" android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/info" />
+            </LinearLayout>
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
                 <com.stepplayer.turbo.CyberButton android:id="@+id/tabReaction" style="@style/Neon.Chip" android:text="@string/lab_reaction" />
                 <com.stepplayer.turbo.CyberButton android:id="@+id/tabCps" style="@style/Neon.Chip" android:text="@string/lab_cps" />
@@ -43,7 +48,12 @@
                 android:text="@string/lab_sound" android:textColor="@color/text_muted" android:textSize="12sp" />
         </com.stepplayer.turbo.CyberCard>
         <com.stepplayer.turbo.CyberCard style="@style/Neon.Card">
-            <TextView style="@style/Neon.Title" android:text="@string/gyro_title" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+                <TextView style="@style/Neon.Title" android:layout_width="0dp" android:layout_weight="1" android:text="@string/gyro_title" />
+                <ImageView android:id="@+id/infoGyro" android:layout_width="36dp" android:layout_height="36dp" android:padding="7dp"
+                    android:src="@drawable/ic_info" android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/info" />
+            </LinearLayout>
             <TextView android:id="@+id/gyroStatus" style="@style/Neon.Muted" android:textStyle="bold" />
             <com.stepplayer.turbo.GyroRadarView android:id="@+id/radar" android:layout_width="match_parent" android:layout_height="250dp" />
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layoutDirection="ltr">

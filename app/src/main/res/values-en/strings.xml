@@ -311,4 +311,10 @@
         <item>bottom center</item>
         <item>bottom right</item>
     </string-array>
+    <string name="info">Info</string>
+    <string name="link_privacy">Privacy Policy</string>
+    <string name="weak_legend">Lower ms means faster reaction • Focus on training slower zones</string>
+    <string name="info_warmup">Prepares your hand reflexes and mental focus before competitive matches, giving you an edge in fast fights while boosting your daily rank.</string>
+    <string name="info_aim">Measures and trains your finger reaction speed and hand-eye coordination in milliseconds (ms), helping you shoot and react faster than opponents.</string>
+    <string name="info_gyro">Checks motion sensor accuracy and fixes auto-drift to ensure stable aiming without unwanted camera movement during gameplay.</string>
 </resources>

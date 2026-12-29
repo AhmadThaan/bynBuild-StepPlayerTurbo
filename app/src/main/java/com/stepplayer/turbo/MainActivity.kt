@@ -140,9 +140,11 @@ class MainActivity : AppCompatActivity() {
         link(side.linkInstagram, side.iconInstagram, 0xFFFF3DF0.toInt(),
             "https://www.instagram.com/step._.player?knvt=dXc1bTNqcmZibmVj")
         link(side.linkWeb, side.iconWeb, 0xFFFF9A00.toInt(), "https://www.steply.click")
+        link(side.linkPrivacy, side.iconPrivacy, 0xFF00FFA3.toInt(),
+            "https://www.steply.click/p/privacy-policy_10.html", withAd = false)
     }
 
-    private fun link(card: View, icon: ImageView, accent: Int, url: String) {
+    private fun link(card: View, icon: ImageView, accent: Int, url: String, withAd: Boolean = true) {
         card.background = CutDrawable(this, "card", accent)
         icon.setColorFilter(accent)
         card.setOnTouchListener { view, event: MotionEvent ->
@@ -150,7 +152,7 @@ class MainActivity : AppCompatActivity() {
             false
         }
         card.setOnClickListener {
-            Ads.tap(this) {
+            val open = {
                 Fx.nav(this)
                 try {
                     startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
@@ -158,6 +160,8 @@ class MainActivity : AppCompatActivity() {
                     Toast.makeText(this, R.string.no_link_app, Toast.LENGTH_SHORT).show()
                 }
             }
+            // سياسة الخصوصية تُفتح مباشرة دون إعلان
+            if (withAd) Ads.tap(this, open) else open()
         }
     }
 

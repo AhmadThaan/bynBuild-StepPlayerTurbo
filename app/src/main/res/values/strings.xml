@@ -258,7 +258,7 @@
     <string name="lab_sound">صوت النقر</string>
     <string name="warmup_title">🔥 صالة التسخين قبل المباراة</string>
     <string name="daily_start">التمرين اليومي · 60 ثانية</string>
-    <string name="drill_flick">Flick</string>
+    <string name="drill_flick">التصويب السريع</string>
     <string name="drill_track">التتبع</string>
     <string name="drill_recoil">الارتداد</string>
     <string name="drill_gyro">الجيروسكوب</string>
@@ -279,7 +279,7 @@
     <string name="today_score">نتيجة اليوم: %1$s</string>
     <string name="vs_yesterday">اليوم: %1$s · مقارنة بالأمس: %2$s</string>
     <string name="weak_title">🗺️ خريطة نقاط الضعف</string>
-    <string name="weak_need_data">العب Flick عدة جولات لتظهر الخريطة</string>
+    <string name="weak_need_data">العب التصويب السريع عدة جولات لتظهر الخريطة</string>
     <string name="weak_none">لا توجد منطقة أضعف بوضوح</string>
     <string name="weak_zone">أنت أبطأ في %1$s بحوالي %2$s ms</string>
     <string name="challenge_title">🤝 تحدي صديق</string>
@@ -312,4 +312,10 @@
         <item>أسفل الوسط</item>
         <item>أسفل اليمين</item>
     </string-array>
+    <string name="info">معلومات</string>
+    <string name="link_privacy">سياسة الخصوصية</string>
+    <string name="weak_legend">كلما قلّ الرقم (ms) زادت سرعة استجابتك • ركّز على تدريب المناطق الأبطأ</string>
+    <string name="info_warmup">تهيئ هذه الصالة أعصاب يديك وتركيزك الذهني قبل المباريات التنافسية، مما يمنحك أفضلية في المواجهات السريعة ويرفع رتبتك مع الاستمرار اليومي.</string>
+    <string name="info_aim">يقيس ويُدرّب سرعة استجابة أصابعك وتناسقها مع العين بالملي ثانية (ms)، مما يساعدك على إطلاق النار والتحرك أسرع من خصمك.</string>
+    <string name="info_gyro">يفحص دقة مستشعر الحركة ويعالج الانحراف التلقائي (Drift) لضمان ثبات التصويب وعدم تحرك الكاميرا من تلقاء نفسها أثناء اللعب.</string>
 </resources>

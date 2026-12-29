@@ -103,6 +103,9 @@ class LabFragment : PageFragment() {
         val ui = binding ?: return
         lab = LabController(screen, ui)
         warmup = WarmupController(screen, ui.warmup)
+        ui.warmup.infoWarmup.setOnClickListener { InfoDialog.show(screen, R.string.warmup_title, R.string.info_warmup) }
+        ui.infoAim.setOnClickListener { InfoDialog.show(screen, R.string.lab_aim_title, R.string.info_aim) }
+        ui.infoGyro.setOnClickListener { InfoDialog.show(screen, R.string.gyro_title, R.string.info_gyro) }
     }
 
     override fun content() = binding?.content
