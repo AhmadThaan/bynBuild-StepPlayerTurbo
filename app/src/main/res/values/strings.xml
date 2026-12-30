@@ -320,4 +320,6 @@
     <string name="info_gyro">يفحص دقة مستشعر الحركة ويعالج الانحراف التلقائي (Drift) لضمان ثبات التصويب وعدم تحرك الكاميرا من تلقاء نفسها أثناء اللعب.</string>
     <string name="ad_choices">خيارات خصوصية الإعلانات</string>
     <string name="ad_choices_hint">تغيير موافقتك على استخدام بياناتك</string>
+    <string name="ads_report">تشخيص الإعلانات</string>
+    <string name="ads_report_copy">نسخ التقرير</string>
 </resources>

@@ -74,8 +74,10 @@ class MainActivity : AppCompatActivity() {
             Fx.success(this)
         }
         binding.topLogo.setOnClickListener { Fx.turbo(this); pulse() }
+        // ضغطة مطوّلة على الشعار: تشخيص الإعلانات
+        binding.topLogo.setOnLongClickListener { showAdsReport(); true }
         setupDrawer()
-        Ads.attach(this, binding.adContainer)
+        Ads.attach(this)
         UpdateChecker.check(this)
 
         currentTab = savedInstanceState?.getInt(KEY_TAB) ?: R.id.tab_br
@@ -92,6 +94,19 @@ class MainActivity : AppCompatActivity() {
             }
             true
         }
+    }
+
+    private fun showAdsReport() {
+        val report = Ads.report()
+        android.app.AlertDialog.Builder(this)
+            .setTitle(R.string.ads_report)
+            .setMessage(report)
+            .setPositiveButton(R.string.ads_report_copy) { _, _ ->
+                val clipboard = getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                clipboard.setPrimaryClip(android.content.ClipData.newPlainText("ads", report))
+            }
+            .setNegativeButton(R.string.ok, null)
+            .show()
     }
 
     private fun setupDrawer() {
