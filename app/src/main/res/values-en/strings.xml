@@ -321,4 +321,12 @@
     <string name="ad_choices_hint">Change how your data is used for ads</string>
     <string name="ads_report">Ads diagnostics</string>
     <string name="ads_report_copy">Copy report</string>
+    <string name="profile_light">intensive cleanup</string>
+    <string name="profile_balanced">balanced cleanup</string>
+    <string name="profile_stable">stability focus</string>
+    <string name="profile_line">Your phone: %1$sGB · Android %2$s · %3$s</string>
+    <string name="step_available">Available now: %1$s MB</string>
+    <string name="radar_freed">freed</string>
+    <string name="radar_available">available</string>
+    <string name="no_change">no measurable change</string>
 </resources>

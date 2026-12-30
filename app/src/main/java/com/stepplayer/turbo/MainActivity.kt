@@ -314,14 +314,14 @@ class MainActivity : AppCompatActivity() {
 
     /** تنظيف وقياس فعلي مع واجهة HUD، ثم فتح اللعبة إن حُددت. */
     fun turbo(packageName: String?) {
-        runWithOverlay(BoostOverlayView.Mode.TURBO, packageName, Fx::turbo, ::turboSteps) { result ->
-            Toast.makeText(this, getString(R.string.freed_toast, result.freedMb.toString()), Toast.LENGTH_SHORT).show()
+        runWithOverlay(BoostOverlayView.Mode.TURBO, packageName, Sfx.Sound.TURBO_CHARGE, ::turboSteps) { result ->
+            Toast.makeText(this, memoryLine(result), Toast.LENGTH_SHORT).show()
             if (packageName != null && started) launch(packageName)
         }
     }
 
     fun deepBoost(onReport: (String) -> Unit) {
-        runWithOverlay(BoostOverlayView.Mode.RADAR, null, Fx::charge, ::radarLines) {
+        runWithOverlay(BoostOverlayView.Mode.RADAR, null, Sfx.Sound.RADAR_PING, ::radarLines) {
             onReport(it.report(this))
         }
     }
@@ -330,10 +330,10 @@ class MainActivity : AppCompatActivity() {
         val before = SystemStats.battery(this).temperature
         val format = { t: Float? -> t?.let { "%.1f°C".format(Locale.US, it) } ?: "—" }
         var dimmed = false
-        runWithOverlay(BoostOverlayView.Mode.COOL, null, Fx::cool, { result ->
+        runWithOverlay(BoostOverlayView.Mode.COOL, null, Sfx.Sound.CRYO_COOL, { result ->
             listOf(
                 getString(R.string.step_stop, result.requested.toString()),
-                getString(R.string.step_memory, result.freedMb.toString()),
+                memoryLine(result),
                 getString(R.string.step_temp, format(before), format(SystemStats.battery(this).temperature))
             )
         }) { result ->
@@ -349,16 +349,22 @@ class MainActivity : AppCompatActivity() {
 
     private fun radarLines(result: TurboBooster.Result): List<String> {
         val apps = result.apps.take(6).map { getString(R.string.step_app, it) }
-        val rest = result.apps.size - apps.size
-        return apps +
+        val rest = result.apps.size - apps.take(3).size
+        return listOf(DeviceProfile.line(this)) + apps.take(3) +
             (if (rest > 0) listOf(getString(R.string.step_more, rest.toString())) else emptyList()) +
             getString(R.string.step_cache, (result.cacheBytes / 1024).toString()) +
-            getString(R.string.step_memory, result.freedMb.toString()) +
+            memoryLine(result) +
             (if (Build.VERSION.SDK_INT >= 34) listOf(getString(R.string.step_limit)) else emptyList())
     }
 
+    /** رقم المحرر الفعلي، وإن لم يتغير المتاح نقول ذلك بدل 0 MB. */
+    private fun memoryLine(result: TurboBooster.Result): String =
+        if (result.freedMb > 0) getString(R.string.step_memory, result.freedMb.toString())
+        else getString(R.string.step_available, result.afterMb.toString())
+
     private fun turboSteps(result: TurboBooster.Result): List<String> = listOf(
-        getString(R.string.step_memory, result.freedMb.toString()),
+        DeviceProfile.line(this),
+        memoryLine(result),
         getString(R.string.step_cache, (result.cacheBytes / 1024).toString()),
         getString(R.string.step_stop, result.requested.toString()),
         getString(R.string.step_ping, networkPing?.let { "$it ms" } ?: getString(R.string.no_reply)),
@@ -367,13 +373,13 @@ class MainActivity : AppCompatActivity() {
     )
 
     private fun runWithOverlay(
-        mode: BoostOverlayView.Mode, keep: String?, sound: (Context) -> Unit,
+        mode: BoostOverlayView.Mode, keep: String?, sound: Sfx.Sound,
         lines: (TurboBooster.Result) -> List<String>, done: (TurboBooster.Result) -> Unit
     ) {
         if (busy || executor.isShutdown) return
         busy = true
         pulse()
-        sound(this)
+        Sfx.play(this, sound)
         val cool = mode == BoostOverlayView.Mode.COOL
         val title = getString(
             when (mode) {
@@ -383,7 +389,17 @@ class MainActivity : AppCompatActivity() {
             }
         )
         binding.fxView.onStep = { Fx.tick(this) }
-        binding.fxView.begin(mode, title, SystemStats.battery(this).temperature)
+        binding.fxView.onHit = {
+            Sfx.play(this, Sfx.Sound.RADAR_TICK)
+            Fx.tick(this)
+        }
+        binding.fxView.onLock = {
+            Sfx.play(this, Sfx.Sound.TURBO_LOCK)
+            Fx.lock(this)
+        }
+        val icon = apps.firstOrNull { it.packageName == keep }?.icon
+        binding.fxView.begin(mode, title, SystemStats.battery(this).temperature, icon)
+        if (cool) watchTemperature()
         binding.frost.visibility = if (cool) View.VISIBLE else View.GONE
         if (cool) binding.frost.start()
         binding.fxOverlay.alpha = 0f
@@ -394,7 +410,7 @@ class MainActivity : AppCompatActivity() {
         executor.execute {
             val outcome = TurboBooster.boost(applicationContext, keep)
             if (mode == BoostOverlayView.Mode.TURBO) {
-                networkPing = NetworkTester.ping("1.1.1.1", 443, 1500)
+                networkPing = NetworkTester.gamePing()
                 dnsPing = NetworkTester.ping("8.8.8.8", 53, 1500)
             }
             // مهلة دنيا ليظهر الأنيميشن قبل النتائج
@@ -402,7 +418,7 @@ class MainActivity : AppCompatActivity() {
             binding.root.postDelayed({
                 if (isDestroyed) return@postDelayed
                 val duration = binding.fxView.reveal(
-                    outcome.freedMb, lines(outcome), SystemStats.battery(this).temperature
+                    outcome, lines(outcome), SystemStats.battery(this).temperature
                 )
                 binding.root.postDelayed({
                     if (isDestroyed) return@postDelayed
@@ -410,12 +426,23 @@ class MainActivity : AppCompatActivity() {
                     binding.fxView.stop()
                     binding.frost.stop()
                     busy = false
-                    Fx.success(this)
+                    Sfx.stopAll()
+                    if (mode != BoostOverlayView.Mode.TURBO) Fx.success(this)
                     Prefs.get(this).edit().putLong("lastFreed", outcome.freedMb).apply()
                     done(outcome)
                 }, duration)
             }, wait)
         }
+    }
+
+    /** يحدّث رقم الحرارة على الشاشة من قراءة البطارية الفعلية طوال التبريد. */
+    private fun watchTemperature() {
+        binding.root.postDelayed({
+            if (!isDestroyed && busy) {
+                binding.fxView.updateTemperature(SystemStats.battery(this).temperature)
+                watchTemperature()
+            }
+        }, 500)
     }
 
     private fun launch(packageName: String) {

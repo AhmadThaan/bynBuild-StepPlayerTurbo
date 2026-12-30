@@ -17,8 +17,9 @@ object TurboBooster {
         fun report(context: Context): String {
             val note = if (Build.VERSION.SDK_INT >= 34)
                 "\n" + context.getString(R.string.android14_note) else ""
+            val memory = if (freedMb > 0) "$freedMb MB" else context.getString(R.string.no_change)
             return context.getString(
-                R.string.boost_report, freedMb.toString(), beforeMb.toString(), afterMb.toString(),
+                R.string.boost_report, memory, beforeMb.toString(), afterMb.toString(),
                 totalMb.toString(), requested.toString(), (cacheBytes / 1024).toString()
             ) + note
         }
@@ -28,6 +29,7 @@ object TurboBooster {
     fun boost(context: Context, keep: String? = null): Result {
         val before = SystemStats.ram(context)
         val manager = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+        val passes = DeviceProfile.tier(before.totalMb).passes
         var requested = 0
         // أسماء تطبيقات المستخدم النشطة التي أُرسل لها طلب إيقاف (للعرض على الرادار)
         val names = mutableListOf<String>()
@@ -35,7 +37,7 @@ object TurboBooster {
             .filter { it.packageName != context.packageName && it.packageName != keep }
             .forEach {
                 try {
-                    manager.killBackgroundProcesses(it.packageName)
+                    repeat(passes) { _ -> manager.killBackgroundProcesses(it.packageName) }
                     requested++
                     if (it.flags and (ApplicationInfo.FLAG_SYSTEM or ApplicationInfo.FLAG_STOPPED) == 0) {
                         names.add(context.packageManager.getApplicationLabel(it).toString())
@@ -44,10 +46,16 @@ object TurboBooster {
                 }
             }
         var cache = 0L
+        // نُبقي ملفات آخر ساعة لأن إعلانات محمّلة وملفات مفتوحة قد تكون بينها
+        val old = System.currentTimeMillis() - 60 * 60 * 1000L
         listOfNotNull(context.cacheDir, context.externalCacheDir).forEach { dir ->
-            dir.listFiles()?.forEach { file: File ->
-                val size = file.walkBottomUp().filter { it.isFile }.sumOf { it.length() }
-                if (file.deleteRecursively()) cache += size
+            dir.walkBottomUp().filter { it != dir }.forEach { file: File ->
+                if (file.isFile && file.lastModified() < old) {
+                    val size = file.length()
+                    if (file.delete()) cache += size
+                } else if (file.isDirectory) {
+                    file.delete() // لا يُحذف إلا إن كان فارغاً
+                }
             }
         }
         try {

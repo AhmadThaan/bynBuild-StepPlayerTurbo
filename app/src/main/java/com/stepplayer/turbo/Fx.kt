@@ -17,6 +17,9 @@ object Fx {
     /** اهتزاز خفيف دون صوت لخطوات التحسين. */
     fun tick(context: Context) = vibrate(context, 12)
 
+    /** اهتزاز أقوى عند اكتمال شحن التيربو. */
+    fun lock(context: Context) = vibrate(context, 90)
+
     fun click(context: Context) = play(context, "click", 12, SfxSynth::click)
     fun nav(context: Context) = play(context, "nav", 18, SfxSynth::nav)
     fun startup(context: Context) = play(context, "startup", 60, SfxSynth::startup)

@@ -322,4 +322,12 @@
     <string name="ad_choices_hint">تغيير موافقتك على استخدام بياناتك</string>
     <string name="ads_report">تشخيص الإعلانات</string>
     <string name="ads_report_copy">نسخ التقرير</string>
+    <string name="profile_light">تنظيف مكثف</string>
+    <string name="profile_balanced">تنظيف متوازن</string>
+    <string name="profile_stable">تركيز على الثبات</string>
+    <string name="profile_line">جهازك: %1$sGB · أندرويد %2$s · %3$s</string>
+    <string name="step_available">المتاح الآن: %1$s MB</string>
+    <string name="radar_freed">محرَّرة</string>
+    <string name="radar_available">متاحة الآن</string>
+    <string name="no_change">لا تغيير ملموس</string>
 </resources>

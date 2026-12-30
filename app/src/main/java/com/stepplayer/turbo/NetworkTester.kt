@@ -26,6 +26,10 @@ object NetworkTester {
         null
     }
 
+    /** زمن اتصال TCP إلى 1.1.1.1 منفذ 53، مع بديلين إن حجبته الشبكة. */
+    fun gamePing(): Long? =
+        ping("1.1.1.1", 53, 1200) ?: ping("1.1.1.1", 443, 1200) ?: ping("8.8.8.8", 53, 1200)
+
     /** وسيط زمن 5 استعلامات DNS حقيقية عبر UDP، أو null إذا لم يرد الخادم. */
     fun dnsLatency(server: String): Long? {
         val times = mutableListOf<Long>()

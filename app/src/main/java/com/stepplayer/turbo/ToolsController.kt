@@ -138,7 +138,8 @@ class ToolsController(private val activity: MainActivity, private val ui: ViewTo
     private fun setMode(max: Boolean) {
         if (Prefs.turboMax(activity) == max) return
         Prefs.setTurboMax(activity, max)
-        Fx.turbo(activity)
+        Sfx.play(activity, if (max) Sfx.Sound.SWITCH_HEAVY else Sfx.Sound.SWITCH_SOFT)
+        Fx.tick(activity)
         activity.recreate()
     }
 

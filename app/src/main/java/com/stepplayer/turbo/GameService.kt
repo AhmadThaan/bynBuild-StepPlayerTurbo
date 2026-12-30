@@ -12,6 +12,7 @@ import android.content.res.Configuration
 import android.content.res.Resources
 import android.content.pm.ServiceInfo
 import android.graphics.PixelFormat
+import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
@@ -56,6 +57,7 @@ class GameService : Service() {
     private var frames = 0
     private var frameStart = 0L
     private var countingFrames = false
+    private var wifiLock: WifiManager.WifiLock? = null
 
     /** يعدّ إطارات الشاشة الفعلية كل ثانية. */
     private val frameCounter = object : Choreographer.FrameCallback {
@@ -146,6 +148,8 @@ class GameService : Service() {
         val wantThermal = prefs.getBoolean("thermal", false)
         val small = prefs.getBoolean("hudMini", false)
 
+        holdWifi(Session.active)
+
         removeCross()
         if (wantCross) showCross()
         if (wantHud && !small) showHud() else removeHud()
@@ -181,6 +185,24 @@ class GameService : Service() {
         if (!wantHud && !wantCross && !wantAuto && !wantThermal && !Session.active) {
             ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
             stopSelf()
+        }
+    }
+
+    /** قفل واي فاي منخفض التأخير طوال جلسة اللعب (أندرويد قد يفعّله فقط حين يعدّ التطبيق في الواجهة). */
+    @Suppress("DEPRECATION")
+    private fun holdWifi(hold: Boolean) {
+        if (!hold) {
+            wifiLock?.let { if (it.isHeld) it.release() }
+            wifiLock = null
+            return
+        }
+        if (wifiLock != null) return
+        val wifi = applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
+        val mode = if (Build.VERSION.SDK_INT >= 29) WifiManager.WIFI_MODE_FULL_LOW_LATENCY
+        else WifiManager.WIFI_MODE_FULL_HIGH_PERF
+        wifiLock = wifi.createWifiLock(mode, "StepPlayerTurbo:game").apply {
+            setReferenceCounted(false)
+            acquire()
         }
     }
 
@@ -241,7 +263,8 @@ class GameService : Service() {
             val result = TurboBooster.boost(applicationContext)
             main.post {
                 messageUntil = System.currentTimeMillis() + 3000
-                hud?.stats?.text = getString(R.string.hud_freed, result.freedMb.toString())
+                hud?.stats?.text = if (result.freedMb > 0) getString(R.string.hud_freed, result.freedMb.toString())
+                else getString(R.string.step_available, result.afterMb.toString())
             }
         }
     }
@@ -485,6 +508,7 @@ class GameService : Service() {
         Prefs.get(this).unregisterOnSharedPreferenceChangeListener(crossListener)
         main.removeCallbacksAndMessages(null)
         stopFrames()
+        holdWifi(false)
         removeHud()
         removeCross()
         removeMini()
