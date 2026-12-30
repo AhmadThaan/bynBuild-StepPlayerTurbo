@@ -1,5 +1,6 @@
 package com.stepplayer.turbo
 
+import androidx.core.view.isVisible
 import android.Manifest
 import android.content.Context
 import android.content.ActivityNotFoundException
@@ -140,6 +141,24 @@ class MainActivity : AppCompatActivity() {
         link(side.linkWeb, side.iconWeb, 0xFFFF9A00.toInt(), "https://www.steply.click")
         link(side.linkPrivacy, side.iconPrivacy, 0xFF00FFA3.toInt(),
             "https://www.steply.click/p/privacy-policy_10.html", withAd = false)
+        setupAdChoices()
+    }
+
+    /** يظهر فقط في المناطق التي تشترط إتاحة تغيير الموافقة (GDPR وقوانين الولايات الأمريكية). */
+    private fun setupAdChoices() {
+        val side = binding.side
+        side.adChoices.background = CutDrawable(this, "card", 0xFF00FFA3.toInt())
+        side.iconAdChoices.setColorFilter(0xFF00FFA3.toInt())
+        side.adChoices.setOnClickListener {
+            Fx.nav(this)
+            Ads.showPrivacyOptions(this)
+        }
+        // الحالة تُعرف بعد رد خادم الموافقة، لذا تُفحص عند كل فتح للقائمة
+        binding.drawer.addDrawerListener(object : DrawerLayout.SimpleDrawerListener() {
+            override fun onDrawerSlide(drawerView: View, slideOffset: Float) {
+                side.adChoices.isVisible = Ads.privacyOptionsRequired()
+            }
+        })
     }
 
     private fun link(card: View, icon: ImageView, accent: Int, url: String, withAd: Boolean = true) {

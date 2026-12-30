@@ -15,6 +15,10 @@ import com.appodeal.ads.Appodeal
 import com.appodeal.ads.BannerCallbacks
 import com.appodeal.ads.InterstitialCallbacks
 import com.appodeal.ads.RewardedVideoCallbacks
+import com.appodeal.consent.ConsentManager
+import com.appodeal.consent.ConsentManagerError
+import com.appodeal.consent.OnConsentFormDismissedListener
+import com.appodeal.consent.PrivacyOptionsRequirementStatus
 
 /** إعلانات Appodeal: بانر أسفل الشاشة، وإعلان بيني كل 45 ثانية، وإعلان مكافأة كل 90 ثانية. */
 object Ads {
@@ -52,6 +56,21 @@ object Ads {
         ) { errors ->
             errors?.forEach { Log.w(TAG, "init", it) }
         }
+    }
+
+    fun privacyOptionsRequired(): Boolean =
+        ConsentManager.getPrivacyOptionsRequirementStatus() == PrivacyOptionsRequirementStatus.Required
+
+    /** نافذة تغيير الموافقة، بطلب من المستخدم فقط. نافذة الموافقة الأولى تعرضها initialize تلقائياً. */
+    fun showPrivacyOptions(activity: Activity) {
+        ConsentManager.showPrivacyOptionsForm(
+            activity = activity,
+            listener = object : OnConsentFormDismissedListener {
+                override fun onConsentFormDismissed(error: ConsentManagerError?) {
+                    if (error != null) Log.w(TAG, "privacy options: ${error.localizedMessage}")
+                }
+            }
+        )
     }
 
     /** يضع البانر في مكانه أعلى شريط التنقل. */
