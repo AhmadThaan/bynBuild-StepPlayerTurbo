@@ -12,7 +12,7 @@ import android.hardware.SensorManager
 import android.widget.Toast
 import com.stepplayer.turbo.databinding.ViewWarmupBinding
 
-/** صالة التسخين. لا تستدعي الإعلانات، والساحة بملء الشاشة فوق شريط الإعلان. */
+/** صالة التسخين. لا إعلان عند الدخول أو أثناء الجولة، بل بعد إنهائها. */
 class WarmupController(private val context: Context, private val ui: ViewWarmupBinding) {
 
     private var arena: Dialog? = null
@@ -107,12 +107,17 @@ class WarmupController(private val context: Context, private val ui: ViewWarmupB
         lines.add("")
         lines.add(Warmup.weakness(context))
         val shared = code
-        AlertDialog.Builder(context)
-            .setTitle(context.getString(R.string.result_title, score.toString()))
-            .setMessage(lines.joinToString("\n"))
-            .setPositiveButton(R.string.share_result) { _, _ -> ShareCard.share(context, score, shared) }
-            .setNegativeButton(R.string.ok, null)
-            .show()
+        // مهلة قصيرة حتى لا تقع لمسات الجولة على الإعلان، ثم تظهر النتيجة بعده
+        ui.root.postDelayed({
+            Ads.tap(context) {
+                AlertDialog.Builder(context)
+                    .setTitle(context.getString(R.string.result_title, score.toString()))
+                    .setMessage(lines.joinToString("\n"))
+                    .setPositiveButton(R.string.share_result) { _, _ -> ShareCard.share(context, score, shared) }
+                    .setNegativeButton(R.string.ok, null)
+                    .show()
+            }
+        }, 800)
     }
 
     /** يعرض الرمز الجديد: ابدأ به، أو انسخه وأرسله للصديق. */

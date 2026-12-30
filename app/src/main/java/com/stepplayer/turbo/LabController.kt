@@ -18,7 +18,7 @@ import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.sqrt
 
-/** أدوات المختبر. لا تستدعي الإعلانات أبداً حتى لا تقطع التدريب. */
+/** أدوات المختبر. الدخول مباشر، والإعلان البيني بعد انتهاء الأداة فقط. */
 class LabController(private val context: Context, private val ui: PageLabBinding) : SensorEventListener {
 
     private val prefs = Prefs.get(context)
@@ -27,6 +27,8 @@ class LabController(private val context: Context, private val ui: PageLabBinding
     private val times = mutableListOf<Long>()
     private var streak = 0
     private var lastSound = 0L
+    /** true أثناء إعلان ما بعد الأداة حتى تبقى النتيجة ظاهرة بعد إغلاقه. */
+    private var keepResults = false
 
     private val offset = FloatArray(3) { prefs.getFloat("gyroOffset$it", 0f) }
     private val angle = FloatArray(2)
@@ -64,6 +66,16 @@ class LabController(private val context: Context, private val ui: PageLabBinding
         ui.gyroStatus.setTextColor(if (gyro == null) Palette.RED else Palette.GOLD)
         axes(null)
         select(0)
+    }
+
+    /** مهلة قصيرة ليرى المستخدم نتيجته ولا يضغط الإعلان بالخطأ، ثم الإعلان إن بقي في الصفحة. */
+    private fun adAfterTool(stillFinished: () -> Boolean = { true }) {
+        ui.root.postDelayed({
+            if (ui.root.isShown && stillFinished()) {
+                keepResults = true
+                Ads.tap(context) { keepResults = false }
+            }
+        }, 1200)
     }
 
     /** اهتزاز خفيف مع كل لمسة، وصوت نقرة إن كان مفعلاً. */
@@ -123,6 +135,7 @@ class LabController(private val context: Context, private val ui: PageLabBinding
                 ui.startReaction.setText(R.string.lab_again)
                 ui.startReaction.visibility = View.VISIBLE
                 Fx.success(context)
+                adAfterTool { times.size == ROUNDS }
             }
         }
     }
@@ -149,6 +162,7 @@ class LabController(private val context: Context, private val ui: PageLabBinding
             best()
             ui.cpsPad.message = context.getString(R.string.cps_result, "$cps", taps.toString())
             Fx.success(context)
+            adAfterTool()
         }
     }
 
@@ -190,7 +204,7 @@ class LabController(private val context: Context, private val ui: PageLabBinding
     fun stop() {
         sensors.unregisterListener(this)
         calibration = null
-        stopGames()
+        if (!keepResults) stopGames()
     }
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
@@ -258,6 +272,7 @@ class LabController(private val context: Context, private val ui: PageLabBinding
         angle.fill(0f)
         ui.gyroDrift.setText(R.string.gyro_calibrated)
         Fx.success(context)
+        adAfterTool()
     }
 
     private fun mean(samples: List<FloatArray>) =

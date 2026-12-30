@@ -20,14 +20,13 @@ import com.appodeal.consent.ConsentManagerError
 import com.appodeal.consent.OnConsentFormDismissedListener
 import com.appodeal.consent.PrivacyOptionsRequirementStatus
 
-/** إعلانات Appodeal: بانر أسفل الشاشة، وإعلان بيني كل 45 ثانية، وإعلان مكافأة كل 90 ثانية. */
+/** إعلانات Appodeal: بانر أسفل الشاشة، وإعلان بيني بفاصل 40 ثانية على الأقل، ومكافأة على أربع ميزات. */
 object Ads {
     private const val APP_KEY = "2e05cc305d0b7d62c42e8056a339f15a5a5fd03068a2c9ee"
 
     /** false = إعلانات حقيقية. */
     private const val TEST_ADS = false
-    private const val INTERSTITIAL_GAP = 45_000L
-    private const val REWARD_GAP = 90_000L
+    private const val INTERSTITIAL_GAP = 40_000L
     private const val TAG = "Ads"
 
     private val handler = Handler(Looper.getMainLooper())
@@ -35,7 +34,6 @@ object Ads {
     private var host: MainActivity? = null
 
     private var interstitialClosedAt = -INTERSTITIAL_GAP
-    private var rewardShownAt = -REWARD_GAP
     private var showingSince = -10_000L
 
     /** ما ينتظر إغلاق الإعلان المعروض حالياً؛ true إن ظهر الإعلان فعلاً. */
@@ -97,7 +95,8 @@ object Ads {
         showingSince = -10_000L
     }
 
-    private fun showBanner() {
+    /** يعيد إظهار البانر بعد العودة من إعلان كامل أو من تطبيق آخر. */
+    fun showBanner() {
         val activity = host ?: return
         Appodeal.show(activity, Appodeal.BANNER_VIEW)
     }
@@ -166,29 +165,30 @@ object Ads {
             return
         }
         showingSince = now
+        val previous = interstitialClosedAt
+        interstitialClosedAt = now
         onInterstitialDone = { shown ->
             onInterstitialDone = null
             showingSince = -10_000L
-            if (shown) interstitialClosedAt = SystemClock.elapsedRealtime()
+            // الفاصل يُحسب من إغلاق الإعلان؛ وإن لم يظهر لا يُحتسب
+            interstitialClosedAt = if (shown) SystemClock.elapsedRealtime() else previous
             whenResumed(activity, action)
         }
         if (!Appodeal.show(activity, Appodeal.INTERSTITIAL)) onInterstitialDone?.invoke(false)
     }
 
     /**
-     * أزرار المكافأة: إعلان إن مرّت 90 ثانية وكان جاهزاً، ولا تُنفذ الميزة إلا بعد إكماله.
-     * إذا لم تمر المدة أو لم يتوفر إعلان تُنفذ فوراً. لا تشغّل هذه الأزرار الإعلان البيني أبداً.
+     * أزرار المكافأة: إعلان عند كل ضغطة إن كان محمّلاً، ولا تُنفذ الميزة إلا بعد إكماله.
+     * إذا لم يتوفر إعلان تُنفذ فوراً. لا تشغّل هذه الأزرار الإعلان البيني أبداً.
      */
     fun withReward(activity: MainActivity, action: () -> Unit) {
         val now = SystemClock.elapsedRealtime()
         if (now - showingSince < 1500L) return
-        if (now - rewardShownAt < REWARD_GAP || !Appodeal.isLoaded(Appodeal.REWARDED_VIDEO)) {
+        if (!Appodeal.isLoaded(Appodeal.REWARDED_VIDEO)) {
             action()
             return
         }
         showingSince = now
-        val previous = rewardShownAt
-        rewardShownAt = now
         rewardEarned = false
         onRewardedDone = { shown ->
             onRewardedDone = null
@@ -202,7 +202,6 @@ object Ads {
                     }
                 }, 300)
             } else {
-                rewardShownAt = previous
                 whenResumed(activity, action)
             }
         }

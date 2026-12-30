@@ -62,20 +62,16 @@ class MainActivity : AppCompatActivity() {
 
         binding.lang.text = Lang.label(this)
         binding.lang.setOnClickListener {
-            Ads.tap(this) {
-                Lang.toggle(this)
-                // إعادة تشغيل اللوحة العائمة لتأخذ اللغة الجديدة
-                stopService(Intent(this, GameService::class.java))
-                recreate()
-            }
+            Lang.toggle(this)
+            // إعادة تشغيل اللوحة العائمة لتأخذ اللغة الجديدة
+            stopService(Intent(this, GameService::class.java))
+            recreate()
         }
         updateMute()
         binding.mute.setOnClickListener {
-            Ads.tap(this) {
-                Prefs.setMuted(this, !Prefs.muted(this))
-                updateMute()
-                Fx.success(this)
-            }
+            Prefs.setMuted(this, !Prefs.muted(this))
+            updateMute()
+            Fx.success(this)
         }
         binding.topLogo.setOnClickListener { Fx.turbo(this); pulse() }
         setupDrawer()
@@ -107,10 +103,8 @@ class MainActivity : AppCompatActivity() {
         }
         onBackPressedDispatcher.addCallback(this, back)
         binding.menu.setOnClickListener {
-            Ads.tap(this) {
-                Fx.nav(this)
-                binding.drawer.openDrawer(GravityCompat.START)
-            }
+            Fx.nav(this)
+            binding.drawer.openDrawer(GravityCompat.START)
         }
         binding.drawer.addDrawerListener(object : DrawerLayout.SimpleDrawerListener() {
             override fun onDrawerSlide(drawerView: View, slideOffset: Float) {
@@ -140,7 +134,7 @@ class MainActivity : AppCompatActivity() {
             "https://www.instagram.com/step._.player?knvt=dXc1bTNqcmZibmVj")
         link(side.linkWeb, side.iconWeb, 0xFFFF9A00.toInt(), "https://www.steply.click")
         link(side.linkPrivacy, side.iconPrivacy, 0xFF00FFA3.toInt(),
-            "https://www.steply.click/p/privacy-policy_10.html", withAd = false)
+            "https://www.steply.click/p/privacy-policy_10.html")
         setupAdChoices()
     }
 
@@ -161,7 +155,7 @@ class MainActivity : AppCompatActivity() {
         })
     }
 
-    private fun link(card: View, icon: ImageView, accent: Int, url: String, withAd: Boolean = true) {
+    private fun link(card: View, icon: ImageView, accent: Int, url: String) {
         card.background = CutDrawable(this, "card", accent)
         icon.setColorFilter(accent)
         card.setOnTouchListener { view, event: MotionEvent ->
@@ -169,16 +163,12 @@ class MainActivity : AppCompatActivity() {
             false
         }
         card.setOnClickListener {
-            val open = {
-                Fx.nav(this)
-                try {
-                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-                } catch (_: ActivityNotFoundException) {
-                    Toast.makeText(this, R.string.no_link_app, Toast.LENGTH_SHORT).show()
-                }
+            Fx.nav(this)
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+            } catch (_: ActivityNotFoundException) {
+                Toast.makeText(this, R.string.no_link_app, Toast.LENGTH_SHORT).show()
             }
-            // سياسة الخصوصية تُفتح مباشرة دون إعلان
-            if (withAd) Ads.tap(this, open) else open()
         }
     }
 
@@ -201,6 +191,11 @@ class MainActivity : AppCompatActivity() {
         finishSession()
         GameService.sync(this)
         loadApps()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        Ads.showBanner()
     }
 
     override fun onStop() {

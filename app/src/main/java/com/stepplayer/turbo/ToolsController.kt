@@ -38,7 +38,7 @@ class ToolsController(private val activity: MainActivity, private val ui: ViewTo
                 refresh()
             }
             // إظهار المؤشر أحد أزرار المكافأة، وإخفاؤه بلا إعلان
-            if (enable) Ads.withReward(activity, apply) else apply()
+            if (enable) Ads.withReward(activity, apply) else Ads.tap(activity, apply)
         }
         ui.cross.tap = { action -> Ads.tap(activity, action) }
 
@@ -49,7 +49,7 @@ class ToolsController(private val activity: MainActivity, private val ui: ViewTo
             }
             Prefs.get(activity).edit().putBoolean("hudMini", false).apply()
             if (!ui.swHud.isChecked) {
-                toggle("hud", false)
+                Ads.tap(activity) { toggle("hud", false) }
             } else {
                 ui.swHud.isChecked = false
                 Ads.withReward(activity) {

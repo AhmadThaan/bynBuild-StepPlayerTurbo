@@ -59,17 +59,20 @@ class NetworkController(
         }
         ui.pingButton.setOnClickListener {
             onAction()
-            if (running) stopPing() else Ads.withReward(context) { startPing() }
+            if (running) {
+                stopPing()
+                Ads.tap(context) {}
+            } else {
+                Ads.withReward(context) { startPing() }
+            }
         }
         ui.speedButton.setOnClickListener {
             Events.speedTest(context)
-            Ads.tap(context) {
-                onAction()
-                testSpeed()
-            }
+            onAction()
+            testSpeed()
         }
-        ui.dnsButton.setOnClickListener { Ads.tap(context) { onAction(); testDns() } }
-        ui.dnsApply.setOnClickListener { Ads.tap(context) { applyDns() } }
+        ui.dnsButton.setOnClickListener { onAction(); testDns() }
+        ui.dnsApply.setOnClickListener { applyDns() }
         stopPing()
         reset()
     }
