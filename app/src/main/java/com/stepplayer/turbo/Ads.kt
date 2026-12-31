@@ -165,7 +165,8 @@ object Ads {
         val activity = host ?: return
         if (openingDone) return
         whenResumed(activity) {
-            if (!openingDone && dialog == null) {
+            // لا تغطِّ نافذة ظاهرة مثل نافذة التحديث
+            if (!openingDone && dialog == null && activity.hasWindowFocus()) {
                 openingDone = true
                 request(activity, false) {}
             }
