@@ -43,13 +43,37 @@ class AdArt(private val dp: Float) {
     }
 
     /** خلفية #120E1A بزوايا مشطوفة وحدود نيون؛ في نمط الفيديو يدور الضوء حول الحدود. */
-    fun frame(canvas: Canvas, r: RectF, cut: Float, creative: AdCreative, time: Long) {
+    fun frame(
+        canvas: Canvas, r: RectF, cut: Float, creative: AdCreative, time: Long,
+        lightX: Float, lightY: Float, rays: Boolean
+    ) {
         val colors = creative.palette
         chamfer(r, cut, creative.frame)
         paint.style = Paint.Style.FILL
         paint.shader = null
         paint.color = 0xFF120E1A.toInt()
         canvas.drawPath(path, paint)
+        // عمق داخل الإطار: ضوء خلف الأيقونة وأشعة دوارة ولمعة تعبر السطح
+        canvas.save()
+        canvas.clipPath(path)
+        val reach = if (rays) r.width() * 0.75f else r.height() * 1.8f
+        paint.color = -1
+        paint.shader = RadialGradient(lightX, lightY, reach, alpha(colors.main, 0x55), alpha(colors.main, 0), Shader.TileMode.CLAMP)
+        canvas.drawRect(r, paint)
+        if (rays) {
+            paint.shader = RadialGradient(lightX, lightY, reach, alpha(colors.second, 0x38), alpha(colors.second, 0), Shader.TileMode.CLAMP)
+            rect.set(lightX - reach, lightY - reach, lightX + reach, lightY + reach)
+            val turn = time % 12000 * 0.03f
+            for (i in 0 until 12) canvas.drawArc(rect, turn + i * 30f, 12f, true, paint)
+        }
+        val sweep = r.left - r.width() * 0.5f + time % 3200 / 3200f * r.width() * 2f
+        paint.shader = LinearGradient(
+            sweep, r.top, sweep + r.width() * 0.22f, r.top + r.width() * 0.08f,
+            intArrayOf(0x00FFFFFF, 0x16FFFFFF, 0x00FFFFFF), null, Shader.TileMode.CLAMP
+        )
+        canvas.drawRect(r, paint)
+        paint.shader = null
+        canvas.restore()
         val border: Shader = if (creative.video) {
             SweepGradient(
                 r.centerX(), r.centerY(),
@@ -72,6 +96,70 @@ class AdArt(private val dp: Float) {
         paint.alpha = 0xFF
         canvas.drawPath(path, paint)
         paint.shader = null
+        // زوايا سميكة بأسلوب واجهات الألعاب
+        val arm = cut * 2.2f
+        paint.strokeWidth = 4 * dp
+        paint.strokeCap = Paint.Cap.SQUARE
+        paint.color = colors.main
+        canvas.drawLine(r.left, r.top + cut, r.left + cut, r.top, paint)
+        canvas.drawLine(r.left + cut, r.top, r.left + cut + arm, r.top, paint)
+        paint.color = colors.second
+        canvas.drawLine(r.right, r.bottom - cut, r.right - cut, r.bottom, paint)
+        canvas.drawLine(r.right - cut, r.bottom, r.right - cut - arm, r.bottom, paint)
+        paint.strokeCap = Paint.Cap.BUTT
+    }
+
+    /** جواهر وعملات صغيرة تطفو حول الأيقونة الكبيرة. */
+    fun treasures(canvas: Canvas, cx: Float, cy: Float, size: Float, creative: AdCreative, time: Long) {
+        val colors = creative.palette
+        val tints = intArrayOf(colors.main, colors.second, 0xFFFFD54A.toInt(), 0xFF4DD8FF.toInt())
+        paint.shader = null
+        for (i in 0 until 7) {
+            val angle = i * 0.898f + 0.35f
+            val x = cx + cos(angle) * size * 1.85f
+            val y = cy + sin(angle) * size * 1.15f + sin(time / 420.0 + i * 1.7).toFloat() * 4 * dp
+            val r = (4f + i % 3 * 1.8f) * dp
+            paint.style = Paint.Style.FILL
+            paint.color = alpha(tints[i % 4], 0x40)
+            canvas.drawCircle(x, y, r * 1.8f, paint)
+            if (i % 2 == 0) {
+                path.reset()
+                path.moveTo(x, y - r * 1.3f); path.lineTo(x + r, y); path.lineTo(x, y + r * 1.3f)
+                path.lineTo(x - r, y); path.close()
+                paint.color = tints[i % 4]
+                canvas.drawPath(path, paint)
+            } else {
+                circle(canvas, x, y, r, 0xFFFFC933.toInt())
+                circle(canvas, x, y, r * 0.55f, 0xFFFFE89A.toInt())
+            }
+        }
+    }
+
+    /** أسهم متتابعة تشير إلى الزر باتجاه القراءة. */
+    fun chevrons(canvas: Canvas, x: Float, cy: Float, rtl: Boolean, color: Int, time: Long) {
+        val step = if (rtl) -8 * dp else 8 * dp
+        val active = (time / 220 % 3).toInt()
+        paint.shader = null
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = 2.5f * dp
+        for (i in 0 until 3) {
+            paint.color = alpha(color, if (i == active) 0xFF else 0x55)
+            val tip = x + i * step
+            canvas.drawLine(tip - step * 0.6f, cy - 6 * dp, tip, cy, paint)
+            canvas.drawLine(tip, cy, tip - step * 0.6f, cy + 6 * dp, paint)
+        }
+    }
+
+    /** خلفية كبسولة لوسم الإعلان. */
+    fun pill(canvas: Canvas, r: RectF, color: Int) {
+        paint.shader = null
+        paint.style = Paint.Style.FILL
+        paint.color = 0xCC120E1A.toInt()
+        canvas.drawRoundRect(r, r.height() / 2, r.height() / 2, paint)
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = dp
+        paint.color = alpha(color, 0xAA)
+        canvas.drawRoundRect(r, r.height() / 2, r.height() / 2, paint)
     }
 
     /** زر متوهج مع لمعة تمر فوقه. */

@@ -37,8 +37,8 @@ class ToolsController(private val activity: MainActivity, private val ui: ViewTo
                 activity.pulse()
                 refresh()
             }
-            // الإظهار أداة متقدمة (5 ثوانٍ)، والإخفاء زر عام
-            if (enable) Ads.tool(activity, apply) else Ads.tap(activity, apply)
+            // الإظهار يعرض البطاقة في كل مرة، والإخفاء زر عام
+            if (enable) Ads.always(activity, apply) else Ads.tap(activity, apply)
         }
         ui.cross.tap = { action -> Ads.tap(activity, action) }
 
@@ -52,7 +52,7 @@ class ToolsController(private val activity: MainActivity, private val ui: ViewTo
                 Ads.tap(activity) { toggle("hud", false) }
             } else {
                 ui.swHud.isChecked = false
-                Ads.tool(activity) {
+                Ads.always(activity) {
                     ui.swHud.isChecked = true
                     toggle("hud", true)
                 }

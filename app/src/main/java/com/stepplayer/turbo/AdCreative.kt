@@ -37,52 +37,52 @@ class AdCreative private constructor(private val index: Int, val arabic: Boolean
             Palette(0xFFB44CFF.toInt(), 0xFFFF8C1A.toInt(), 0xFFFFFFFF.toInt())  // بنفسجي وبرتقالي
         )
 
-        private val BUTTONS_AR = listOf("اكتشف الآن ⚡", "شاهد العرض 🔥", "زيارة الرابط 🚀", "ألقِ نظرة ✨", "افتح الرابط ↗")
-        private val BUTTONS_EN = listOf("Discover ⚡", "View Offer 🔥", "Visit Link 🚀", "Take a Look ✨", "Open Link ↗")
+        private val BUTTONS_AR = listOf("اكتشف الآن ⚡", "شاهد العرض 🔥", "انطلق الآن 🚀", "ألقِ نظرة ✨", "افتح الآن 🔥")
+        private val BUTTONS_EN = listOf("Discover Now ⚡", "View Offer 🔥", "Go Now 🚀", "Take a Look ✨", "Open Now 🔥")
 
         private val ARABIC = listOf(
-            "عرض من أحد الرعاة" to "اضغط لتتعرف على ما يقدمه",
-            "فضولك يناديك؟" to "محتوى ممول ينتظر نظرتك",
-            "استراحة بين المباريات" to "تصفح إعلاناً من شركائنا",
-            "جرّب شيئاً مختلفاً" to "رابط برعاية المعلنين",
-            "ادعم Step Player" to "زيارتك للإعلان تساعد التطبيق على الاستمرار",
-            "ماذا لدى الراعي؟" to "الجواب على بعد ضغطة",
-            "وقت مستقطع!" to "ألقِ نظرة على العرض الممول",
-            "للاعبين الفضوليين" to "اكتشف صفحة أحد معلنينا",
-            "محتوى ممول جديد" to "استكشفه إن أحببت",
-            "بوابة خارجية" to "تنقلك إلى موقع المعلن",
-            "لحظة من فضلك" to "هذا الإعلان يبقي التطبيق مجانياً",
-            "هل ترى هذا؟" to "إعلان من شركائنا يستحق نظرة",
-            "خطوة نحو الجديد" to "تعرّف على عرض المعلن",
-            "طاقة إضافية للتطبيق" to "بزيارتك للراعي تدعم التطوير",
-            "رابط اليوم" to "محتوى يقدمه أحد المعلنين",
-            "انطلق واستكشف" to "صفحة ممولة خارج التطبيق",
-            "من رعاتنا" to "اضغط الزر لفتح صفحتهم",
-            "شيء للتصفح" to "إعلان ممول يفتح في المتصفح",
-            "بعد التحسين.. نظرة؟" to "عرض من أحد شركائنا",
-            "شكراً لأنك معنا" to "هذه مساحة إعلانية تدعم التطبيق"
+            "توقّف.. شاهد هذا! 👀" to "عرض من أحد رعاتنا بانتظارك",
+            "فضولك يناديك! 🔥" to "ضغطة واحدة وتعرف ما خلف الإعلان",
+            "استراحة محارب ⚔️" to "تصفح عرض شركائنا بين المباريات",
+            "جاهز لشيء مختلف؟ ⚡" to "اكتشف ما يقدمه المعلن",
+            "ادعم فريقك التقني 💪" to "زيارتك للإعلان تبقي التطبيق مستمراً",
+            "ماذا خلف البوابة؟ 🗝️" to "افتحها وشاهد صفحة الراعي",
+            "وقت مستقطع! ⏱️" to "ألقِ نظرة سريعة على العرض الممول",
+            "للاعبين الفضوليين فقط 🎮" to "اكتشف صفحة أحد معلنينا",
+            "جديد من رعاتنا ✨" to "كن أول من يلقي نظرة",
+            "بوابة إلى الخارج 🚀" to "انطلق إلى موقع المعلن",
+            "لا تمرّ دون نظرة! 👁️" to "هذا الإعلان يبقي التطبيق مجانياً",
+            "هل رأيت هذا؟ 🤔" to "إعلان من شركائنا يستحق لحظة",
+            "خطوة نحو الجديد ⚡" to "تعرّف على عرض المعلن الآن",
+            "اشحن طاقة التطبيق 🔋" to "بزيارتك للراعي تدعم التطوير",
+            "رابط اليوم 🔥" to "محتوى يقدمه أحد المعلنين",
+            "انطلق واستكشف! 🚀" to "صفحة ممولة على بعد ضغطة",
+            "رعاتنا يحيّونك 👑" to "اضغط الزر وزر صفحتهم",
+            "تصفّح شيئاً جديداً 💎" to "يفتح العرض الممول في متصفحك",
+            "جولة أخيرة قبل اللعب؟ 🎯" to "عرض سريع من أحد شركائنا",
+            "شكراً أيها البطل! 🏆" to "هذه المساحة الإعلانية تدعمنا"
         )
         private val ENGLISH = listOf(
-            "A Sponsor Offer" to "Tap to see what they offer",
-            "Feeling Curious?" to "Sponsored content is waiting",
-            "Break Between Matches" to "Browse an ad from our partners",
-            "Try Something Different" to "A link from our advertisers",
-            "Support Step Player" to "Visiting the ad helps keep the app going",
-            "What's the Sponsor Up To?" to "One tap to find out",
-            "Time Out!" to "Take a look at the sponsored offer",
-            "For Curious Gamers" to "Check out an advertiser's page",
-            "New Sponsored Content" to "Explore it if you like",
-            "External Portal" to "Takes you to the advertiser's site",
-            "One Moment" to "This ad keeps the app free",
-            "Seen This?" to "A partner ad worth a glance",
-            "Step Into Something New" to "Meet the advertiser's offer",
-            "Power Up the App" to "Visiting our sponsor supports development",
-            "Today's Link" to "Presented by an advertiser",
-            "Go Explore" to "A sponsored page outside the app",
-            "From Our Sponsors" to "Press the button to open their page",
-            "Something to Browse" to "A sponsored ad opens in your browser",
-            "Boost Done. Peek?" to "An offer from one of our partners",
-            "Thanks for Being Here" to "This ad space supports the app"
+            "Wait.. Check This Out! 👀" to "A sponsor offer is waiting for you",
+            "Curiosity Calling! 🔥" to "One tap shows what's behind this ad",
+            "Warrior's Break ⚔️" to "Browse a partner offer between matches",
+            "Ready for Something New? ⚡" to "See what the advertiser has",
+            "Back Your Turbo Team 💪" to "Visiting the ad keeps the app going",
+            "What's Behind the Gate? 🗝️" to "Open it and see the sponsor's page",
+            "Time Out! ⏱️" to "Take a quick look at this sponsored offer",
+            "Curious Gamers Only 🎮" to "Check out an advertiser's page",
+            "Fresh From Our Sponsors ✨" to "Be the first to take a look",
+            "Portal Is Open 🚀" to "Jump to the advertiser's site",
+            "Don't Scroll Past! 👁️" to "This ad keeps the app free",
+            "Seen This Yet? 🤔" to "A partner ad worth a moment",
+            "Level Into Something New ⚡" to "Meet the advertiser's offer",
+            "Power Up the App 🔋" to "Visiting our sponsor supports development",
+            "Today's Hot Link 🔥" to "Presented by an advertiser",
+            "Go Explore! 🚀" to "A sponsored page, one tap away",
+            "Our Sponsors Say Hi 👑" to "Press the button and visit their page",
+            "Browse Something New 💎" to "The sponsored offer opens in your browser",
+            "One Stop Before You Play? 🎯" to "A quick offer from a partner",
+            "Thanks, Champion! 🏆" to "This ad space supports us"
         )
 
         /** لغة التطبيق إن اختارها المستخدم من زر AR|EN، وإلا لغة الجهاز. */

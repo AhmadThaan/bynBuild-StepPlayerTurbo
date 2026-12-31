@@ -82,7 +82,7 @@ class SensitivityController(
         }
         ui.btnCopy.setOnClickListener {
             val activity = context as? MainActivity ?: return@setOnClickListener
-            Ads.tool(activity) { copy() }
+            Ads.tap(activity) { copy() }
         }
         ui.btnPreview.setOnClickListener {
             Ads.tap(context) {

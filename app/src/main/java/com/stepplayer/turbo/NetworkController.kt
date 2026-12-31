@@ -63,7 +63,7 @@ class NetworkController(
                 stopPing()
                 Ads.tap(context) {}
             } else {
-                Ads.tool(context) { startPing() }
+                Ads.tap(context) { startPing() }
             }
         }
         ui.speedButton.setOnClickListener {

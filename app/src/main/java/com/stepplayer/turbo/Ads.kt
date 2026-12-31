@@ -18,8 +18,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 
 /**
- * مدير الإعلانات المركزي: بانر ثابت، وبطاقة بينية بفاصل تهدئة (40 ثانية أو القيمة البعيدة).
- * مدد العداد: 3 ثوانٍ للأزرار العامة، 5 للأدوات، 1 لتحدي الصديق.
+ * مدير الإعلانات المركزي: بانر دائم، وبطاقة بينية بعداد 5 ثوانٍ.
+ * البطاقة محكومة بفاصل تهدئة (40 ثانية أو القيمة البعيدة) إلا في المؤشر واللوحة العائمة.
  */
 object Ads {
     private const val ROTATE = 60_000L
@@ -34,10 +34,7 @@ object Ads {
 
     private val rotate = object : Runnable {
         override fun run() {
-            banner?.let {
-                it.change()
-                it.visibility = android.view.View.VISIBLE
-            }
+            banner?.change()
             handler.postDelayed(this, ROTATE)
         }
     }
@@ -48,8 +45,6 @@ object Ads {
         host = activity
         val view = PromoBannerView(activity)
         view.onOpen = { open(activity, AdConfig.current.bannerLink) }
-        // الإغلاق يخفيه حتى التبديل التالي
-        view.onClose = { view.visibility = android.view.View.GONE }
         container.removeAllViews()
         container.addView(view, FrameLayout.LayoutParams.MATCH_PARENT, (56 * activity.resources.displayMetrics.density).toInt())
         view.change()
@@ -73,21 +68,15 @@ object Ads {
         val activity = host ?: return
         if (openingDone) return
         whenResumed(activity) {
-            if (!openingDone && dialog == null) {
-                openingDone = true
-                show(activity, 3) {}
-            }
+            if (!openingDone && dialog == null) show(activity) {}
         }
     }
 
-    /** زر عام. */
-    fun tap(context: Context, action: () -> Unit) = request(context, 3, action)
+    /** بطاقة بشرط مرور فترة التهدئة. */
+    fun tap(context: Context, action: () -> Unit) = request(context, false, action)
 
-    /** أداة أو ميزة متقدمة. */
-    fun tool(context: Context, action: () -> Unit) = request(context, 5, action)
-
-    /** تحدي صديق. */
-    fun challenge(context: Context, action: () -> Unit) = request(context, 1, action)
+    /** بطاقة في كل ضغطة دون تهدئة: إظهار المؤشر وتفعيل اللوحة العائمة. */
+    fun always(context: Context, action: () -> Unit) = request(context, true, action)
 
     /** بعد ظهور نتيجة التبريد أو تحسين الذاكرة بلحظات، إن بقي المستخدم على الشاشة. */
     fun afterResult(activity: MainActivity) {
@@ -98,19 +87,21 @@ object Ads {
         }, 1800)
     }
 
-    private fun request(context: Context, seconds: Int, action: () -> Unit) {
+    private fun request(context: Context, forced: Boolean, action: () -> Unit) {
         val activity = context as? MainActivity
         if (dialog != null) return
         val cooling = shownOnce && SystemClock.elapsedRealtime() - closedAt < AdConfig.current.cooldownMs
-        if (activity == null || activity.isFinishing || cooling) {
+        if (activity == null || activity.isFinishing || (cooling && !forced)) {
             action()
             return
         }
-        show(activity, seconds, action)
+        show(activity, action)
     }
 
-    private fun show(activity: MainActivity, seconds: Int, action: () -> Unit) {
-        val card = PromoCardView(activity, seconds)
+    private fun show(activity: MainActivity, action: () -> Unit) {
+        // أي بطاقة ظهرت تغني عن بطاقة الافتتاح، فلا تتتابع بطاقتان
+        openingDone = true
+        val card = PromoCardView(activity)
         val created = object : Dialog(activity, android.R.style.Theme_Translucent_NoTitleBar) {
             @Deprecated("Deprecated in Java")
             override fun onBackPressed() {
