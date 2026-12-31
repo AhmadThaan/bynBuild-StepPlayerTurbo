@@ -1,6 +1,5 @@
 package com.stepplayer.turbo
 
-import androidx.core.view.isVisible
 import android.Manifest
 import android.content.Context
 import android.content.ActivityNotFoundException
@@ -47,8 +46,6 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // تهيئة Appodeal (الوضع الحقيقي) قبل أي إعلان
-        Ads.init(this)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
         binding.root.background = CyberGridDrawable(this)
@@ -62,22 +59,24 @@ class MainActivity : AppCompatActivity() {
 
         binding.lang.text = Lang.label(this)
         binding.lang.setOnClickListener {
-            Lang.toggle(this)
-            // إعادة تشغيل اللوحة العائمة لتأخذ اللغة الجديدة
-            stopService(Intent(this, GameService::class.java))
-            recreate()
+            Ads.tap(this) {
+                Lang.toggle(this)
+                // إعادة تشغيل اللوحة العائمة لتأخذ اللغة الجديدة
+                stopService(Intent(this, GameService::class.java))
+                recreate()
+            }
         }
         updateMute()
         binding.mute.setOnClickListener {
-            Prefs.setMuted(this, !Prefs.muted(this))
-            updateMute()
-            Fx.success(this)
+            Ads.tap(this) {
+                Prefs.setMuted(this, !Prefs.muted(this))
+                updateMute()
+                Fx.success(this)
+            }
         }
         binding.topLogo.setOnClickListener { Fx.turbo(this); pulse() }
-        // ضغطة مطوّلة على الشعار: تشخيص الإعلانات
-        binding.topLogo.setOnLongClickListener { showAdsReport(); true }
         setupDrawer()
-        Ads.attach(this)
+        Ads.attach(this, binding.adContainer)
         UpdateChecker.check(this)
 
         currentTab = savedInstanceState?.getInt(KEY_TAB) ?: R.id.tab_br
@@ -96,19 +95,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun showAdsReport() {
-        val report = Ads.report()
-        android.app.AlertDialog.Builder(this)
-            .setTitle(R.string.ads_report)
-            .setMessage(report)
-            .setPositiveButton(R.string.ads_report_copy) { _, _ ->
-                val clipboard = getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager
-                clipboard.setPrimaryClip(android.content.ClipData.newPlainText("ads", report))
-            }
-            .setNegativeButton(R.string.ok, null)
-            .show()
-    }
-
     private fun setupDrawer() {
         var animated = false
         val back = object : OnBackPressedCallback(false) {
@@ -119,7 +105,7 @@ class MainActivity : AppCompatActivity() {
         onBackPressedDispatcher.addCallback(this, back)
         binding.menu.setOnClickListener {
             Fx.nav(this)
-            binding.drawer.openDrawer(GravityCompat.START)
+            Ads.tap(this) { binding.drawer.openDrawer(GravityCompat.START) }
         }
         binding.drawer.addDrawerListener(object : DrawerLayout.SimpleDrawerListener() {
             override fun onDrawerSlide(drawerView: View, slideOffset: Float) {
@@ -150,24 +136,6 @@ class MainActivity : AppCompatActivity() {
         link(side.linkWeb, side.iconWeb, 0xFFFF9A00.toInt(), "https://www.steply.click")
         link(side.linkPrivacy, side.iconPrivacy, 0xFF00FFA3.toInt(),
             "https://www.steply.click/p/privacy-policy_10.html")
-        setupAdChoices()
-    }
-
-    /** يظهر فقط في المناطق التي تشترط إتاحة تغيير الموافقة (GDPR وقوانين الولايات الأمريكية). */
-    private fun setupAdChoices() {
-        val side = binding.side
-        side.adChoices.background = CutDrawable(this, "card", 0xFF00FFA3.toInt())
-        side.iconAdChoices.setColorFilter(0xFF00FFA3.toInt())
-        side.adChoices.setOnClickListener {
-            Fx.nav(this)
-            Ads.showPrivacyOptions(this)
-        }
-        // الحالة تُعرف بعد رد خادم الموافقة، لذا تُفحص عند كل فتح للقائمة
-        binding.drawer.addDrawerListener(object : DrawerLayout.SimpleDrawerListener() {
-            override fun onDrawerSlide(drawerView: View, slideOffset: Float) {
-                side.adChoices.isVisible = Ads.privacyOptionsRequired()
-            }
-        })
     }
 
     private fun link(card: View, icon: ImageView, accent: Int, url: String) {
@@ -206,11 +174,6 @@ class MainActivity : AppCompatActivity() {
         finishSession()
         GameService.sync(this)
         loadApps()
-    }
-
-    override fun onResume() {
-        super.onResume()
-        Ads.showBanner()
     }
 
     override fun onStop() {
@@ -306,6 +269,7 @@ class MainActivity : AppCompatActivity() {
                     Fx.success(this)
                     Prefs.get(this).edit().putLong("lastFreed", outcome.freedMb).apply()
                     done(outcome)
+                    afterResult()
                 }
             }, wait)
         }
@@ -430,10 +394,13 @@ class MainActivity : AppCompatActivity() {
                     if (mode != BoostOverlayView.Mode.TURBO) Fx.success(this)
                     Prefs.get(this).edit().putLong("lastFreed", outcome.freedMb).apply()
                     done(outcome)
+                    if (mode != BoostOverlayView.Mode.TURBO) afterResult()
                 }, duration)
             }, wait)
         }
     }
+
+    private fun afterResult() = Ads.afterResult(this)
 
     /** يحدّث رقم الحرارة على الشاشة من قراءة البطارية الفعلية طوال التبريد. */
     private fun watchTemperature() {

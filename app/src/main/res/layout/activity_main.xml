@@ -23,12 +23,8 @@
         </LinearLayout>
         <FrameLayout android:id="@+id/pages" android:layout_width="match_parent" android:layout_height="0dp"
             android:layout_weight="1" />
-        <!-- بانر Appodeal -->
-        <FrameLayout android:id="@+id/adContainer" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:minHeight="50dp">
-            <com.appodeal.ads.BannerView android:id="@+id/appodealBannerView" android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
-        </FrameLayout>
+        <!-- البانر -->
+        <FrameLayout android:id="@+id/adContainer" android:layout_width="match_parent" android:layout_height="56dp" />
         <com.google.android.material.bottomnavigation.BottomNavigationView android:id="@+id/bottomNav"
             android:layout_width="match_parent" android:layout_height="wrap_content" android:background="#E6140D22"
             app:itemIconTint="@color/nav_tint" app:itemTextColor="@color/nav_tint"

@@ -26,10 +26,11 @@ class WarmupController(private val context: Context, private val ui: ViewWarmupB
         ui.drillTrack.setOnClickListener { practice(Drill.TRACK) }
         ui.drillRecoil.setOnClickListener { practice(Drill.RECOIL) }
         ui.drillGyro.setOnClickListener { practice(Drill.GYRO) }
-        ui.newChallenge.setOnClickListener { showCode(Warmup.newCode()) }
+        ui.newChallenge.setOnClickListener { Ads.challenge(context) { showCode(Warmup.newCode()) } }
         ui.joinChallenge.setOnClickListener {
             val typed = ui.codeInput.text.toString().trim().uppercase(java.util.Locale.ROOT)
-            if (Warmup.seed(typed) == null) toast(R.string.bad_code) else workout(typed)
+            if (Warmup.seed(typed) == null) toast(R.string.bad_code)
+            else Ads.challenge(context) { workout(typed) }
         }
         ui.shareLast.setOnClickListener {
             val score = Prefs.get(context).getInt("wuLast", -1)
@@ -79,7 +80,11 @@ class WarmupController(private val context: Context, private val ui: ViewWarmupB
         if (arena != null) return
         code = challenge
         val dialog = Dialog(context, android.R.style.Theme_Black_NoTitleBar_Fullscreen)
-        val view = ArenaView(context, drills, each, seed, { dialog.dismiss() }) { scores, zones, average ->
+        val view = ArenaView(context, drills, each, seed, {
+            // خروج من الصالة قبل إنهاء الجولة
+            dialog.dismiss()
+            Ads.tool(context) {}
+        }) { scores, zones, average ->
             // خارج دورة الرسم
             ui.root.post {
                 dialog.dismiss()
@@ -109,7 +114,7 @@ class WarmupController(private val context: Context, private val ui: ViewWarmupB
         val shared = code
         // مهلة قصيرة حتى لا تقع لمسات الجولة على الإعلان، ثم تظهر النتيجة بعده
         ui.root.postDelayed({
-            Ads.tap(context) {
+            Ads.tool(context) {
                 AlertDialog.Builder(context)
                     .setTitle(context.getString(R.string.result_title, score.toString()))
                     .setMessage(lines.joinToString("\n"))

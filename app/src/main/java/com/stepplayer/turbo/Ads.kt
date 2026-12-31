@@ -1,249 +1,185 @@
 package com.stepplayer.turbo
 
-import android.app.Activity
+import android.app.Dialog
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
-import android.util.Log
-import android.view.View
-import android.widget.Toast
+import android.view.ViewGroup
+import android.view.WindowManager
+import android.widget.FrameLayout
+import androidx.browser.customtabs.CustomTabColorSchemeParams
+import androidx.browser.customtabs.CustomTabsIntent
 import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
-import com.appodeal.ads.Appodeal
-import com.appodeal.ads.BannerCallbacks
-import com.appodeal.ads.InterstitialCallbacks
-import com.appodeal.ads.RewardedVideoCallbacks
-import com.appodeal.consent.ConsentManager
-import com.appodeal.consent.ConsentManagerError
-import com.appodeal.consent.OnConsentFormDismissedListener
-import com.appodeal.consent.PrivacyOptionsRequirementStatus
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
-/** إعلانات Appodeal: بانر أسفل الشاشة، وإعلان بيني بفاصل 40 ثانية على الأقل، ومكافأة على أربع ميزات. */
+/**
+ * مدير الإعلانات المركزي: بانر ثابت، وبطاقة بينية بفاصل تهدئة (40 ثانية أو القيمة البعيدة).
+ * مدد العداد: 3 ثوانٍ للأزرار العامة، 5 للأدوات، 1 لتحدي الصديق.
+ */
 object Ads {
-    private const val APP_KEY = "2e05cc305d0b7d62c42e8056a339f15a5a5fd03068a2c9ee"
-
-    /** false = إعلانات حقيقية. */
-    private const val TEST_ADS = false
-    private const val INTERSTITIAL_GAP = 40_000L
-    private const val TAG = "Ads"
+    private const val ROTATE = 60_000L
 
     private val handler = Handler(Looper.getMainLooper())
-    private var initialized = false
     private var host: MainActivity? = null
+    private var banner: PromoBannerView? = null
+    private var dialog: Dialog? = null
+    private var closedAt = 0L
+    private var shownOnce = false
+    private var openingDone = false
 
-    private var interstitialClosedAt = -INTERSTITIAL_GAP
-    private var showingSince = -10_000L
-
-    /** ما ينتظر إغلاق الإعلان المعروض حالياً؛ true إن ظهر الإعلان فعلاً. */
-    private var onInterstitialDone: ((Boolean) -> Unit)? = null
-    private var onRewardedDone: ((Boolean) -> Unit)? = null
-    private var rewardEarned = false
-
-    /** آخر أحداث الإعلانات، تظهر في شاشة التشخيص. */
-    private val events = ArrayDeque<String>()
-
-    private fun note(event: String) {
-        Log.d(TAG, event)
-        val time = SimpleDateFormat("HH:mm:ss", Locale.US).format(Date())
-        handler.post {
-            events.addLast("$time $event")
-            while (events.size > 30) events.removeFirst()
-        }
-    }
-
-    /** تقرير حالة Appodeal (بالإنجليزية ليسهل إرساله للدعم). */
-    fun report(): String {
-        val types = listOf(
-            "banner" to Appodeal.BANNER,
-            "interstitial" to Appodeal.INTERSTITIAL,
-            "rewarded" to Appodeal.REWARDED_VIDEO
-        )
-        val status = types.joinToString("\n") { (name, type) ->
-            "$name: initialized=${Appodeal.isInitialized(type)} loaded=${Appodeal.isLoaded(type)}"
-        }
-        val banner = host?.findViewById<View>(R.id.appodealBannerView)
-        val size = "banner view: ${banner?.width}x${banner?.height} shown=${banner?.isShown}"
-        return "$size\n" +
-            "Appodeal ${Appodeal.getVersion()} | app ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})\n" +
-            "consent: ${ConsentManager.status}\n$status\n\n" +
-            events.joinToString("\n").ifEmpty { "no events" }
-    }
-
-    /** تُستدعى من MainActivity.onCreate؛ التهيئة مرة واحدة والتخزين المسبق تلقائي. */
-    fun init(activity: Activity) {
-        if (initialized) return
-        initialized = true
-        Appodeal.setTesting(TEST_ADS)
-        // يجب تحديد مكان البانر قبل التهيئة
-        Appodeal.setBannerViewId(R.id.appodealBannerView)
-        Appodeal.setSharedAdsInstanceAcrossActivities(true)
-        setCallbacks()
-        Appodeal.initialize(
-            activity,
-            APP_KEY,
-            Appodeal.BANNER or Appodeal.INTERSTITIAL or Appodeal.REWARDED_VIDEO
-        ) { errors ->
-            note("init finished, errors=${errors?.size ?: 0}")
-            errors?.forEach { note("init error: ${it.message}") }
-            handler.post { showBanner() }
-        }
-    }
-
-    fun privacyOptionsRequired(): Boolean =
-        ConsentManager.getPrivacyOptionsRequirementStatus() == PrivacyOptionsRequirementStatus.Required
-
-    /** نافذة تغيير الموافقة، بطلب من المستخدم فقط. نافذة الموافقة الأولى تعرضها initialize تلقائياً. */
-    fun showPrivacyOptions(activity: Activity) {
-        ConsentManager.showPrivacyOptionsForm(
-            activity = activity,
-            listener = object : OnConsentFormDismissedListener {
-                override fun onConsentFormDismissed(error: ConsentManagerError?) {
-                    if (error != null) Log.w(TAG, "privacy options: ${error.localizedMessage}")
-                }
+    private val rotate = object : Runnable {
+        override fun run() {
+            banner?.let {
+                it.change()
+                it.visibility = android.view.View.VISIBLE
             }
-        )
+            handler.postDelayed(this, ROTATE)
+        }
     }
 
-    /** يعرض البانر داخل BannerView الموجود في activity_main (الطريقة الموثقة من Appodeal). */
-    fun attach(activity: MainActivity) {
+    /** يُستدعى من MainActivity.onCreate بعد ضبط الواجهة. */
+    fun attach(activity: MainActivity, container: FrameLayout) {
+        AdConfig.load(activity)
         host = activity
-        showBanner()
+        val view = PromoBannerView(activity)
+        view.onOpen = { open(activity, AdConfig.current.bannerLink) }
+        // الإغلاق يخفيه حتى التبديل التالي
+        view.onClose = { view.visibility = android.view.View.GONE }
+        container.removeAllViews()
+        container.addView(view, FrameLayout.LayoutParams.MATCH_PARENT, (56 * activity.resources.displayMetrics.density).toInt())
+        view.change()
+        banner = view
+        handler.removeCallbacks(rotate)
+        handler.postDelayed(rotate, ROTATE)
+        if (!openingDone) handler.postDelayed({ showOpening() }, 2000)
     }
 
     fun detach(activity: MainActivity) {
         if (host !== activity) return
-        host = null
         handler.removeCallbacksAndMessages(null)
-        onInterstitialDone = null
-        onRewardedDone = null
-        showingSince = -10_000L
+        dialog?.dismiss()
+        dialog = null
+        banner = null
+        host = null
     }
 
-    /** يُستدعى أيضاً بعد التهيئة وعند العودة للتطبيق، كما يوصي توثيق Appodeal. */
-    fun showBanner() {
+    /** بطاقة الافتتاح: مرة لكل تشغيل، دون شرط التهدئة. */
+    private fun showOpening() {
         val activity = host ?: return
-        val shown = Appodeal.show(activity, Appodeal.BANNER_VIEW)
-        note("banner show() = $shown")
+        if (openingDone) return
+        whenResumed(activity) {
+            if (!openingDone && dialog == null) {
+                openingDone = true
+                show(activity, 3) {}
+            }
+        }
     }
 
-    private fun setCallbacks() {
-        Appodeal.setBannerCallbacks(object : BannerCallbacks {
-            override fun onBannerLoaded(height: Int, isPrecache: Boolean) {
-                note("banner loaded")
-                handler.post { showBanner() }
-            }
+    /** زر عام. */
+    fun tap(context: Context, action: () -> Unit) = request(context, 3, action)
 
-            override fun onBannerFailedToLoad() = note("banner failed to load")
-            override fun onBannerShown() = note("banner shown")
-            override fun onBannerShowFailed() = note("banner show failed")
-            override fun onBannerClicked() = Unit
-            override fun onBannerExpired() = Unit
-        })
-        Appodeal.setInterstitialCallbacks(object : InterstitialCallbacks {
-            override fun onInterstitialClosed() {
-                handler.post { onInterstitialDone?.invoke(true) }
-            }
+    /** أداة أو ميزة متقدمة. */
+    fun tool(context: Context, action: () -> Unit) = request(context, 5, action)
 
-            override fun onInterstitialShowFailed() {
-                note("interstitial show failed")
-                handler.post { onInterstitialDone?.invoke(false) }
-            }
+    /** تحدي صديق. */
+    fun challenge(context: Context, action: () -> Unit) = request(context, 1, action)
 
-            override fun onInterstitialLoaded(isPrecache: Boolean) = note("interstitial loaded")
-            override fun onInterstitialFailedToLoad() = note("interstitial failed to load")
-            override fun onInterstitialShown() = Unit
-            override fun onInterstitialClicked() = Unit
-            override fun onInterstitialExpired() = Unit
-        })
-        Appodeal.setRewardedVideoCallbacks(object : RewardedVideoCallbacks {
-            override fun onRewardedVideoFinished(amount: Double, currency: String) {
-                handler.post { rewardEarned = true }
-            }
-
-            override fun onRewardedVideoClosed(finished: Boolean) {
-                handler.post {
-                    if (finished) rewardEarned = true
-                    onRewardedDone?.invoke(true)
-                }
-            }
-
-            override fun onRewardedVideoShowFailed() {
-                note("rewarded show failed")
-                handler.post { onRewardedDone?.invoke(false) }
-            }
-
-            override fun onRewardedVideoLoaded(isPrecache: Boolean) = note("rewarded loaded")
-            override fun onRewardedVideoFailedToLoad() = note("rewarded failed to load")
-            override fun onRewardedVideoShown() = Unit
-            override fun onRewardedVideoClicked() = Unit
-            override fun onRewardedVideoExpired() = Unit
-        })
+    /** بعد ظهور نتيجة التبريد أو تحسين الذاكرة بلحظات، إن بقي المستخدم على الشاشة. */
+    fun afterResult(activity: MainActivity) {
+        handler.postDelayed({
+            if (host === activity && activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) &&
+                activity.hasWindowFocus()
+            ) tap(activity) {}
+        }, 1800)
     }
 
-    /** ضغطة على زر عام: إعلان بيني إن مرّت المدة وكان جاهزاً، ثم ينفذ أمر الزر. */
-    fun tap(context: android.content.Context, action: () -> Unit) {
+    private fun request(context: Context, seconds: Int, action: () -> Unit) {
         val activity = context as? MainActivity
-        val now = SystemClock.elapsedRealtime()
-        // ضغطة مزدوجة قبل ظهور الإعلان
-        if (now - showingSince < 1500L) return
-        if (activity == null || now - interstitialClosedAt < INTERSTITIAL_GAP ||
-            !Appodeal.isLoaded(Appodeal.INTERSTITIAL)
-        ) {
+        if (dialog != null) return
+        val cooling = shownOnce && SystemClock.elapsedRealtime() - closedAt < AdConfig.current.cooldownMs
+        if (activity == null || activity.isFinishing || cooling) {
             action()
             return
         }
-        showingSince = now
-        val previous = interstitialClosedAt
-        interstitialClosedAt = now
-        onInterstitialDone = { shown ->
-            onInterstitialDone = null
-            showingSince = -10_000L
-            // الفاصل يُحسب من إغلاق الإعلان؛ وإن لم يظهر لا يُحتسب
-            interstitialClosedAt = if (shown) SystemClock.elapsedRealtime() else previous
+        show(activity, seconds, action)
+    }
+
+    private fun show(activity: MainActivity, seconds: Int, action: () -> Unit) {
+        val card = PromoCardView(activity, seconds)
+        val created = object : Dialog(activity, android.R.style.Theme_Translucent_NoTitleBar) {
+            @Deprecated("Deprecated in Java")
+            override fun onBackPressed() {
+                if (card.canClose) card.onClose()
+            }
+        }
+        fun finish() {
+            if (dialog !== created) return
+            dialog = null
+            shownOnce = true
+            closedAt = SystemClock.elapsedRealtime()
+            created.dismiss()
+        }
+        card.onClose = {
+            finish()
             whenResumed(activity, action)
         }
-        if (!Appodeal.show(activity, Appodeal.INTERSTITIAL)) onInterstitialDone?.invoke(false)
+        card.onOpen = {
+            finish()
+            // ينفذ أمر الزر بعد العودة من المتصفح
+            if (open(activity, AdConfig.current.cardLink)) afterReturn(activity, action) else whenResumed(activity, action)
+        }
+        created.setContentView(card, ViewGroup.LayoutParams(-1, -1))
+        created.setCancelable(false)
+        created.window?.apply {
+            setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT)
+            setBackgroundDrawableResource(android.R.color.transparent)
+        }
+        dialog = created
+        created.show()
     }
 
-    /**
-     * أزرار المكافأة: إعلان عند كل ضغطة إن كان محمّلاً، ولا تُنفذ الميزة إلا بعد إكماله.
-     * إذا لم يتوفر إعلان تُنفذ فوراً. لا تشغّل هذه الأزرار الإعلان البيني أبداً.
-     */
-    fun withReward(activity: MainActivity, action: () -> Unit) {
-        val now = SystemClock.elapsedRealtime()
-        if (now - showingSince < 1500L) return
-        if (!Appodeal.isLoaded(Appodeal.REWARDED_VIDEO)) {
-            action()
-            return
+    /** يفتح الرابط في Chrome Custom Tabs؛ لا يحدث إلا بضغطة من المستخدم على زر الإعلان. */
+    private fun open(activity: MainActivity, link: String): Boolean = try {
+        val colors = CustomTabColorSchemeParams.Builder().setToolbarColor(0xFF120E1A.toInt()).build()
+        CustomTabsIntent.Builder().setDefaultColorSchemeParams(colors).setShowTitle(true).build()
+            .launchUrl(activity, Uri.parse(link))
+        true
+    } catch (_: ActivityNotFoundException) {
+        try {
+            activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link)))
+            true
+        } catch (_: ActivityNotFoundException) {
+            android.widget.Toast.makeText(activity, R.string.no_link_app, android.widget.Toast.LENGTH_SHORT).show()
+            false
         }
-        showingSince = now
-        rewardEarned = false
-        onRewardedDone = { shown ->
-            onRewardedDone = null
-            showingSince = -10_000L
-            if (shown) {
-                // إشعار إكمال الفيديو قد يصل بعد الإغلاق بقليل
-                handler.postDelayed({
-                    whenResumed(activity) {
-                        if (rewardEarned) action()
-                        else Toast.makeText(activity, R.string.reward_incomplete, Toast.LENGTH_LONG).show()
-                    }
-                }, 300)
-            } else {
-                whenResumed(activity, action)
-            }
-        }
-        if (!Appodeal.show(activity, Appodeal.REWARDED_VIDEO)) onRewardedDone?.invoke(false)
     }
 
-    /** ينفذ الأمر عندما تعود الشاشة إلى الواجهة (فوراً إن كانت ظاهرة). */
+    /** ينفذ الأمر عندما تكون الشاشة في الواجهة (فوراً إن كانت ظاهرة). */
     private fun whenResumed(activity: MainActivity, action: () -> Unit) {
         if (activity.isDestroyed) return
         activity.lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onResume(owner: LifecycleOwner) {
+                owner.lifecycle.removeObserver(this)
+                action()
+            }
+        })
+    }
+
+    /** ينتظر مغادرة الشاشة ثم العودة إليها. */
+    private fun afterReturn(activity: MainActivity, action: () -> Unit) {
+        activity.lifecycle.addObserver(object : DefaultLifecycleObserver {
+            private var left = false
+            override fun onPause(owner: LifecycleOwner) {
+                left = true
+            }
+
+            override fun onResume(owner: LifecycleOwner) {
+                if (!left) return
                 owner.lifecycle.removeObserver(this)
                 action()
             }

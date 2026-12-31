@@ -317,10 +317,6 @@
     <string name="info_warmup">Prepares your hand reflexes and mental focus before competitive matches, giving you an edge in fast fights while boosting your daily rank.</string>
     <string name="info_aim">Measures and trains your finger reaction speed and hand-eye coordination in milliseconds (ms), helping you shoot and react faster than opponents.</string>
     <string name="info_gyro">Checks motion sensor accuracy and fixes auto-drift to ensure stable aiming without unwanted camera movement during gameplay.</string>
-    <string name="ad_choices">Ad privacy choices</string>
-    <string name="ad_choices_hint">Change how your data is used for ads</string>
-    <string name="ads_report">Ads diagnostics</string>
-    <string name="ads_report_copy">Copy report</string>
     <string name="profile_light">intensive cleanup</string>
     <string name="profile_balanced">balanced cleanup</string>
     <string name="profile_stable">stability focus</string>

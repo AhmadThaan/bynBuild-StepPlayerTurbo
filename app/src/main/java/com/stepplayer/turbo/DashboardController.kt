@@ -39,17 +39,15 @@ class DashboardController(private val activity: MainActivity, private val ui: Vi
 
     init {
         ui.heroCard.background = HeroFrameDrawable(activity)
-        ui.verdict.setOnClickListener { Ads.tap(activity) { heroBoost() } }
-        ui.hero.setOnClickListener { Ads.tap(activity) { heroBoost() } }
+        ui.verdict.setOnClickListener { heroBoost() }
+        ui.hero.setOnClickListener { heroBoost() }
         ui.btnRam.setOnClickListener {
-            Ads.tap(activity) {
-                activity.deepBoost {
-                    ui.score.replay() // يصعد العداد من جديد إلى القراءة بعد التنظيف
-                    showReport(it)
-                }
+            activity.deepBoost {
+                ui.score.replay() // يصعد العداد من جديد إلى القراءة بعد التنظيف
+                showReport(it)
             }
         }
-        ui.btnCool.setOnClickListener { Ads.tap(activity) { activity.coolPhone { showReport(it) } } }
+        ui.btnCool.setOnClickListener { activity.coolPhone { showReport(it) } }
         ui.btnRestore.setOnClickListener {
             Ads.tap(activity) {
                 val done = SystemModes.restoreScreen(activity)

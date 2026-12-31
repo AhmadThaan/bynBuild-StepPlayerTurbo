@@ -80,19 +80,6 @@
                     android:textColor="@color/text_muted" android:textDirection="ltr" android:textSize="11sp" />
             </LinearLayout>
         </com.stepplayer.turbo.CyberCard>
-        <com.stepplayer.turbo.CyberCard android:id="@+id/adChoices" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp" android:clickable="true" android:focusable="true" android:gravity="center_vertical" android:visibility="gone"
-            android:orientation="horizontal" android:padding="14dp">
-            <ImageView android:id="@+id/iconAdChoices" android:layout_width="40dp" android:layout_height="40dp" android:padding="6dp"
-                android:src="@drawable/ic_link_shield" android:importantForAccessibility="no" />
-            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp"
-                android:layout_weight="1" android:orientation="vertical">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/ad_choices"
-                    android:textColor="@color/text_primary" android:textSize="14sp" android:textStyle="bold" />
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/ad_choices_hint"
-                    android:textColor="@color/text_muted" android:textSize="11sp" />
-            </LinearLayout>
-        </com.stepplayer.turbo.CyberCard>
         </LinearLayout>
     </LinearLayout>
 </ScrollView>
