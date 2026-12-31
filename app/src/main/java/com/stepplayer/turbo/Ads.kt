@@ -8,6 +8,8 @@ import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.view.Gravity
+import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.FrameLayout
@@ -16,18 +18,29 @@ import androidx.browser.customtabs.CustomTabsIntent
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
+import com.google.firebase.firestore.ListenerRegistration
+import com.unity3d.services.banners.BannerErrorInfo
+import com.unity3d.services.banners.BannerView
+import com.unity3d.services.banners.UnityBannerSize
 
 /**
- * مدير الإعلانات المركزي: بانر دائم، وبطاقة بينية بعداد 5 ثوانٍ.
- * البطاقة محكومة بفاصل تهدئة (40 ثانية أو القيمة البعيدة) إلا في المؤشر واللوحة العائمة.
+ * مدير الإعلانات المركزي: بانر دائم، وإعلان بيني محكوم بفاصل cooldown_seconds
+ * إلا في المؤشر واللوحة العائمة. حين يُفعَّل Unity Ads ويجهز إعلانه يُقدَّم على الرابط المباشر،
+ * وإلا ظهرت بطاقتنا (عداد 5 ثوانٍ) إن كان direct_link_enabled.
  */
 object Ads {
     private const val ROTATE = 60_000L
 
     private val handler = Handler(Looper.getMainLooper())
     private var host: MainActivity? = null
+    private var container: FrameLayout? = null
     private var banner: PromoBannerView? = null
+    private var unityBanner: BannerView? = null
+    private var unityBannerLoaded = false
+    private var registration: ListenerRegistration? = null
+    private var observer: DefaultLifecycleObserver? = null
     private var dialog: Dialog? = null
+    private var unityShowing = false
     private var closedAt = 0L
     private var shownOnce = false
     private var openingDone = false
@@ -35,20 +48,39 @@ object Ads {
     private val rotate = object : Runnable {
         override fun run() {
             banner?.change()
+            // إعادة محاولة بانر Unity الذي تعذر تحميله
+            if (!unityBannerLoaded) destroyUnityBanner()
+            refresh()
             handler.postDelayed(this, ROTATE)
         }
     }
 
     /** يُستدعى من MainActivity.onCreate بعد ضبط الواجهة. */
     fun attach(activity: MainActivity, container: FrameLayout) {
-        AdConfig.load(activity)
+        AdConfig.restore(activity)
         host = activity
+        this.container = container
         val view = PromoBannerView(activity)
         view.onOpen = { open(activity, AdConfig.current.bannerLink) }
         container.removeAllViews()
         container.addView(view, FrameLayout.LayoutParams.MATCH_PARENT, (56 * activity.resources.displayMetrics.density).toInt())
         view.change()
         banner = view
+        // الاستماع لـ Firestore ما دامت الشاشة ظاهرة فقط، فلا يعمل شيء أثناء اللعب
+        val watcher = object : DefaultLifecycleObserver {
+            override fun onStart(owner: LifecycleOwner) {
+                registration = AdConfig.listen(activity) { refresh() }
+                refresh()
+            }
+
+            override fun onStop(owner: LifecycleOwner) {
+                registration?.remove()
+                registration = null
+            }
+        }
+        observer = watcher
+        activity.lifecycle.addObserver(watcher)
+        updateBanner()
         handler.removeCallbacks(rotate)
         handler.postDelayed(rotate, ROTATE)
         if (!openingDone) handler.postDelayed({ showOpening() }, 2000)
@@ -57,18 +89,86 @@ object Ads {
     fun detach(activity: MainActivity) {
         if (host !== activity) return
         handler.removeCallbacksAndMessages(null)
+        observer?.let { activity.lifecycle.removeObserver(it) }
+        observer = null
+        registration?.remove()
+        registration = null
         dialog?.dismiss()
         dialog = null
+        destroyUnityBanner()
+        unityShowing = false
         banner = null
+        container = null
         host = null
     }
 
-    /** بطاقة الافتتاح: مرة لكل تشغيل، دون شرط التهدئة. */
+    /** يطبق الإعدادات الحالية على Unity والبانر. */
+    private fun refresh() {
+        val activity = host ?: return
+        UnityBridge.sync(activity) { refresh() }
+        updateBanner()
+    }
+
+    private fun updateBanner() {
+        val activity = host ?: return
+        val box = container ?: return
+        val config = AdConfig.current
+        val id = config.unityBannerId
+        if (UnityBridge.active && id.isNotEmpty()) {
+            if (unityBanner?.placementId != id) createUnityBanner(activity, box, id)
+        } else {
+            destroyUnityBanner()
+        }
+        val unity = unityBannerLoaded
+        val direct = !unity && config.directLinkEnabled
+        unityBanner?.visibility = if (unity) View.VISIBLE else View.GONE
+        banner?.visibility = if (direct) View.VISIBLE else View.GONE
+        box.visibility = if (config.adsEnabled && (unity || direct)) View.VISIBLE else View.GONE
+    }
+
+    private fun createUnityBanner(activity: MainActivity, box: FrameLayout, id: String) {
+        destroyUnityBanner()
+        val view = BannerView(activity, id, UnityBannerSize(320, 50))
+        view.setListener(object : BannerView.IListener {
+            override fun onBannerLoaded(bannerAdView: BannerView?) = bannerState(bannerAdView, true)
+            override fun onBannerFailedToLoad(bannerAdView: BannerView?, errorInfo: BannerErrorInfo?) =
+                bannerState(bannerAdView, false)
+            override fun onBannerShown(bannerAdView: BannerView?) = Unit
+            override fun onBannerClick(bannerAdView: BannerView?) = Unit
+            override fun onBannerLeftApplication(bannerView: BannerView?) = Unit
+        })
+        unityBanner = view
+        view.visibility = View.GONE
+        box.addView(view, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
+        view.load()
+    }
+
+    private fun bannerState(view: BannerView?, loaded: Boolean) {
+        handler.post {
+            if (view == null || view !== unityBanner) return@post
+            unityBannerLoaded = loaded
+            updateBanner()
+        }
+    }
+
+    private fun destroyUnityBanner() {
+        unityBanner?.let {
+            container?.removeView(it)
+            it.destroy()
+        }
+        unityBanner = null
+        unityBannerLoaded = false
+    }
+
+    /** إعلان الافتتاح: مرة لكل تشغيل. */
     private fun showOpening() {
         val activity = host ?: return
         if (openingDone) return
         whenResumed(activity) {
-            if (!openingDone && dialog == null) show(activity) {}
+            if (!openingDone && dialog == null) {
+                openingDone = true
+                request(activity, false) {}
+            }
         }
     }
 
@@ -89,13 +189,42 @@ object Ads {
 
     private fun request(context: Context, forced: Boolean, action: () -> Unit) {
         val activity = context as? MainActivity
-        if (dialog != null) return
-        val cooling = shownOnce && SystemClock.elapsedRealtime() - closedAt < AdConfig.current.cooldownMs
-        if (activity == null || activity.isFinishing || (cooling && !forced)) {
+        if (dialog != null || unityShowing) return
+        val config = AdConfig.current
+        val cooling = shownOnce && SystemClock.elapsedRealtime() - closedAt < config.cooldownMs
+        if (activity == null || activity.isFinishing || !config.adsEnabled || (cooling && !forced)) {
             action()
             return
         }
-        show(activity, action)
+        if (showUnity(activity, action)) return
+        if (config.directLinkEnabled) show(activity, action) else action()
+    }
+
+    /** إعلان Unity إن كان جاهزاً؛ عند فشل العرض نعود إلى بطاقتنا. */
+    private fun showUnity(activity: MainActivity, action: () -> Unit): Boolean {
+        var done = false
+        var started = false
+        fun end(shown: Boolean) {
+            if (done) return
+            done = true
+            unityShowing = false
+            if (shown) {
+                shownOnce = true
+                closedAt = SystemClock.elapsedRealtime()
+                whenResumed(activity, action)
+            } else {
+                whenResumed(activity) {
+                    if (AdConfig.current.directLinkEnabled && dialog == null) show(activity, action) else action()
+                }
+            }
+        }
+        val accepted = UnityBridge.show(activity, { started = true }, ::end)
+        if (!accepted) return false
+        unityShowing = true
+        openingDone = true
+        // حارس: إن لم يبدأ العرض خلال مهلة لا تبقى الأزرار معطلة
+        handler.postDelayed({ if (!started) end(false) }, 8000)
+        return true
     }
 
     private fun show(activity: MainActivity, action: () -> Unit) {

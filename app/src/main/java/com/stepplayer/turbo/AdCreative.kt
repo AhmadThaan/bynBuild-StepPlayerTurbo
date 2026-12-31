@@ -17,11 +17,7 @@ class AdCreative private constructor(private val index: Int, val arabic: Boolean
 
     private val texts = (if (arabic) ARABIC else ENGLISH)[index]
 
-    val title: String
-        get() {
-            val custom = AdConfig.current.let { if (arabic) it.arabicTitle else it.englishTitle }
-            return custom.ifEmpty { texts.first }
-        }
+    val title = texts.first
     val subtitle = texts.second
     val button = (if (arabic) BUTTONS_AR else BUTTONS_EN).let { it[index % it.size] }
     val label = if (arabic) "إعلان • AD" else "Sponsored • AD"
