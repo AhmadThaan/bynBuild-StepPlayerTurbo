@@ -13,8 +13,8 @@ android {
         applicationId "com.stepplayer.turbo"
         minSdk 26
         targetSdk 35
-        versionCode 5
-        versionName "1.4"
+        versionCode 6
+        versionName "1.5"
     }
 
     // مفتاح ثابت حتى يُثبَّت كل تحديث فوق النسخة السابقة
@@ -64,6 +64,7 @@ dependencies {
     implementation 'com.google.firebase:firebase-analytics'
     implementation 'com.google.firebase:firebase-crashlytics'
     implementation 'com.google.firebase:firebase-firestore'
+    implementation 'com.google.firebase:firebase-messaging'
 
     // Unity Ads: يعمل فقط عند unity_enabled. الإصدار 4.19 وما بعده بدّل الواجهة البرمجية
     implementation 'com.unity3d.ads:unity-ads:4.18.1'

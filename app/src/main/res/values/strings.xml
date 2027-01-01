@@ -326,4 +326,10 @@
     <string name="radar_freed">محرَّرة</string>
     <string name="radar_available">متاحة الآن</string>
     <string name="no_change">لا تغيير ملموس</string>
+    <string name="remote_update">تحديث</string>
+    <string name="remote_copy">نسخ الرابط</string>
+    <string name="remote_copied">نُسخ الرابط</string>
+    <string name="remote_ok">حسناً</string>
+    <string name="remote_open">فتح الرابط</string>
+    <string name="push_channel">الإشعارات</string>
 </resources>

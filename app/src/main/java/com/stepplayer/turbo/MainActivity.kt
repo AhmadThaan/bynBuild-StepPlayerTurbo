@@ -77,7 +77,9 @@ class MainActivity : AppCompatActivity() {
         binding.topLogo.setOnClickListener { Fx.turbo(this); pulse() }
         setupDrawer()
         Ads.attach(this, binding.adContainer)
-        UpdateChecker.check(this)
+        val fresh = savedInstanceState == null
+        if (fresh) askNotifications()
+        RemoteUpdate.check(this, fresh)
 
         currentTab = savedInstanceState?.getInt(KEY_TAB) ?: R.id.tab_br
         binding.bottomNav.selectedItemId = currentTab

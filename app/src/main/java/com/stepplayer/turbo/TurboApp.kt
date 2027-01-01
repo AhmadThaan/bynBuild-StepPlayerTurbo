@@ -7,5 +7,7 @@ class TurboApp : Application() {
     override fun onCreate() {
         super.onCreate()
         Sfx.init(this)
+        PushService.createChannel(this)
+        PushService.subscribe()
     }
 }
